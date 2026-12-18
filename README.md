@@ -4,6 +4,8 @@ Un juego de oficina y código en pixel art, para móvil y ordenador.
 
 Eres programador y todo el mundo necesita «solo un minuto». Te piden cosas, tú miras el contrato y los tickets, y decides: **me pongo** o **no me toca**. Lo que te toca se programa con minijuegos, y a las seis hay que estar en casa.
 
+**Juega aquí: [juego-programacion.vercel.app](https://juego-programacion.vercel.app)**
+
 ![Portada del juego](img/portada.png)
 
 ## Qué tiene
