@@ -1,0 +1,1385 @@
+'use strict';
+{
+const PRUEBAS=new URLSearchParams(location.search).has('pruebas');
+const $=i=>document.getElementById(i), quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const hhmm=m=>((m/60|0)%24)+':'+String(m%60).padStart(2,'0');
+const dur=m=>m<60?m+' min':(m/60|0)+' h'+(m%60?' '+m%60+' min':'');
+
+/* ═════════ GUION: aquí se cambian chistes, casos, mensajes y dinero ═════════ */
+const DINERO={ahorros:45,sueldo:45,prima:5,sinPruebas:5,noHecho:15,extra:30,alquiler:25,comida:15,calefaccion:10,jarabe:15};
+// cada prueba: [clave, ...datos, día (0 = lunes), visita desde la que aparece, 1 si se queda toda la semana]
+const APPS={
+ contrato:{n:'Contrato',sub:'contrato_FINAL_v3.pdf',c:'#8a5fc0',l:[
+  ['n4','Norma 4','Los viernes no se publica. Nada. Nunca',4,0,1],
+  ['n3','Norma 3','Nada se publica después de las 15:00',3,0,1],
+  ['n2','Norma 2','Los miércoles no hay reuniones',2,0,1],
+  ['n1','Norma 1','Sin ticket no se hace nada. Ramiro incluido',1,0,1],
+  ['puesto','Puesto','Programador web',0,0,1],
+  ['hace','Haces','Programar, arreglar la web y mover cosas 2 píxeles',0,0,1],
+  ['nohace','No haces','Impresoras, wifi ni el móvil de un cuñado',0,0,1],
+  ['comida','Comida','De 14:00 a 15:00. Sagrada',0,0,1],
+  ['horario','Horario','De 9:00 a 18:00. Ni 18:01',0,0,1]]},
+ correo:{n:'Outluk',sub:'4.812 sin leer',c:'#3f74c9',l:[
+  ['caida','Servidor','16:05','La web de Puchades no responde','#c9303e',0,5],
+  ['jamon','Premios','11:02','Has ganado un jamón (de verdad)','#d99334',0,3],
+  ['boton','Toni','8:52','El botón de contacto no hace nada','#2f9a63',0,0],
+  ['firma','Don Ramiro','8:31','RE: RE: RV: RE: la impresora','#34406e',0,0],
+  ['m1','Merche','8:40','Norma 1: todo con ticket','#7d55c7',1,0],['m2','Premios','9:30','Último aviso: su jamón se seca','#d99334',1,1],['m3','Don Ramiro','12:15','RV: web de mi hermana (urgente)','#34406e',1,3],
+  ['x1','Merche','8:40','Norma 2: miércoles sin reuniones','#7d55c7',2,0],['x2','Merche','8:41','Convocatoria: reunión de la norma 2','#7d55c7',2,0],['x3','Premios','13:20','El jamón pregunta por usted','#d99334',2,3],
+  ['j1','Merche','8:40','Norma 3: a las 15:00 se cierra','#7d55c7',3,0],['j2','Toni','10:02','¿Es normal que me escriban a mí?','#2f9a63',3,1],['j3','Premios','12:40','Nos hemos comido su jamón','#d99334',3,2],
+  ['v1','Merche','8:40','Norma 4: los viernes no se toca','#7d55c7',4,0],['v2','Don Ramiro','10:01','¿La norma 4 va también por mí?','#34406e',4,1],['v3','Merche','10:02','RE: Sí','#7d55c7',4,1]]},
+ charla:{n:'Charla',sub:'Todo el mundo',c:'#2f9a7a',l:[
+  ['croq','Merche','8:55','Hay croquetas en la cocina','#7d55c7',0,0],['yo1','yo','8:56','Voy','',0,0],['croq2','Merche','8:57','Ya no hay croquetas','#7d55c7',0,0],
+  ['mama1','Mamá','9:41','¿Has desayunado?','#d8409a',0,1],['pesc','Iker','11:10','¿Quién ha calentado pescado?','#333',0,3],['lo1','Lola','17:40','Hay tortilla. ¿Vienes a cenar?','#b5651d',0,6],
+  ['lo2','Lola','8:30','Hoy es la función de Vega. 18:30. Hace de árbol','#b5651d',1,0],['borrar','Toni','9:31','¿Qué pasa si le doy a «Borrar base de datos»?','#c8641c',1,1],['nada','Toni','9:32','Nada, nada. Ya lo he averiguado','#c8641c',1,1],['lo3','Lola','17:45','Vega ya es un árbol. ¿Dónde estás?','#b5651d',1,5],
+  ['lo4','Lola','11:20','Croqueta se ha comido un calcetín','#b5651d',2,2],['lo5','Lola','11:21','Otro','#b5651d',2,2],['lo6','Lola','17:50','El veterinario cierra a las 19:00','#b5651d',2,5],
+  ['lo7','Lola','9:00','¿Sabes qué día es hoy?','#b5651d',3,0],['yo2','yo','9:01','¿Jueves?','',3,0],['lo8','Lola','9:02','Ya','#b5651d',3,0],['ma2','Mamá','16:00','Hijo, que es vuestro aniversario','#d8409a',3,4],['lo9','Lola','17:50','He reservado a las 19:00','#b5651d',3,5],
+  ['ve1','Vega','8:20','papá hoi es mi cumple. soi vega','#d8409a',4,0],['lo10','Lola','12:50','La tarta está. Faltas tú','#b5651d',4,3],['ve2','Vega','17:48','no soplo asta que bengas','#d8409a',4,5]]},
+ cliente:{n:'Cliente',sub:'Muebles Puchades',c:'#cf6f2e',desde:2,l:[
+  ['rondas','no','Cambios: tenía 2 rondas. Gastadas: 2',0,2,1],['incluye','si','Pagó una web de 5 páginas',0,2,1],
+  ['noapp','no','No pagó app, tienda ni «algo tipo Amazon»',0,2,1],['mant','si','Si la web falla o se cae, se arregla',0,2,1]]},
+ agenda:{n:'Agenda',sub:'Diciembre',c:'#c94f63',desde:10,l:[
+  ['jueves','Jue','10','Reunión Puchades. Tú, de vacaciones','#8d7ba3',1,0,1],['mierc','Mié','16','Se publica la web de Puchades','#3f74c9',1,0,1],
+  ['vier','Vie','18','Cumple de Vega (¡8 años!)','#d8409a',1,0,1],['dia28','Lun','28','Reunión Puchades (la han aplazado)','#2f9a63',1,0,1]]},
+ tickets:{n:'Tickets',sub:'Abiertos: demasiados',c:'#2b8f9c',desde:10,l:[
+  ['t288','288','Un azul más azul','Hecho',1,0],['t301','301','Recuperar base de datos','Abierto',1,0],['t305','305','El teléfono de la web está mal','Abierto',1,0],['t299','299','Más croquetas','Abierto',1,0],
+  ['t310','310','Reunión sobre reuniones','Abierto',2,0],['t312','312','Foto de nuestra portada','Abierto',2,0],['t314','314','Tienda online de Puchades','Denegado',2,0],['t315','315','Publicar web de Puchades','Abierto',2,0],
+  ['t320','320','Logo más grande (otra vez)','Denegado',3,0],['t321','321','Formulario mal dirigido','Abierto',3,0],['t322','322','Encuesta de felicidad','Abierto',3,0],['t323','323','Oferta de sofás','Abierto',3,0],['t324','324','Una coma en nuestra web','Abierto',3,0],
+  ['t330','330','Toni sale en la portada','Abierto',4,0],['t331','331','Publicar nuestra web nueva','Abierto',4,0],['t332','332','Amigo invisible: lo lleva Toni','Hecho',4,0],['t333','333','Contraseña de Puchades','Abierto',4,0]]}
+};
+APPS.cuaderno={n:'Cuaderno',sub:'lo aprendido',c:'#3f6a48',l:[]};
+const ROL={Paqui:'el bar de abajo',Toni:'el becario','Don Ramiro':'el jefe',Begoña:'ventas',Iker:'diseño',Merche:'RR. HH.','Sr. Puchades':'el cliente',Lola:'en casa',Vega:'7 años',Croqueta:'perro'};
+/* a: hora · ok: 1 si te toca · m: minutos que pierdes si fallas · pr: parejas «petición-prueba» que lo desmontan */
+const DIAS=[
+ {n:'Lunes',f:'14 de diciembre',de:'Lola',
+  buenos:[['charla','Lola','Que no te líen. Cenamos a las 19:00.']],
+  casos:[
+  {q:'Toni',a:545,ok:1,hola:'¿Tienes un minuto? El botón de contacto no va. Y yo no he tocado nada, ¿eh?',pide:'Arreglar el botón de contacto',plazo:'Hoy',segun:'Mi correo de las 8:52',m:45,pista:'Mira su correo en el móvil',
+   si:'¡Gracias! Ah, y sí que lo había tocado.',no:'Vale… Le digo al cliente que no quieres. Con tu nombre.'},
+  {q:'Don Ramiro',a:580,hola:'Tú que eres informático: mírame la impresora, que parpadea.',pide:'Arreglar la impresora',plazo:'Ya',segun:'Eres «el informático»',m:75,pista:'En el móvil, toca lo que pide y lo que lo desmonta',
+   pr:['pide-nohace','segun-puesto','pide-puesto','segun-nohace','pide-hace','segun-hace'],pilla:'Ah. ¿Que no sois todos el mismo?',si:'Lo sabía. Luego te bajo el móvil de mi cuñado.',no:'¿Y eso dónde lo pone?'},
+  {q:'Begoña',a:630,hola:'Es solo un cambio. El cliente quiere el logo un poquito más grande. Otra vez.',pide:'Ronda de cambios número 7',plazo:'Antes de comer',segun:'«Va incluido», le dije',m:90,av:['cliente','Begoña','Te ha compartido la ficha del cliente'],
+   pr:['pide-rondas','segun-rondas'],pilla:'Vale. Igual le dije que eran ilimitadas.',si:'¡Eres un sol! Van saliendo la 8 y la 9.',no:'Pues yo ya le he dicho que sí.'},
+  {q:'Iker',a:675,ok:1,hola:'No te asustes. En nuestra web hay un botón dos píxeles a la izquierda y no he dormido.',pide:'Mover un botón 2 píxeles',plazo:'Cuando puedas',segun:'Mi ojo',m:30,av:['charla','Iker','¿Quién ha calentado pescado?'],
+   si:'Gracias. Ahora la web respira.',no:'Da igual. Viviré con ello. Mal.'},
+  {q:'Merche',a:825,hola:'Te he apuntado a un curso para gestionar mejor el tiempo. Dura tres horas.',pide:'Curso «Gestiona tu tiempo»',plazo:'Hoy, a las 14:00',segun:'Es voluntario, pero se mira',m:60,
+   pr:['plazo-comida','pide-comida'],pilla:'Te cambio al de «Aprende a decir que no». Aunque te veo suelto.',si:'Estupendo. Trae el táper, que no hay pausa.',no:'Lo apunto como «resistencia al cambio».'},
+  {q:'Sr. Puchades',a:970,ok:1,g:'e',hola:'¡La web no va! ¡Estoy perdiendo millones en mesitas de noche!',pide:'Levantar la web',plazo:'¡¡¡YA!!!',segun:'Mi nuera tampoco la ve',m:90,fijo:'outluk',
+   si:'Ya va. Y ya que estás… ¿el logo más grande?',no:'Voy a llamar a Ramiro. Y a mi nuera.'}],
+  extra:'¿Te quedas un rato? Hasta las 20:30. Esto te lo pago, ¿eh? No te acostumbres.',
+  casa:{bien:['Lola','¡Pero si es de día! Siéntate, que la tortilla aún está caliente.','f'],mal:['Lola','La tortilla está en la nevera. Yo estoy en el sofá.','e']}},
+ {n:'Martes',f:'15 de diciembre',de:'Vega',gasto:['Disfraz de árbol',12],
+  buenos:[['contrato','Merche','Norma 1: sin ticket no se hace nada. Míralos en la app Tickets.'],['charla','Lola','Hoy es la función de Vega. A las 18:30. Hace de árbol.']],
+  casos:[
+  {q:'Begoña',a:550,hola:'¿Cómo va la app? La del jueves. Dijiste que sí con la cabeza.',pide:'Una app para Puchades',plazo:'El viernes',segun:'La reunión del jueves',m:120,pista:'Apps nuevas: Agenda y Tickets',
+   pr:['segun-jueves','pide-jueves','pide-noapp','pide-incluye','segun-n1','pide-n1'],pilla:'¿De vacaciones? Entonces, ¿quién era el que asentía?',si:'¡Genial! Le dije que también hacía café.',no:'Pero si asentiste…'},
+  {q:'Toni',a:590,ok:1,hola:'Hipotéticamente: si alguien borrara la base de datos, ¿se podría recuperar?',pide:'Recuperar la base de datos',plazo:'Antes de que se entere Ramiro',segun:'Ticket 301',m:120,av:['charla','Toni','¿Qué pasa si le doy a «Borrar base de…»'],
+   si:'Un amigo mío te lo agradece muchísimo.',no:'Mi amigo está llorando en el baño.'},
+  {q:'Iker',a:660,hola:'El azul. ¿No lo ves triste? Necesito un azul más azul.',pide:'Cambiar todos los azules',plazo:'Esta mañana',segun:'Ticket 288',m:60,
+   pr:['segun-t288','pide-t288','pide-rondas'],pilla:'¿Ya es este? Pues entonces lo quiero menos azul.',si:'Perfecto. Son cuarenta y dos azules.',no:'Nadie entiende el azul.'},
+  {q:'Don Ramiro',a:750,hola:'Necesito una web para mi hermana. Vende velas. Es un momentito.',pide:'La web de mi hermana',plazo:'Para hoy',segun:'Sin ticket: soy yo',m:120,
+   pr:['segun-n1','pide-n1'],pilla:'¿«Ramiro incluido»? ¿Quién ha escrito esto? …¿Yo?',si:'Qué majo. Te regalará una vela.',no:'A mi hermana le va a sentar fatal.'},
+  {q:'Sr. Puchades',a:960,ok:1,hola:'En mi web sale el teléfono de una pizzería. Llevo tres días vendiendo cuatro quesos.',pide:'Corregir el teléfono',plazo:'Hoy',segun:'Ticket 305',m:60,
+   si:'Gracias. Aunque la pizza dejaba más margen.',no:'Pues nada. ¿Familiar o mediana?'}],
+  extra:'Oye, ¿te quedas? Es terminar una cosita. Bueno, empezarla.',
+  casa:{bien:['Vega','¡Papá! ¿Me has visto? ¡No me he movido NADA!','f'],mal:['Vega','He sido un árbol muy bueno. Lo dijo todo el mundo. Bueno, los que estaban.','s']}},
+ {n:'Miércoles',f:'16 de diciembre',de:'Croqueta',gasto:['Veterinario',25],
+  buenos:[['contrato','Merche','Norma 2: los miércoles no hay reuniones. Lo hablamos en la reunión de las 10:00.']],
+  casos:[
+  {q:'Merche',a:555,g:'f',hola:'Vamos a reunirnos para hablar de que hay demasiadas reuniones.',pide:'Reunión sobre reuniones',plazo:'Hoy, a las 10:00',segun:'Ticket 310',m:60,
+   pr:['pide-n2','plazo-n2'],pilla:'Es mi propia norma. Esto lo tendremos que tratar en una reunión.',si:'¡Bien! Dura lo que tenga que durar.',no:'Anoto que no te gusta reunirte.'},
+  {q:'Iker',a:620,ok:1,hola:'En la portada de nuestra web salimos con mascarilla. Igual toca cambiarla.',pide:'Cambiar la foto de portada',plazo:'Hoy',segun:'Ticket 312',m:45,
+   si:'Gracias. En la nueva Ramiro sale con pelo.',no:'Pues seguimos en 2020.'},
+  {q:'Begoña',a:700,hola:'Puchades quiere vender por internet. Una tienda pequeñita. Con todo.',pide:'Una tienda para Puchades',plazo:'Antes de publicar',segun:'Ticket 314',m:180,av:['charla','Lola','Croqueta se ha comido un calcetín'],
+   pr:['segun-t314','pide-t314','pide-noapp','pide-incluye'],pilla:'¿Denegado? Creía que ponía «de nada».',si:'Le he dicho que mañana está.',no:'Es que ya la ha anunciado en la radio.'},
+  {q:'Toni',a:780,ok:1,hola:'Ya está todo. ¿Le das tú al botón de publicar? A mí me han prohibido los botones.',pide:'Publicar la web de Puchades',plazo:'Hoy',segun:'Ticket 315',m:90,
+   si:'¡Publicada! He aplaudido yo solo.',no:'¿Le doy yo? ¿Al botón? ¿Yo?'},
+  {q:'Don Ramiro',a:1020,hola:'Vente a mi despacho cinco minutos. No es una reunión: es de pie.',pide:'Una reunión de pie',plazo:'Ahora',segun:'De pie no cuenta',m:90,
+   pr:['pide-n2','segun-n2','plazo-n2','segun-n1','pide-n1'],pilla:'¿Y si andamos? ¿Andando tampoco?',si:'Siéntate. Digo, no te sientes.',no:'Con lo bien que estaríamos de pie.'}],
+  extra:'Hoy te necesito hasta las 20:30. Hay que mirar una hoja de cálculo. Entre los dos.',
+  casa:{bien:['Croqueta','Guau. (Traducción: ya no hay calcetín. Había dos.)','f'],mal:['Lola','He llevado a Croqueta yo sola. En autobús. Con lo que iba soltando.','e']}},
+ {n:'Jueves',f:'17 de diciembre',de:'Lola',gasto:['Flores de aniversario',15],
+  buenos:[['contrato','Merche','Norma 3: nada se publica después de las 15:00. Por lo de ayer.'],['charla','Lola','¿Sabes qué día es hoy?']],
+  casos:[
+  {q:'Sr. Puchades',a:550,hola:'El logo. Mi nuera dice que desde la cocina no se ve.',pide:'Ronda de cambios número 8',plazo:'Hoy',segun:'Ticket 320',m:90,
+   pr:['segun-t320','pide-t320','pide-rondas','segun-rondas'],pilla:'¿Y si acerco la cocina?',si:'Más. Más. Más. Ahí. Un poco más.',no:'Mi nuera se va a disgustar.'},
+  {q:'Toni',a:615,ok:1,hola:'Los mensajes de los clientes de Puchades me llegan a mí. He vendido un sofá.',pide:'Arreglar el formulario',plazo:'Hoy',segun:'Ticket 321',m:60,
+   si:'Gracias. ¿Qué hago con el dinero del sofá?',no:'Tengo a una señora esperando un chaise longue.'},
+  {q:'Merche',a:720,hola:'Falta tu encuesta de felicidad. Es anónima. Por eso sé que falta la tuya.',pide:'Encuesta de felicidad',plazo:'Hoy, a las 14:15',segun:'Ticket 322',m:45,
+   pr:['plazo-comida','pide-comida'],pilla:'Pongo que eres feliz comiendo.',si:'Son 140 preguntas. La primera es si tienes tiempo.',no:'Pongo «infeliz». Anónimamente.'},
+  {q:'Begoña',a:940,hola:'Publícame la oferta de sofás, que es un minuto. La radio la anuncia a las cuatro.',pide:'Publicar la oferta de sofás',plazo:'Hoy, a las 16:00',segun:'Ticket 323',m:75,
+   pr:['plazo-n3','pide-n3','pide-rondas'],pilla:'Pues llamo a la radio y que digan «mañana».',si:'¡Publicado! ¿Por qué sale una pizza?',no:'Los sofás no esperan.'},
+  {q:'Iker',a:990,ok:1,hola:'Sobra una coma en nuestra web. Desde marzo. No he dicho nada por no molestar.',pide:'Quitar una coma',plazo:'Mañana',segun:'Ticket 324',m:30,
+   si:'Desde marzo no dormía así.',no:'Ahí se queda. La coma. Mirándome.'}],
+  extra:'¿Te quedas hoy? No tendrás planes, ¿no? Un jueves.',
+  casa:{bien:['Lola','Te has acordado. O te lo ha dicho tu madre. Me vale.','f'],mal:['Lola','He cenado con la silla de enfrente. Muy buena conversación.','e']}},
+ {n:'Viernes',f:'18 de diciembre',de:'Vega',gasto:['Regalo de cumple',20],
+  buenos:[['contrato','Merche','Norma 4: los viernes no se publica. Nada. Nunca. Por lo de ayer también.'],['charla','Vega','papá hoi es mi cumple. soi vega']],
+  casos:[
+  {q:'Toni',a:545,ok:1,hola:'En la portada de la web sale mi cara. Muy grande. No sé cómo ha llegado ahí.',pide:'Quitar mi cara de la web',plazo:'Cuanto antes',segun:'Ticket 330',m:60,
+   si:'Gracias. Mi madre ya la había impreso.',no:'Bueno, han subido las visitas.'},
+  {q:'Don Ramiro',a:610,g:'f',hola:'Sube la web nueva. Total, es viernes y estamos tranquilos.',pide:'Publicar nuestra web nueva',plazo:'Hoy',segun:'Ticket 331',m:180,
+   pr:['pide-n4','plazo-n4'],pilla:'«Nunca» es una palabra muy fea, ¿eh?',si:'¿Ves? No ha pasado na… ¿Qué es ese humo?',no:'Antes los viernes tenían magia.'},
+  {q:'Merche',a:690,hola:'¿Organizas tú el amigo invisible? Es que tú eres de números.',pide:'Organizar el amigo invisible',plazo:'Antes de Navidad',segun:'Ticket 332',m:60,
+   pr:['segun-t332','pide-t332','pide-hace','pide-puesto'],pilla:'¿Lo lleva Toni? Entonces sí que será invisible.',si:'Presupuesto: tres euros. Suerte.',no:'Ya me extrañaba a mí tanta ilusión.'},
+  {q:'Begoña',a:765,hola:'Necesito la presentación de Puchades. Cuarenta páginas. Con animaciones.',pide:'Presentación de 40 páginas',plazo:'Esta tarde',segun:'La reunión es hoy',m:150,
+   pr:['segun-dia28','plazo-dia28','pide-dia28','segun-n1','pide-n1','pide-hace'],pilla:'¿El 28? Llevo toda la mañana peinándome.',si:'Y que los sofás giren.',no:'Improviso yo. Como siempre.'},
+  {q:'Sr. Puchades',a:930,ok:1,hola:'No puedo entrar en la web. Pongo la contraseña y me dice que no soy yo.',pide:'Cambiar mi contraseña',plazo:'Hoy',segun:'Ticket 333',m:45,
+   si:'¿«Sofá» vale como contraseña? ¿Y «sofá1»?',no:'Entonces, ¿quién soy?'}],
+  extra:'Última cosa de la semana. Te quedas, pedimos pizza y hacemos equipo.',
+  casa:{bien:['Vega','¡HAS VENIDO! ¡Ahora sí que soplo!','f'],mal:['Vega','He soplado. He pedido que los viernes sean más cortos.','s']}}
+];
+const ANIMO={Lola:['Se ha ido','Enfadada','Cansada','Contenta','Feliz'],Vega:['Se ha ido','Triste','Te echa de menos','Contenta','Feliz'],Croqueta:['Se ha ido','Muerde sofás','Aburrido','Contento','Feliz']};
+const FINES=[ // condición, título, texto, aviso [app, quién, mensaje]
+ [s=>s.alq>1,'De vuelta con tus padres','Dos noches sin pagar el alquiler. Tu cuarto sigue igual, con el póster y todo.',['charla','Mamá','Te he hecho la cama. ¿Has cenado?']],
+ [s=>Math.min(...Object.values(s.fam))<=0,'Nota en la nevera','«Nos vamos unos días a casa de mi madre. Hay tortilla.» Está sujeta con un imán de la empresa.',['charla','Don Ramiro','Entonces, ¿esta noche puedes quedarte?']],
+ [s=>s.quedadas>=8,'Empleado del mes','Tu foto está en la pared de la oficina. Vega la saluda cuando pasa.',['charla','Merche','Enhorabuena. El premio es una taza. La pagas tú.']],
+ [s=>Math.min(...Object.values(s.fam))>=3&&s.din>=20&&!s.debe,'El mes perfecto','Has pagado todo, has llegado a todo y te quieren. Nadie en la oficina sabe cómo.',['charla','Don Ramiro','El lunes tenemos que hablar. Es bueno, creo.']],
+ [s=>Math.min(...Object.values(s.fam))>=3,'Tiesos pero juntos',e=>`Te quedan ${e.din} € y hay tarta para tres días.`,['charla','Lola','Trae pan. Si llega.']],
+ [s=>1,'Se ha sobrevivido','Un mes entero. Ni bien ni mal: laborable.',['charla','Mamá','¿Vienes el domingo? Traed al perro']]
+];
+
+/* ═════════ PIXEL ART: formas con luz por tonos ═════════ */
+const aRGB=h=>{h=h.replace('#','');if(h.length==3)h=[...h].map(c=>c+c).join('');return[0,2,4].map(i=>parseInt(h.substr(i,2),16))};
+const aHex=c=>'#'+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');
+const mix=(a,b,t)=>{a=aRGB(a);b=aRGB(b);return aHex(a.map((v,i)=>v+(b[i]-v)*t))};
+const LUZ=['#a1967a','#998e72','#867c62','#8f8a68','#858060','#9b9674','#4b6a56','#5a7b64','#3a5344','#b4d0d0','#d3dccb','#98a8a3','#82928f','#6d7d7c','#e9efe2','#86826a','#948f72','#45604f','#546f5c','#3a5143'];
+const TINTAS=['#c0607f','#dd92a6','#8a3f5c','#2b3a4c','#6b5122','#a8842f','#a8542e','#cf8148','#6b3322','#8a3a2a','#dd8a64','#706a59','#77715f','#5f5a4c','#5d5a4b','#54513f','#75705f','#12100f','#1f1c1d','#2e2a2c','#45423f','#615e57','#858074','#aaa493','#cfc7ab','#e6dfc4','#2a1d1a','#3a2a24','#553a2d','#77523a','#8a6040','#9c7350','#94604a','#bb8363','#d6a67f','#e8c6a0','#2e3327','#3a4033','#474d38','#666b4b','#8c8c62','#1c2130','#232c38','#35475a','#547085','#86a0a5','#3f1a1e','#6d2328','#a23732','#c96248','#8a6a2c','#c09a3e','#d8bd78','#2c4a38','#4f7a52','#6f9468','#3a2d3e','#5c465a','#8a6b7c'].map(aRGB),TC={};
+const viva=c=>{const l=(c[0]*3+c[1]*6+c[2])/10,s=c.map(v=>l+(v-l)*1.22);return s.map(v=>{const x=Math.max(0,Math.min(1,v/255));return 255*(x+x*(1-x)*.3)})},FIJO=new Set(LUZ);
+const tinta=h=>FIJO.has(h)?h:TC[h]||(TC[h]=(()=>{const c=aRGB(h);let b=0,d=1e9;for(const t of TINTAS){const m=(t[0]+c[0])/2,u=t[0]-c[0],v=t[1]-c[1],w=t[2]-c[2],e=(2+m/256)*u*u+4*v*v+(2+(255-m)/256)*w*w;if(e<d){d=e;b=t}}return aHex(viva(d<500?c:b))})());
+const RC={},rampa=h=>RC[h]||(RC[h]=[mix(h,'#12100f',.6),mix(h,'#1f1c1d',.34),h,mix(h,'#cfc7ab',.22),mix(h,'#e6dfc4',.45)]);
+class Px{
+ constructor(w,h){this.w=w;this.h=h;this.d=new Array(w*h).fill(null)}
+ p(x,y,c){x|=0;y|=0;if(x>=0&&y>=0&&x<this.w&&y<this.h)this.d[y*this.w+x]=c;return this}
+ g(x,y){return x>=0&&y>=0&&x<this.w&&y<this.h?this.d[y*this.w+x]:null}
+ r(x,y,w,h,c){for(let j=0;j<h;j++)for(let i=0;i<w;i++)this.p(x+i,y+j,c);return this}
+ tono(d,R,x,y){const v=d*4.2;return R[v<.75?0:v<1.75?1:v<3.15?2:v<3.85?3:4]}
+ e(cx,cy,rx,ry,c,f,k=0){const R=rampa(c);for(let y=Math.floor(cy-ry);y<=cy+ry;y++)for(let x=Math.floor(cx-rx);x<=cx+rx;x++){const a=(x+.5-cx)/rx,b=(y+.5-cy)/ry,q=a*a+b*b;if(q>1||(f&&!f(x,y)))continue;this.p(x,y,this.tono(.46-a*.34-b*.42+k+(1-q)*.18,R,x,y))}return this}
+ c(x,y,w,h,c,k=0){const R=rampa(c);for(let j=0;j<h;j++)for(let i=0;i<w;i++){if(w>4&&h>4&&(i==0||i==w-1)&&(j==0))continue;const a=(i+.5)/w*2-1,b=(j+.5)/h*2-1;this.p(x+i,y+j,this.tono(.6-a*.32-b*.16-(a>.72?.12:0)+k,R,x+i,y+j))}return this}
+ borde(){const n=this.d.slice();for(let y=0;y<this.h;y++)for(let x=0;x<this.w;x++)if(!this.g(x,y)){const v=this.g(x,y+1)||this.g(x,y-1)||this.g(x-1,y)||this.g(x+1,y);if(v)n[y*this.w+x]=mix(v,'#12100f',.85)}this.d=n;return this}
+ pinta(c,X=0,Y=0){const g=c.getContext('2d');for(let y=0;y<this.h;y++)for(let x=0;x<this.w;x++){const v=this.d[y*this.w+x];if(v){g.fillStyle=tinta(v);g.fillRect(x+X,y+Y,1,1)}}return c}
+ lienzo(){const c=document.createElement('canvas');c.width=this.w;c.height=this.h;return this.pinta(c)}
+}
+
+/* ═════════ RETRATOS 80×84: pocas tintas, luz dura por la izquierda ═════════ */
+const N0='#12100f',N1='#1f1c1d',N2='#2e2a2c';
+const TEZ={clara:['#553a2d','#94604a','#d6a67f','#e8c6a0'],roja:['#553a2d','#94604a','#bb8363','#d6a67f'],media:['#3a2a24','#77523a','#bb8363','#d6a67f'],oscura:['#2a1d1a','#553a2d','#94604a','#bb8363']};
+const curva=(p,n=5)=>{const r=[],L=p.length;for(let i=0;i<L;i++){const a=p[(i+L-1)%L],b=p[i],c=p[(i+1)%L],d=p[(i+2)%L];for(let k=0;k<n;k++){const t=k/n,u=t*t,v=u*t;r.push([0,1].map(j=>.5*(2*b[j]+(c[j]-a[j])*t+(2*a[j]-5*b[j]+4*c[j]-d[j])*u+(3*b[j]-a[j]-3*c[j]+d[j])*v)))}}return r};
+class Cu extends Px{
+ // polígono; m: máscara (función x,y) que limita dónde pinta
+ f(p,c,m){let a=1e9,b=-1e9;for(const q of p){a=Math.min(a,q[1]);b=Math.max(b,q[1])}for(let y=Math.max(0,Math.floor(a));y<=Math.min(this.h-1,b);y++){const Y=y+.5,X=[];for(let i=0;i<p.length;i++){const[u,v]=p[i],[w,z]=p[(i+1)%p.length];if((v<=Y)!=(z<=Y))X.push(u+(Y-v)/(z-v)*(w-u))}X.sort((s,t)=>s-t);for(let i=0;i+1<X.length;i+=2)for(let x=Math.ceil(X[i]-.5);x+.5<X[i+1];x++)if(!m||m(x,y))this.p(x,y,c)}return this}
+ o(p,c,m){return this.f(curva(p),c,m)}
+ l(x0,y0,x1,y1,c,g=1,m){const n=Math.max(Math.abs(x1-x0),Math.abs(y1-y0))||1;for(let i=0;i<=n;i++)for(let k=0;k<g;k++){const x=Math.round(x0+(x1-x0)*i/n),y=Math.round(y0+(y1-y0)*i/n)+k;if(!m||m(x,y))this.p(x,y,c)}return this}
+ masc(p){const M=new Uint8Array(this.w*this.h),Q=new Cu(this.w,this.h);Q.o(p,1);for(let i=0;i<M.length;i++)M[i]=Q.d[i]?1:0;return(x,y)=>x>=0&&y>=0&&x<this.w&&y<this.h&&!!M[y*this.w+x]}
+}
+const GENTE={
+ Nuria:{t:'clara',an:15,ja:9,ba:67,fr:21,ce:'#858074',cg:1,ojo:'#35475a',na:5,bo:8,lab:'#94604a',ella:1,bolsas:1},
+ Fermín:{t:'oscura',an:16,ja:13,ba:67,fr:20,ce:N2,cg:3,ojo:N0,na:6,bo:8,bolsas:1},
+ Olga:{t:'clara',an:15,ja:8,ba:66,fr:20,ce:'#3a2a24',cg:1,ojo:'#4f7a52',na:4,bo:9,lab:'#8a3f5c',ella:1},
+ Borja:{t:'media',an:15,ja:11,ba:67,fr:20,ce:'#3a2a24',cg:2,ojo:'#35475a',na:5,bo:10},
+ Salva:{t:'roja',an:18,ja:15,ba:69,fr:20,ce:'#553a2d',cg:3,ojo:N0,na:6,bo:10},
+ Remedios:{t:'media',an:16,ja:11,ba:67,fr:20,ce:'#3a2a24',cg:2,ojo:'#3a2a24',na:5,bo:10,lab:'#a23732',ella:1},
+ Amparo:{t:'media',an:14,ja:8,ba:66,fr:20,ce:N1,cg:1,ojo:N0,na:4,bo:8,lab:'#6d2328',ella:1},
+ Dani:{t:'oscura',an:15,ja:10,ba:66,fr:20,ce:N1,cg:2,ojo:N0,na:5,bo:10},
+ Paqui:{t:'media',an:16,ja:12,ba:66,fr:21,ce:'#553a2d',cg:2,ojo:'#4f7a52',na:5,bo:10,lab:'#a23732',ella:1},
+ Toni:{t:'clara',an:15,ja:8,ba:66,fr:21,ce:'#77523a',cg:2,ojo:'#4f7a52',na:4,bo:9},
+ 'Don Ramiro':{t:'roja',an:18,ja:15,ba:69,fr:17,ce:'#615e57',cg:3,ojo:N0,na:6,bo:10,bolsas:1},
+ Begoña:{t:'media',an:15,ja:8,ba:66,fr:20,ce:'#3a2a24',cg:1,ojo:'#474d38',na:4,bo:9,lab:'#a23732',ella:1},
+ Iker:{t:'oscura',an:15,ja:10,ba:67,fr:20,ce:N1,cg:2,ojo:N0,na:5,bo:9},
+ Merche:{t:'clara',an:15,ja:10,ba:66,fr:20,ce:'#77523a',cg:1,ojo:'#35475a',na:4,bo:8,lab:'#a23732',ella:1},
+ 'Sr. Puchades':{t:'roja',an:17,ja:12,ba:68,fr:20,ce:'#cfc7ab',cg:3,ojo:'#35475a',na:8,bo:9,bolsas:1},
+ Lola:{t:'media',an:15,ja:8,ba:66,fr:20,ce:N1,cg:1,ojo:'#3a2a24',na:4,bo:9,lab:'#6d2328',ella:1},
+ Vega:{t:'clara',an:15,ja:9,ba:65,fr:27,ce:'#553a2d',cg:1,ojo:'#3a2a24',na:3,bo:8,nina:1}
+};
+function retrato(q,g,boca){
+ const P=new Cu(80,84);if(q=='Croqueta')return retPerro(P,g,boca);
+ const G=GENTE[q],[S0,S1,S2,S3]=TEZ[G.t],cx=39,{an,ja,ba,fr}=G,ye=Math.round(fr+(ba-fr)*(G.nina?.52:.45)),yn=Math.round(fr+(ba-fr)*.69),yb=Math.round(fr+(ba-fr)*.82);
+ /* ── pelo de atrás ── */
+ const pe=(p,c,m)=>P.o(p,c,m);
+ if(q=='Begoña'){pe([[18,30],[26,13],[42,9],[56,15],[61,32],[62,52],[66,76],[56,84],[24,84],[13,76],[18,52]],'#2e2a2c');pe([[17,34],[22,20],[25,40],[23,62],[24,80],[14,76],[18,54]],'#553a2d')}
+ if(q=='Lola'){pe([[16,36],[19,20],[32,9],[48,10],[60,22],[63,40],[60,56],[52,62],[24,62],[16,54]],N2)}
+ if(q=='Vega'){pe([[20,40],[12,36],[7,46],[10,60],[18,58]],'#553a2d');pe([[58,40],[66,36],[72,46],[69,60],[61,58]],'#3a2a24');P.r(18,38,4,6,'#c09a3e').r(57,38,4,6,'#8a6a2c')}
+ if(q=='Iker'){pe([[33,10],[36,3],[44,3],[48,9],[44,14],[36,14]],N1);P.l(36,5,41,4,'#45423f',1)}
+ if(q=='Merche')pe([[18,38],[20,18],[34,8],[48,9],[60,20],[62,40],[58,54],[22,54]],'#8a6a2c');
+ /* ── cuerpo ── */
+ const an2=q=='Don Ramiro'||q=='Sr. Puchades'?36:G.nina?22:q=='Toni'||G.ella?28:31,hy=G.nina?74:70,C={Toni:['#2c4a38','#4f7a52','#666b4b'],'Don Ramiro':['#232c38','#35475a','#547085'],Begoña:['#3f1a1e','#6d2328','#a23732'],Iker:[N0,N1,N2],Merche:['#3a2d3e','#5c465a','#8a6b7c'],'Sr. Puchades':['#3a2a24','#553a2d','#77523a'],Paqui:['#aaa493','#cfc7ab','#e6dfc4'],Nuria:['#6b5122','#a8842f','#c09a3e'],Fermín:[N0,N1,'#45423f'],Olga:['#35475a','#547085','#86a0a5'],Borja:['#1c2430','#2b3a4c','#547085'],Salva:['#35475a','#547085','#86a0a5'],Remedios:['#2c4a38','#4f7a52','#6f9468'],Amparo:['#1f3327','#2c4a38','#4f7a52'],Dani:['#6b3322','#a8542e','#cf8148'],Lola:['#553a2d','#8a6a2c','#c09a3e'],Vega:['#5c465a','#8a6b7c','#a88a95']}[q];
+ const cu=[[cx-an2-2,90],[cx-an2,hy+9],[cx-an2+6,hy+3],[cx-12,hy-3],[cx+12,hy-3],[cx+an2-6,hy+3],[cx+an2,hy+9],[cx+an2+2,90]],mc=P.masc(cu);
+ P.o(cu,C[1]);P.o([[cx+4,hy-6],[cx+50,hy-2],[cx+50,95],[cx+12,95]],C[0],mc);P.l(cx-an2+7,hy+3,cx-13,hy-2,C[2],2,mc);P.l(cx-an2+10,hy+10,cx-an2+12,84,C[0],2,mc);
+ /* cuello en sombra */
+ P.f([[cx-8,ba-12],[cx+9,ba-12],[cx+10,hy+1],[cx+3,hy+6],[cx-4,hy+6],[cx-9,hy+1]],S1);P.f([[cx-2,ba-12],[cx+9,ba-12],[cx+10,hy+1],[cx+3,hy+6],[cx+1,ba+4]],S0);
+ const pap='#cfc7ab',paS='#858074';
+ if(q=='Toni'){P.o([[cx-17,hy+2],[cx-12,hy-5],[cx-7,hy],[cx,hy+7],[cx+8,hy],[cx+13,hy-5],[cx+18,hy+2],[cx+8,hy+12],[cx-7,hy+12]],C[0]);P.l(cx-16,hy+1,cx-5,hy+8,C[1],3);P.r(cx-5,hy+8,1,7,pap).r(cx+6,hy+8,1,5,paS)}
+ if(q=='Don Ramiro'||q=='Sr. Puchades'){const r=q[0]=='D';P.f([[cx-10,hy-4],[cx-2,hy+5],[cx+3,hy+5],[cx+11,hy-4],[cx+13,hy+2],[cx+3,90],[cx-3,90],[cx-13,hy+2]],r?pap:'#8c8c62');P.f([[cx+2,hy+5],[cx+11,hy-4],[cx+13,hy+2],[cx+4,90],[cx+1,90]],r?paS:'#666b4b');
+  if(r)P.f([[cx-3,hy+3],[cx+4,hy+3],[cx+3,hy+7],[cx+5,90],[cx-5,90],[cx-2,hy+7]],'#6d2328').r(cx-2,hy+3,2,4,'#a23732').l(cx-3,hy+9,cx-4,84,'#a23732',1);else{P.r(cx-1,hy+7,2,2,'#45423f').r(cx-1,hy+12,2,2,'#45423f');for(let i=0;i<5;i++)P.r(cx-12+i*5,hy-1,1,16,'#474d38').r(cx-12,hy+1+i*4,25,1,'#474d38')}
+  P.f([[cx-13,hy-3],[cx-9,hy],[cx-5,90],[cx-18,90],[cx-19,hy+4]],C[2]).f([[cx-13,hy-3],[cx-16,hy],[cx-16,90],[cx-22,90],[cx-20,hy+1]],C[1]).f([[cx+13,hy-3],[cx+10,hy],[cx+6,90],[cx+18,90],[cx+20,hy+3]],C[1])}
+ if(q=='Begoña'){P.f([[cx-9,hy-1],[cx,hy+12],[cx+10,hy-1]],S1).f([[cx-9,hy-1],[cx,hy+12],[cx,hy-1]],S2);P.f([[cx-14,hy-3],[cx-8,hy-3],[cx+1,90],[cx-9,90]],C[2]).f([[cx+14,hy-3],[cx+9,hy-3],[cx+1,90],[cx+9,90]],C[1])}
+ if(q=='Iker'){P.o([[cx-12,hy-8],[cx,hy-5],[cx+13,hy-8],[cx+14,hy+3],[cx,hy+6],[cx-13,hy+3]],C[1]);P.l(cx-12,hy-7,cx-2,hy-4,'#45423f',2);P.l(cx-11,hy+3,cx+10,hy+4,C[0],1)}
+ if(q=='Merche'){P.f([[cx-10,hy-2],[cx,hy+6],[cx+11,hy-2]],S1);for(let i=0;i<9;i++)P.r(cx-11+i*2.7,hy+Math.sin(i/8*Math.PI)*6,2,2,i<5?'#e6dfc4':'#aaa493');P.f([[cx-18,hy-2],[cx-10,hy-4],[cx-2,hy+9],[cx-8,hy+13]],C[2])}
+ if(q=='Nuria'){P.f([[cx-9,hy-3],[cx,hy+4],[cx+10,hy-3],[cx+9,hy+4],[cx,hy+9],[cx-8,hy+4]],pap);for(const i of[0,1])P.r(cx-1,hy+10+i*5,2,2,'#e6dfc4')}
+ if(q=='Fermín'){P.f([[cx-9,hy-2],[cx,hy+5],[cx+10,hy-2]],S1);P.f([[cx-3,hy+4],[cx+6,hy+4],[cx+1,hy+9],[cx+5,hy+9],[cx-4,hy+16],[cx-1,hy+11],[cx-5,hy+11]],'#c09a3e')}
+ if(q=='Olga'){P.f([[cx-9,hy-2],[cx,hy+9],[cx+10,hy-2],[cx+8,90],[cx-8,90]],pap);P.f([[cx-15,hy-4],[cx-9,hy-2],[cx-5,90],[cx-12,90]],C[2]).f([[cx+15,hy-4],[cx+9,hy-2],[cx+6,90],[cx+13,90]],C[0]);P.r(cx-22,hy+7,5,5,'#c0607f').r(cx-21,hy+8,3,3,'#e6dfc4')}
+ if(q=='Borja'){P.f([[cx-12,hy-5],[cx,hy+5],[cx+13,hy-5],[cx+10,90],[cx-9,90]],'#86a0a5').f([[cx+1,hy+5],[cx+13,hy-5],[cx+10,90],[cx+1,90]],'#547085');P.f([[cx-12,hy-5],[cx-5,hy+4],[cx-9,hy+6],[cx-14,hy]],'#cfc7ab').f([[cx+13,hy-5],[cx+5,hy+4],[cx+9,hy+6],[cx+15,hy]],paS);for(let y=hy+6;y<84;y+=5)for(const L of[-1,1])P.l(cx+L*12,y,cx+L*27,y+2,C[0],1,mc)}
+ if(q=='Salva'){P.f([[cx-11,hy-4],[cx-1,hy+4],[cx-8,hy+7]],C[2]).f([[cx+12,hy-4],[cx+2,hy+4],[cx+9,hy+7]],C[0]).f([[cx-3,hy+3],[cx+4,hy+3],[cx+4,90],[cx-3,90]],N1);P.r(cx-23,hy+6,7,6,'#c09a3e').r(cx-21,hy+8,3,2,'#e6dfc4').r(cx+17,hy+4,5,10,N0).r(cx+18,hy,1,4,N0).r(cx+18,hy+6,3,2,'#a23732')}
+ if(q=='Remedios'){P.f([[cx-9,hy-2],[cx,hy+7],[cx+10,hy-2]],S1);P.f([[cx-13,hy-3],[cx-8,hy-3],[cx+1,hy+9],[cx-3,hy+11]],'#e6dfc4').f([[cx+14,hy-3],[cx+9,hy-3],[cx+1,hy+9],[cx+5,hy+11]],'#aaa493')}
+ if(q=='Amparo'){P.f([[cx-9,hy-2],[cx,hy+12],[cx+10,hy-2]],pap);P.f([[cx-14,hy-4],[cx-8,hy-3],[cx+1,90],[cx-9,90]],C[2]).f([[cx+14,hy-4],[cx+9,hy-3],[cx+1,90],[cx+9,90]],C[1]);P.l(cx-8,hy,cx,hy+5,'#c09a3e').l(cx,hy+5,cx+8,hy,'#8a6a2c')}
+ if(q=='Dani'){P.f([[cx-12,hy-6],[cx,hy-1],[cx+13,hy-6],[cx+14,hy+3],[cx,hy+7],[cx-13,hy+3]],C[2]).f([[cx+1,hy-1],[cx+13,hy-6],[cx+14,hy+3],[cx+1,hy+7]],C[0]).r(cx,hy+6,1,16,N1);P.r(cx-30,hy+10,25,3,'#e6dfc4').r(cx+6,hy+10,25,3,'#aaa493')}
+ if(q=='Paqui'){P.f([[cx-15,hy+3],[cx-10,hy+1],[cx-8,90],[cx-17,90]],'#2c4a38').f([[cx+10,hy+1],[cx+15,hy+3],[cx+17,90],[cx+8,90]],'#1f3327').r(cx-12,hy+9,26,20,'#2c4a38').r(cx+4,hy+9,10,20,'#1f3327');P.f([[cx-9,hy-2],[cx,hy+7],[cx+10,hy-2]],S1)}
+ if(q=='Lola'){P.o([[cx-15,hy-2],[cx,hy+7],[cx+16,hy-2],[cx+13,hy+6],[cx,hy+12],[cx-13,hy+6]],C[2]);for(let x=cx-30;x<cx+30;x+=5)for(let y=hy+6;y<84;y++)if(mc(x,y)&&y%2)P.p(x,y,x<cx?C[0]:'#3a2a24')}
+ if(q=='Vega'){P.o([[cx-9,hy-2],[cx,hy+3],[cx+9,hy-2],[cx+7,hy+3],[cx,hy+6],[cx-7,hy+3]],pap);P.r(cx-4,hy+9,2,2,'#c09a3e').r(cx+3,hy+9,2,2,'#c09a3e')}
+ /* ── orejas y cara ── */
+ const oy=ye+2,og=q=='Toni'?2:0;if(!'Merche Begoña Nuria Amparo'.includes(q)){P.o([[cx-an+2,oy-5],[cx-an-4-og,oy-5-og],[cx-an-4-og,oy+3],[cx-an+1,oy+8]],S2);P.r(cx-an-2-og,oy-2,2,5,S1);P.o([[cx+an-2,oy-5],[cx+an+4+og,oy-5-og],[cx+an+4+og,oy+3],[cx+an-1,oy+8]],S1);P.r(cx+an+1,oy-2,2,5,S0)}
+ const ca=[[cx-an+2,fr+6],[cx-7,fr],[cx+8,fr],[cx+an-1,fr+7],[cx+an,ye],[cx+an-1,ba-15],[cx+ja,ba-5],[cx+5,ba],[cx-5,ba],[cx-ja-1,ba-5],[cx-an+1,ba-16],[cx-an,ye]],m=P.masc(ca);P.o(ca,S2);
+ const t0=G.nina?5:2;
+ P.f([[cx+t0+6,fr-3],[cx+t0+9,ye-5],[cx+t0+7,ye+3],[cx+t0+10,yn-3],[cx+t0+7,yb-1],[cx+t0+3,ba+2],[70,ba+4],[70,fr-4]],S1,m);          // lado en sombra
+ P.f([[cx+an-4,fr],[cx+an-3,ye+4],[cx+an-5,yb-4],[cx+ja-4,ba],[70,ba],[70,fr]],S0,m);
+ P.o([[cx-an+4,fr+5],[cx-5,fr+2],[cx+1,fr+6],[cx-1,ye-7],[cx-an+4,ye-6]],S3,m);                                                       // frente
+ P.o([[cx-an+2,ye+5],[cx-6,ye+5],[cx-6,yn-1],[cx-an+5,yn+2]],S3,m);                                                                   // pómulo
+ P.l(cx-ja-2,ba-4,cx+4,ba,S1,2,m);
+ /* ojos: cuenca, blanco apagado, párpado y bolsa */
+ const ab=g=='s'?4:g=='f'?1:G.nina?3:2;
+ for(const L of[-1,1]){const x=L<0?cx-11:cx+4,w=7,dk=L<0?S1:S0,y=ye-(ab>2?1:0);
+  P.f([[x-1,ye-4],[x+w+1,ye-4],[x+w+1,ye+2],[x-1,ye+2]],dk,m);
+  if(g=='f')P.l(x,ye,x+w-1,ye,N0,1).p(x,ye+1,N0).p(x+w-1,ye+1,N0).l(x+1,ye+1,x+w-2,ye+1,L<0?S2:S1);
+  else{P.r(x,y-1,w,1,N0).r(x,y,w,ab,L<0?'#cfc7ab':'#858074');P.r(x+(L<0?3:2),y,g=='s'?2:3,ab,G.ojo).r(x+(L<0?4:3),y,g=='s'?1:2,ab,N0);if(g=='s'||G.nina)P.p(x+(L<0?3:2),y,'#e6dfc4');P.r(x,y+ab,w,1,dk)}
+  if(G.bolsas||g=='e')P.l(x,ye+4,x+w-2,ye+5,L<0?S1:S0,1,m);if(G.ella)P.p(L<0?x-1:x+w,ye-2,N0).p(L<0?x-1:x+w,ye-1,N0).r(x,ye-3,w,1,q=='Merche'?'#547085':'#5c465a');
+  const by=ye-6-(g=='s'?3:g=='f'?1:0)+(g=='e'?1:0),a=L<0?0:w,d=g=='e'?3:g=='s'?-1:1;                                                     // ceja
+  if(L<0)P.l(x-1,by+(g=='e'?-1:1),x+w,by+(g=='e'?2:0),G.ce,G.cg);else P.l(x-1,by+(g=='e'?2:0),x+w,by+(g=='e'?-1:1),mix(G.ce,N0,.35),G.cg)}
+ if(g=='e')P.l(cx-1,ye-6,cx-1,ye-3,S1).l(cx+1,ye-6,cx+1,ye-3,S0);
+ /* nariz */
+ const na=G.na;P.f([[cx+1,ye-4],[cx+3,ye],[cx+2+na/2,yn],[cx+1,yn+1]],S1,m);P.l(cx,ye-2,cx-1,yn-3,S3,1).l(cx-1,ye+1,cx-2,yn-3,S3,1);
+ P.o([[cx-na,yn-2],[cx-1,yn-5-na/3],[cx+na-1,yn-2],[cx+na-1,yn+1],[cx,yn+2],[cx-na,yn+1]],q=='Sr. Puchades'?'#94604a':S2);P.r(cx-Math.ceil(na/2),yn-3,na>5?3:2,2,q=='Sr. Puchades'?'#c96248':S3);P.r(cx+1,yn-2,na-2,3,S1);P.r(cx-na+1,yn+1,2,1,S0).r(cx+na-3,yn+1,2,1,S0).l(cx-na+2,yn+2,cx+na-2,yn+2,S1);
+ /* boca */
+ const b=G.bo,lb=G.lab||S1,x0=cx-Math.round(b/2)-1;
+ if(g=='s')P.o([[cx-3,yb-2],[cx+3,yb-2],[cx+3,yb+4],[cx-3,yb+4]],N0).r(cx-2,yb+4,5,1,lb);
+ else if(boca)P.r(x0,yb-1,b,1,lb).r(x0,yb,b,3,N0).r(x0+1,yb,b-3,1,'#cfc7ab').r(x0+1,yb+3,b-2,1,lb).r(x0+2,yb+2,b-5,1,'#6d2328');
+ else if(g=='f')P.l(x0-1,yb-2,x0+1,yb,N1).r(x0+1,yb,b-1,1,N1).l(x0+b,yb,x0+b+2,yb-2,N1).r(x0+1,yb+1,b-2,2,G.lab||'#cfc7ab').r(x0+2,yb+3,b-4,1,S1);
+ else if(g=='e')P.l(x0-1,yb+2,x0+1,yb,N1).r(x0+1,yb,b-1,1,N1).l(x0+b,yb,x0+b+1,yb+2,N1).r(x0+1,yb+1,b-2,1,lb);
+ else P.r(x0,yb,b+1,1,N1).r(x0+1,yb-1,b-2,1,lb).r(x0+1,yb+1,b-2,G.lab?2:1,lb);
+ P.r(cx-4,Math.min(ba-4,yb+5),8,1,S1);
+ if(g!='s'&&!G.nina&&!G.ella)P.l(cx-na-3,yn+1,x0-3,yb-1,S1);
+ pelos(P,q,G,{cx,an,ja,ba,fr,ye,yn,yb,S0,S1,S2,S3,m,g,boca});
+ return P}
+function pelos(P,q,G,{cx,an,ja,ba,fr,ye,yn,yb,S0,S1,S2,S3,m,g,boca}){
+ if(q=='Toni'){const a='#a8542e',b='#cf8148',c='#6b3322';
+  P.o([[22,37],[21,24],[25,14],[34,8],[46,8],[55,14],[58,26],[56,37],[53,30],[50,24],[42,25],[33,23],[27,28],[25,36]],a);
+  for(const p of[[[24,18],[18,10],[31,12]],[[30,13],[30,3],[39,10]],[[39,10],[45,1],[49,12]],[[49,13],[58,8],[57,22]],[[23,27],[17,21],[25,20]]])P.f(p,a);
+  P.f([[46,9],[58,12],[58,28],[56,37],[52,28],[47,22]],c);P.f([[45,1],[47,9],[50,13],[44,10]],c);
+  for(const[x,y,u,v]of[[26,24,30,14],[31,20,34,11],[37,20,40,11],[24,30,26,20]])P.l(x,y,u,v,b,2);
+  for(const[x,y]of[[27,48],[29,50],[31,48],[33,50],[44,49],[47,48]])P.p(x,y,S1)}
+ if(q=='Don Ramiro'){const a='#615e57',b='#858074',c=N2;P.o([[cx-an-1,ye-12],[cx-an+4,ye-11],[cx-an+4,ye+2],[cx-an-1,ye+3],[cx-an-3,ye-5]],a);P.l(cx-an-1,ye-9,cx-an-1,ye,b,1);P.o([[cx+an+1,ye-12],[cx+an-3,ye-11],[cx+an-2,ye+3],[cx+an+2,ye+2],[cx+an+3,ye-5]],c);
+  P.r(cx-11,fr+4,8,2,'#e8c6a0').r(cx-13,fr+6,4,2,'#e8c6a0');P.l(cx-9,fr+12,cx+7,fr+12,S1).l(cx-7,fr+15,cx+5,fr+15,S1);
+  const y=yn+3;P.o([[cx-12,y+6],[cx-9,y],[cx-1,y-1],[cx+9,y],[cx+12,y+6],[cx+7,y+6],[cx,y+4],[cx-7,y+6]],a);P.l(cx-10,y+3,cx-2,y+1,b,2);P.f([[cx+1,y],[cx+9,y],[cx+12,y+6],[cx+7,y+6],[cx+1,y+4]],c);
+  if(g!='s')P.l(cx-9,ba-3,cx+9,ba-3,S1,1,m);P.l(cx-an+3,ba-16,cx-ja+1,ba-8,S1,1,m)}
+ if(q=='Begoña'){const a='#3a2a24',b='#77523a';P.o([[21,44],[19,28],[25,15],[38,9],[52,13],[59,27],[58,46],[55,40],[52,28],[44,20],[36,24],[28,31],[25,44]],a);P.o([[23,32],[26,20],[34,13],[40,14],[32,20],[26,30]],b);P.l(22,40,23,60,b,2).l(19,46,19,72,'#553a2d',2);P.f([[50,16],[59,27],[58,46],[55,40],[52,28]],N1);P.f([[55,44],[60,42],[60,74],[55,70]],N1);P.r(24,54,2,4,'#c09a3e').r(54,54,2,4,'#8a6a2c')}
+ if(q=='Iker'){P.o([[23,36],[22,24],[28,13],[40,9],[52,13],[57,24],[56,36],[53,28],[46,21],[34,20],[27,26]],N1);P.l(26,20,36,12,'#45423f',1).l(28,22,38,14,'#45423f',1);
+  for(let y=yn;y<=ba;y++)for(let x=cx-an;x<=cx+an;x++)if(m(x,y)&&(y>yb+2||Math.abs(x-cx)>b2(y)||(y<yb-1&&y>yn+2&&Math.abs(x-cx)<8)))P.p(x,y,x<cx+9?((x+y)%2||y>yb+4?S0:S1):N1);function b2(y){return 10}
+  P.r(cx-4,yb+3,8,1,S1);
+  const o='#c09a3e',d='#8a6a2c';for(const[x,c]of[[cx-14,o],[cx+2,d]]){P.r(x+1,ye-5,10,1,c).r(x+1,ye+5,10,1,c).r(x,ye-4,1,9,c).r(x+11,ye-4,1,9,c)}P.r(cx-2,ye-2,4,1,d);P.l(cx-12,ye-3,cx-10,ye-4,'#e6dfc4').l(cx+4,ye-3,cx+6,ye-4,'#aaa493')}
+ if(q=='Merche'){const a='#c09a3e',b='#e6dfc4',c='#8a6a2c';P.o([[19,44],[17,28],[23,14],[36,7],[50,9],[60,20],[62,36],[59,46],[55,42],[53,30],[46,24],[34,22],[27,29],[25,42],[23,47]],a);P.f([[47,0],[70,0],[70,70],[52,70],[53,30],[50,25]],c,(x,y)=>P.g(x,y)==a);P.o([[22,28],[27,16],[38,10],[42,12],[31,18],[26,28]],'#d8bd78');P.l(28,15,36,11,b,1).l(21,36,22,42,'#d8bd78',2);P.l(44,10,52,24,c,1);
+  const o='#a23732';for(const[x,c]of[[cx-14,o],[cx+2,'#6d2328']]){P.r(x,ye-5,12,2,c).r(x,ye-4,1,8,c).r(x+11,ye-4,1,8,c).r(x+1,ye+4,10,1,c)}P.p(cx-15,ye-6,o).p(cx+14,ye-6,'#6d2328').r(cx-2,ye-3,4,1,o);P.l(cx-12,ye+2,cx-10,ye,'#e6dfc4')}
+ if(q=='Sr. Puchades'){P.o([[cx-an-1,ye-6],[cx-an+3,ye-6],[cx-an+3,ye+4],[cx-an-1,ye+3]],'#aaa493');P.r(cx+an-2,ye-6,4,9,'#615e57');const a='#666b4b',b='#8c8c62',c='#2e3327';
+  P.o([[16,30],[18,17],[30,8],[48,8],[60,17],[62,29],[50,27],[30,27]],a);P.f([[46,8],[60,17],[62,29],[50,27]],'#474d38');P.o([[12,33],[20,26],[40,25],[58,27],[58,31],[38,30],[18,35]],c);P.l(22,18,32,11,b,2).l(16,31,30,28,'#474d38',1);for(let i=0;i<5;i++)P.l(22+i*7,14,20+i*8,25,'#474d38');
+  const y=yn+3,t=mix('#e6dfc4','#cfc7ab',.4);P.o([[cx-13,y+5],[cx-9,y],[cx-1,y-1],[cx+9,y],[cx+13,y+5],[cx+6,y+6],[cx,y+4],[cx-6,y+6]],'#cfc7ab');P.l(cx-10,y+2,cx-3,y,'#e6dfc4',2);P.f([[cx+1,y],[cx+9,y],[cx+13,y+5],[cx+6,y+6],[cx+1,y+4]],'#858074');P.l(cx-9,fr+13,cx+6,fr+13,S1)}
+ if(q=='Nuria'){const a='#aaa493',b='#e6dfc4',c='#615e57';P.o([[20,48],[19,27],[26,14],[39,10],[52,13],[60,27],[60,48],[55,45],[54,32],[47,27],[34,27],[27,31],[25,46]],a);P.f([[49,8],[64,10],[64,52],[54,52],[54,32],[49,27]],c,(x,y)=>P.g(x,y)==a);for(let x=27;x<52;x+=4)P.l(x,27,x+1,32-(x%3),x<46?a:c,3);P.l(25,22,35,14,b,2).l(22,30,22,44,b,2);const o='#6d2328';for(const x of[cx-13,cx+3]){P.r(x,ye+3,10,1,o).r(x,ye+4,1,3,o).r(x+9,ye+4,1,3,o).r(x+1,ye+7,8,1,o)}P.r(cx-3,ye+4,6,1,o);for(let i=0;i<7;i++)P.p(24-(i>3?1:0),ye+6+i*4,'#c09a3e').p(55+(i>3?1:0),ye+6+i*4,'#8a6a2c')}
+ if(q=='Fermín'){const a='#2e2a2c',b='#615e57',c=N1;P.o([[22,36],[23,20],[31,11],[40,9],[50,12],[57,22],[57,36],[53,28],[45,22],[34,22],[27,27]],a);for(const[x,y,L]of[[19,26,44],[22,30,46],[25,34,36],[55,30,44],[58,26,46],[60,32,38]]){for(let i=0;i<L;i++)P.r(x+(i>>3)%2,y+i,3,1,x>40?c:(i%5==0?b:a))}P.r(26,16,24,3,'#6d2328').r(44,16,8,3,'#3f1a1e');
+  const y=yn+3;P.o([[cx-14,y-3],[cx-9,y+1],[cx,y-1],[cx+9,y+1],[cx+14,y-3],[cx+13,ba],[cx+6,ba+13],[cx-5,ba+13],[cx-13,ba]],'#75705f');P.f([[cx+3,y-4],[cx+16,y-4],[cx+16,ba+16],[cx+4,ba+16]],'#45423f',(x,v)=>P.g(x,v)=='#75705f');for(const[x,v]of[[-9,4],[-6,9],[-2,12],[-10,0]])P.l(cx+x,ba+v-8,cx+x+1,ba+v-3,'#aaa493');if(boca||g=='s')P.r(cx-5,yb,9,3,N0).r(cx-4,yb,6,1,'#cfc7ab');else if(g=='f')P.l(cx-6,yb,cx-4,yb+1,N0).r(cx-4,yb+1,7,1,N0).l(cx+3,yb+1,cx+5,yb,N0);else P.r(cx-5,yb+1,9,1,N0)}
+ if(q=='Olga'){const a='#c0607f',b='#dd92a6',c='#8a3f5c';P.o([[24,38],[23,28],[27,20],[33,17]],N2);P.f([[50,16],[58,24],[57,40],[53,34]],N1);P.o([[22,26],[26,12],[40,5],[55,9],[61,20],[58,27],[50,21],[42,24],[34,32],[27,30]],a);P.f([[50,4],[64,10],[62,30],[50,21]],c,(x,y)=>P.g(x,y)==a);P.l(28,20,42,9,b,2).l(30,27,44,14,b,2).l(35,29,47,18,b,1);P.r(21,52,3,3,'#c09a3e').r(20,55,5,5,'#c09a3e').r(21,56,3,3,S0).r(55,52,3,3,'#8a6a2c').r(54,55,5,5,'#8a6a2c').r(55,56,3,3,N2);P.p(cx-5,yn+1,'#e6dfc4').r(cx-14,ye-7,2,2,S2)}
+ if(q=='Borja'){const a='#3a2a24',b='#77523a',c=N1;P.o([[23,34],[22,22],[28,12],[41,7],[54,12],[58,23],[56,34],[54,25],[46,18],[34,18],[26,24]],a);P.f([[47,5],[62,12],[60,38],[53,30],[47,18]],c,(x,y)=>P.g(x,y)==a);for(let i=0;i<5;i++)P.l(27+i*4,19-i,33+i*5,9,b,1);P.l(30,13,40,9,'#9c7350',1);for(let y=yb+3;y<ba;y+=2)for(let x=cx-9;x<cx+10;x+=2)if(m(x,y))P.p(x,y,S1);if(g!='s'&&g!='e')P.r(cx-5,yb,9,2,'#e6dfc4').r(cx-5,yb-1,9,1,N1).r(cx-5,yb+2,9,1,N1).l(cx-7,yb-2,cx-5,yb-1,N1).l(cx+4,yb-1,cx+6,yb-2,N1)}
+ if(q=='Salva'){const a='#2b3a4c',b='#547085',c='#1c2430';P.o([[21,27],[21,18],[30,9],[48,9],[58,18],[58,27]],a);P.f([[46,6],[62,14],[62,28],[46,28]],c,(x,y)=>P.g(x,y)==a);P.r(20,25,39,3,c);P.o([[17,31],[22,27],[42,26],[56,28],[50,31],[34,31]],N0);P.l(25,18,33,12,b,2);P.o([[35,18],[40,14],[45,18],[43,24],[37,24]],'#c09a3e').r(39,17,2,5,'#e6dfc4');P.r(cx-an,ye-6,3,9,'#553a2d').r(cx+an-3,ye-6,3,9,N2);P.l(cx-8,ba-3,cx+7,ba-3,S1,1,m)}
+ if(q=='Remedios'){const a='#4f7a52',b='#6f9468',c='#2c4a38',p='#3a2a24';P.o([[22,42],[21,28],[28,16],[40,13],[53,17],[59,28],[57,42],[54,32],[46,25],[34,25],[27,31],[25,42]],p);P.l(30,24,33,19,'#aaa493',2).l(34,23,38,18,'#aaa493',1);P.o([[21,28],[25,14],[39,8],[54,13],[60,28],[53,22],[40,19],[28,22]],a);P.f([[47,6],[64,12],[64,32],[47,20]],c,(x,y)=>P.g(x,y)==a);P.l(27,19,37,12,b,2);for(const[x,y]of[[30,17],[36,12],[42,15],[34,20],[49,13],[54,20],[46,10]])P.r(x,y,2,2,'#e6dfc4');P.o([[56,24],[64,22],[65,30],[58,30]],c);P.r(22,54,2,2,'#c09a3e').r(56,54,2,2,'#8a6a2c');P.l(cx-13,ye+6,cx-10,ye+5,S1).l(cx+10,ye+5,cx+12,ye+6,S0)}
+ if(q=='Amparo'){const a=N1,b='#45423f';P.o([[18,56],[18,30],[24,15],[38,9],[53,13],[61,29],[61,56],[55,57],[54,34],[49,24],[40,22],[30,28],[25,34],[24,57]],a);P.f([[50,8],[66,12],[66,62],[54,62],[54,34],[50,24]],N0,(x,y)=>P.g(x,y)==a);P.l(24,24,34,14,b,2).l(21,34,21,52,b,2).l(27,24,38,15,'#615e57',1);P.r(22,57,2,4,'#c09a3e').r(56,57,2,4,'#8a6a2c')}
+ if(q=='Dani'){const a=N2,b='#5c465a',o='#cf8148',d='#a8542e';P.o([[23,34],[22,26],[26,22],[53,22],[57,26],[56,34],[53,30],[27,30]],a);P.o([[21,27],[23,14],[33,7],[47,7],[57,14],[59,27],[50,25],[30,25]],o);P.f([[46,4],[62,12],[62,30],[46,26]],d,(x,y)=>P.g(x,y)==o);P.o([[32,25],[36,18],[45,18],[49,25]],S2);P.r(31,25,19,2,d);P.l(26,18,33,11,'#e6dfc4',2);P.r(56,22,7,3,d);P.r(cx-an-5,(ye-2),4,6,N1).l(cx-an-3,(ye-2)+6,cx-9,yb+3,N1,1).r(cx-10,yb+2,3,2,N1)}
+ if(q=='Paqui'){const a='#8a3a2a',b='#c96248',c='#3f1a1e';P.o([[27,16],[30,5],[40,1],[50,5],[53,16],[46,20],[34,20]],a).f([[43,0],[51,5],[54,16],[45,20]],c,(x,y)=>P.g(x,y)==a);P.o([[21,42],[20,28],[27,16],[40,13],[53,16],[59,28],[58,42],[54,32],[47,25],[34,24],[27,31],[25,40]],a);P.f([[48,12],[62,12],[62,46],[53,46],[54,32],[48,25]],c,(x,y)=>P.g(x,y)==a);P.l(26,24,35,18,b,2).l(33,9,38,5,b,2);P.l(22,12,58,6,'#c09a3e',2).r(57,5,3,3,'#d6a67f');P.r(21,54,2,2,'#c09a3e').r(20,56,1,4,'#c09a3e').r(23,56,1,4,'#c09a3e').r(21,60,2,1,'#c09a3e');P.r(56,54,2,2,'#8a6a2c').r(55,56,1,4,'#8a6a2c').r(58,56,1,4,'#8a6a2c').r(56,60,2,1,'#8a6a2c')}
+ if(q=='Lola'){const a=N2,b='#5c465a';for(const[x,y,r]of[[20,30,6],[20,42,6],[22,53,5],[25,20,7],[33,13,7],[43,12,7],[52,17,7],[58,27,6],[60,39,6],[58,51,5],[28,24,4],[36,20,4],[45,20,4],[52,26,4]]){P.o([[x-r,y],[x,y-r],[x+r,y],[x,y+r]],x>50?N1:a);P.l(x-r+2,y-1,x-1,y-r+2,x>50?'#45423f':b,1)}P.r(23,57,2,3,'#86a0a5').r(55,57,2,3,'#547085')}
+ if(q=='Vega'){const a='#553a2d',b='#77523a',c='#3a2a24';P.o([[21,46],[20,32],[27,20],[40,16],[53,21],[59,33],[57,46],[54,38],[26,38],[24,46]],a);P.f([[48,18],[59,33],[57,46],[54,38],[48,37]],c);for(let x=25;x<54;x+=5)P.f([[x,34],[x+5,34],[x+3,41-(x%3)]],x<45?a:c);P.l(27,28,35,20,b,2).l(40,16,40,30,c,1);for(const[x,y]of[[28,54],[31,55],[46,54]])P.p(x,y,S1);if(g=='f')P.r(cx-1,yb+1,2,2,N0)}
+}
+function retPerro(P,g,boca){const a='#77523a',b='#9c7350',c='#553a2d',d='#3a2a24',w='#cfc7ab',z='#aaa493';
+ P.o([[14,90],[18,66],[30,58],[50,58],[62,66],[66,90]],a);P.o([[46,58],[62,66],[66,90],[48,90]],c);P.o([[28,64],[50,64],[46,90],[32,90]],w);P.f([[24,62],[56,62],[54,67],[26,67]],'#6d2328');P.r(38,66,5,5,'#c09a3e');
+ const k=[[22,34],[28,18],[40,14],[52,18],[58,34],[54,50],[44,60],[36,60],[26,50]],m=P.masc(k);P.o(k,b);P.f([[48,12],[60,18],[60,62],[46,62]],a,m);P.f([[54,20],[60,24],[60,56],[52,52]],c,m);P.f([[37,14],[43,14],[45,34],[36,34]],w,m);
+ P.o([[20,20],[28,18],[25,36],[20,48],[13,44],[14,30]],c);P.l(17,30,16,42,a,2);P.o([[60,20],[53,18],[56,36],[61,48],[67,44],[66,30]],d);
+ P.o([[30,44],[40,38],[50,44],[50,54],[41,60],[31,54]],w);P.f([[43,40],[50,44],[50,54],[43,59]],z);P.o([[35,41],[40,39],[46,41],[43,46],[38,46]],N0);P.r(37,41,3,1,'#858074');
+ for(const L of[0,1]){const x=L?46:28;if(g=='f')P.l(x,32,x+6,32,N0,2).p(x,34,N0).p(x+6,34,N0);else{P.r(x,g=='s'?28:30,6,g=='s'?6:5,N0).r(x+1,g=='s'?29:31,2,2,w);if(g=='e')P.l(x-1,L?28:25,x+7,L?25:28,d,2)}}
+ P.l(40,46,40,51,N1);if(g=='f'||boca)P.o([[34,51],[41,53],[48,51],[44,58],[38,58]],N1).o([[37,54],[44,54],[43,63],[38,63]],'#c96248');else P.l(34,51,40,52,N1).l(41,52,47,51,N1);return P}
+
+/* ventanilla: quien te habla, en grande, detrás de tu mesa */
+function cara(q,g,boca){const c=$('cara'),x=c.getContext('2d');x.clearRect(0,0,80,84);const k=q+g+boca;(RET[k]||(RET[k]=retrato(q,g,boca).lienzo()));x.drawImage(RET[k],0,0)}
+const RET={};let quienT='';
+function ventanilla(q){const E=$('escena');if(E.classList.contains('bar')!=!!(q&&bar)){E.classList.toggle('bar',!!(q&&bar));quienT=''}const antes=E.classList.contains('cara');E.classList.toggle('cara',!!q);if(!q){quienT='';return}if(q!=quienT||!antes){quienT=q;midT();const c=$('cara');c.classList.remove('entra');void c.offsetWidth;c.classList.add('entra')}}
+function midT(){const E=$('escena');if(!E.classList.contains('cara'))return;const w=E.clientWidth,h=E.clientHeight,d=devicePixelRatio||1,m=Math.round(Math.min(h*.36,260)),k=Math.max(1,Math.floor(Math.min((h-m)/85,w/84)*d))/d,c=$('cara'),f=$('tf'),W=Math.ceil(w/k),H=Math.ceil((h-m)/k);E.style.setProperty('--m',m+'px');E.style.setProperty('--k',k+'px');c.style.width=80*k+'px';c.style.height=84*k+'px';c.style.left=Math.round((w-80*k)/2*d)/d+'px';f.width=W;f.height=H;f.style.width=W*k+'px';f.style.height=H*k+'px';
+ if(bar){const P=new Cu(W,H),c=W>>1;P.r(0,0,W,H,'#553a2d');for(let y=0;y<H;y+=7)for(let x=(y/7%2)*6-6;x<W;x+=12)P.r(x,y,11,6,(x*3+y*5)%7<2?'#6b3322':'#77523a');
+  for(const y of[Math.round(H*.34),Math.round(H*.62)]){P.r(0,y,W,3,'#2a1d1a').r(0,y,W,1,'#9c7350');for(let x=3,i=0;x<W;i++){const n=i*7+y,w=5+n%3,a=13+n*5%9,k=['#2c4a38','#6b3322','#8a6a2c','#35475a','#6d2328','#aaa493'][n%6];P.r(x,y-a,w,a,k).r(x+1,y-a-4,w-2,4,k).r(x+1,y-a-5,w-2,1,'#c09a3e').r(x,y-a,1,a,mix(k,'#e6dfc4',.3)).r(x+1,y-a+4,w-2,5,'#cfc7ab');x+=w+2+(n%4==0?5:0)}}
+  for(const x of[c-58,c+52]){P.r(x+3,0,1,10,N0).f([[x-3,16],[x+1,9],[x+6,9],[x+10,16]],'#c09a3e').r(x-2,16,12,1,'#e6dfc4')}return P.pinta(f)}
+ const P=new Cu(W,H),o=H-34;P.r(0,0,W,H,'#86826a').r(0,o,W,34,'#45604f').r(0,o-1,W,1,'#12100f').r(0,o,W,1,'#546f5c');for(let x=(W>>1)%26;x<W;x+=26)P.r(x,o+3,1,31,'#3a5143');
+ const v=(x,w2)=>{P.r(x,6,w2,o-18,N1).r(x-2,o-12,w2+4,3,'#615e57');for(let y=8;y<o-14;y++)P.r(x+2,y,w2-4,1,['#8f8a78','#757058','#45423f'][y%3]);P.r(x+(w2>>1),8,1,o-22,'#2e2a2c')};const a=(W>>1)-46;v(a-34,30);v((W>>1)+46,30);if(W>190){v(a-84,30);v((W>>1)+96,30)}
+ P.f([[0,0],[W*.3,0],[W*.62,H],[W*.2,H]],'#948f72',(x,y)=>y<o-1&&P.g(x,y)=='#86826a');P.pinta(f)}
+/* ═════════ MUÑECOS 26×42: silueta, dos tonos y poco más ═════════ */
+const TRAJE={Nuria:['#6b5122','#a8842f','#c09a3e','#45423f'],Fermín:[N0,N1,'#45423f','#35475a'],Olga:['#35475a','#547085','#86a0a5','#2e2a2c'],Borja:['#1c2430','#2b3a4c','#547085','#615e57'],Salva:['#35475a','#547085','#86a0a5','#1c2430'],Remedios:['#2c4a38','#4f7a52','#6f9468','#cfc7ab'],Amparo:['#1f3327','#2c4a38','#4f7a52','#2e2a2c'],Dani:['#6b3322','#a8542e','#cf8148','#35475a'],Toni:['#2c4a38','#4f7a52','#6f9468','#35475a'],'Don Ramiro':['#1c2430','#2b3a4c','#35475a','#1c2430'],Begoña:['#3f1a1e','#6d2328','#a23732','#2e2a2c'],Iker:[N0,N1,'#45423f',N2],Merche:['#3a2d3e','#5c465a','#8a6b7c','#2e2a2c'],'Sr. Puchades':['#3a2a24','#553a2d','#77523a','#45423f'],Yo:['#8a3a2a','#c96248','#dd8a64','#232c38'],Lola:['#6b5122','#a8842f','#c09a3e','#35475a'],Vega:['#5c465a','#8a6b7c','#a88a95','#3a2d3e']};
+function muneco(q,esp,f){
+ const k=q=='Vega',P=new Cu(26,42),[c0,c1,c2,pa]=TRAJE[q],T=TEZ[(GENTE[q]||{t:'clara'}).t],[s0,s1,s2,s3]=T,gr=q=='Don Ramiro'||q=='Sr. Puchades'?1:0,sub=f%2?1:0,a=f==1?1:0,b=f==3?1:0,y=-sub+(k?8:0),pd=mix(pa,N0,.4);
+ // piernas
+ const h=k?35:29;P.r(8-gr,h-sub,4+gr,41-h-a*3+sub,pa).r(14,h-sub,4+gr,41-h-b*3+sub,pd).r(12,h-sub,2,3,pd);P.r(7-gr,40-a*3,5+gr,2,N0).r(14,40-b*3,5+gr,2,N0);
+ // cuerpo
+ const yh=(k?13:15)+y,yb=(k?27:30)+y,w=7+gr*2-(k?1:0);
+ P.f([[13-w,yh+2],[13-w+3,yh],[13+w-3,yh],[13+w,yh+2],[13+w-1,yb],[13-w+1,yb]],c1);P.f([[15,yh],[13+w-3,yh],[13+w,yh+2],[13+w-1,yb],[15,yb]],c0);P.r(13-w+1,yh+2,1,yb-yh-5,c2).r(13-w+3,yh,4,1,c2);
+ // brazos
+ const L=13-w-1,R=13+w-2,al=yb-yh-3;P.r(L,yh+3+b,3,al,c1).r(L,yh+3+b,1,al,c2).r(L+3,yh+5,1,al-2,c0);P.r(R,yh+3+a,3,al,c0).r(R-1,yh+5,1,al-2,mix(c0,N0,.5));P.r(L,yh+3+b+al,3,2,s2).r(R,yh+3+a+al,3,2,s1);
+ // cabeza
+ const t=k?2+y:3+y,H=12;                                                                              // y de arriba de la cabeza
+ P.r(11,t+H-1,4,4,s1).r(13,t+H-1,2,4,s0);
+ P.f([[9,t+2],[11,t],[15,t],[17,t+2],[17,t+8],[15,t+12],[11,t+12],[9,t+8]],esp?s1:s2);P.f([[14,t],[15,t],[17,t+2],[17,t+8],[15,t+12],[14,t+12]],esp?s0:s1);P.r(8,t+5,1,3,s2).r(17,t+5,1,3,s1);
+ const pe={Nuria:['#615e57','#aaa493','#e6dfc4'],Fermín:[N1,'#2e2a2c','#615e57'],Olga:['#8a3f5c','#c0607f','#dd92a6'],Borja:[N1,'#3a2a24','#77523a'],Salva:['#1c2430','#2b3a4c','#547085'],Remedios:['#2c4a38','#4f7a52','#6f9468'],Amparo:[N0,N1,'#45423f'],Dani:['#a8542e','#cf8148','#e6dfc4'],Toni:['#6b3322','#a8542e','#cf8148'],'Don Ramiro':[N2,'#615e57','#858074'],Begoña:[N1,'#3a2a24','#77523a'],Iker:[N0,N1,'#45423f'],Merche:['#8a6a2c','#c09a3e','#d8bd78'],'Sr. Puchades':['#474d38','#666b4b','#8c8c62'],Yo:[N1,'#3a2a24','#553a2d'],Lola:[N0,N2,'#5c465a'],Vega:['#3a2a24','#553a2d','#77523a']}[q],[p0,p1,p2]=pe;
+ if(!esp){
+  if(q!='Iker')P.r(10,t+6,2,1,s0).r(14,t+6,2,1,N1);P.p(11,t+6,N0).p(15,t+6,N0);P.p(13,t+7,s1).p(13,t+8,s1);P.r(11,t+10,3,1,s0);
+  if(q=='Toni')P.r(11,yh+1,1,4,'#cfc7ab').r(15,yh+1,1,4,'#858074');
+  if(gr){const g=q[0]=='D';P.f([[11,yh],[15,yh],[14,yh+9],[12,yh+9]],g?'#cfc7ab':'#8c8c62');if(g)P.r(13,yh+1,1,9,'#a23732');P.r(10,t+9,6,2,g?'#615e57':'#cfc7ab').r(14,t+9,2,2,g?N2:'#858074')}
+  if(q=='Begoña')P.f([[11,yh],[15,yh],[13,yh+5]],s1).r(11,t+10,3,1,'#a23732');if(q=='Merche')P.r(10,yh+1,6,1,'#e6dfc4').r(9,t+5,4,1,'#a23732').r(13,t+5,4,1,'#6d2328').r(11,t+10,3,1,'#a23732');
+  if(q=='Iker')P.r(9,t+5,4,3,'#c09a3e').r(14,t+5,3,3,'#8a6a2c').r(10,t+6,2,1,N0).r(15,t+6,1,1,N0).r(10,t+10,6,2,s0).r(12,t+10,2,1,N0);
+  if(q=='Yo')P.r(10,yh,6,2,c2).r(12,yh+2,1,3,'#cfc7ab');if(q=='Lola')P.r(10,yh,6,2,c2)}
+ const cu=q=='Don Ramiro'?0:1;
+ if(esp&&cu)P.f([[8,t+2],[11,t-2],[15,t-2],[18,t+2],[18,t+8],[16,t+11],[10,t+11],[8,t+8]],p1).f([[14,t-2],[15,t-2],[18,t+2],[18,t+8],[16,t+11],[14,t+11]],p0).r(10,t,3,1,p2);
+ else if(cu&&q!='Sr. Puchades')P.f([[8,t+6],[8,t+1],[11,t-2],[15,t-2],[18,t+1],[18,t+6],[17,t+4],[15,t+3],[10,t+3],[9,t+6]],p1).f([[14,t-2],[15,t-2],[18,t+1],[18,t+6],[17,t+4],[14,t+3]],p0).r(10,t,3,1,p2);
+ if(q=='Nuria'){P.r(7,t+1,2,9,p1).r(17,t+1,2,9,p0).r(8,t-1,10,2,p1);if(!esp)P.r(9,t+7,3,1,'#6d2328').r(14,t+7,3,1,'#6d2328').r(11,yh+1,5,2,'#cfc7ab')}
+ if(q=='Fermín'){P.r(7,t+2,2,16,p1).r(17,t+2,2,16,p0).r(8,t+1,10,1,'#6d2328');if(!esp)P.f([[9,t+8],[17,t+8],[16,t+15],[13,t+17],[10,t+15]],'#75705f').f([[14,t+8],[17,t+8],[16,t+15],[14,t+16]],'#45423f').r(12,t+10,2,1,N0).r(12,yh+6,3,3,'#c09a3e');else P.r(9,t+3,8,14,p1)}
+ if(q=='Olga'){P.r(9,t-3,8,2,p1).r(13,t-4,5,3,p1).r(16,t-2,3,5,p0).r(11,t-3,4,1,p2);if(!esp)P.r(10,yh,6,7,'#cfc7ab').r(8,t+8,1,2,'#c09a3e').r(17,t+8,1,2,'#8a6a2c').r(11,t+10,3,1,'#8a3f5c')}
+ if(q=='Borja'){P.r(10,t-2,6,1,p2);if(!esp)P.f([[10,yh],[16,yh],[15,yh+12],[11,yh+12]],'#86a0a5').r(11,t+9,4,1,'#e6dfc4')}
+ if(q=='Salva'){P.r(8,t-2,10,5,p1).r(14,t-2,4,5,p0);if(!esp)P.r(7,t+3,11,1,N0).r(12,t-1,2,3,'#c09a3e').r(12,yh,2,10,N1).r(8,yh+4,2,2,'#c09a3e')}
+ if(q=='Remedios'){P.r(8,t-2,10,5,p1).r(14,t-2,4,5,p0).p(10,t-1,'#e6dfc4').p(13,t+1,'#e6dfc4').p(16,t,'#e6dfc4').r(18,t+2,2,3,p0);if(!esp)P.r(10,t+3,6,1,'#3a2a24').r(10,yh,2,3,'#e6dfc4').r(15,yh,2,3,'#aaa493').r(11,t+10,3,1,'#a23732')}
+ if(q=='Amparo'){P.r(7,t+1,2,11,p1).r(17,t+1,2,11,p0).r(8,t-1,10,2,p1).r(8,t+1,1,9,p2);if(!esp)P.f([[11,yh],[15,yh],[13,yh+7]],'#cfc7ab').r(11,t+10,3,1,'#6d2328')}
+ if(q=='Dani'){P.r(8,t-2,10,5,p1).r(14,t-2,4,5,p0).r(17,t+1,3,1,p0);if(!esp)P.r(11,t+1,4,2,s2).r(8,yh+7,10,1,'#e6dfc4')}
+ if(q=='Toni')P.r(8,t-3,2,3,p1).r(11,t-4,2,3,p1).r(14,t-4,2,3,p0).r(17,t-2,2,3,p0);
+ if(q=='Don Ramiro'){P.r(8,t+3,2,5,p1).r(17,t+3,1,5,p0);if(esp)P.f([[8,t+4],[18,t+4],[18,t+9],[16,t+11],[10,t+11],[8,t+9]],p1).f([[14,t+4],[18,t+4],[18,t+9],[16,t+11],[14,t+11]],p0);else P.r(11,t+1,2,1,s3)}
+ if(q=='Begoña'){P.r(7,t+1,2,15,p1).r(17,t+1,2,15,p0);if(esp)P.r(8,t+6,6,11,p1).r(14,t+6,5,11,p0).r(9,t+4,1,11,p2)}
+ if(q=='Iker')P.r(11,t-5,4,3,p1).r(14,t-5,1,3,p0);
+ if(q=='Merche'){P.r(7,t+1,2,9,p1).r(17,t+1,2,9,p0).r(8,t-1,10,2,p1).r(7,t+2,1,5,p2)}
+ if(q=='Lola'){P.r(6,t+1,3,10,p1).r(17,t+1,3,10,p0).r(8,t-3,10,3,p1).r(14,t-3,4,3,p0).r(7,t+2,1,3,p2);for(const[x,v]of[[6,0],[19,0],[9,-3],[16,-3]])P.p(x,t+v,null)}
+ if(q=='Vega')P.r(5,t+3,3,6,p1).r(18,t+3,3,6,p0).r(7,t+3,1,2,'#c09a3e').r(18,t+3,1,2,'#8a6a2c');
+ if(q=='Sr. Puchades'){P.f([[7,t+3],[9,t-1],[16,t-1],[19,t+3]],p1).f([[14,t-1],[16,t-1],[19,t+3],[14,t+3]],p0);if(esp)P.f([[8,t+3],[18,t+3],[16,t+10],[10,t+10]],'#858074');else P.r(6,t+3,9,1,'#2e3327').r(8,t+4,1,4,'#aaa493')}
+ if(q=='Yo'){P.r(7,t+4,2,5,'#cfc7ab').r(17,t+4,2,5,'#858074').r(9,t-3,8,1,'#cfc7ab').r(8,t-2,1,6,'#cfc7ab').r(17,t-2,1,6,'#858074');if(esp)P.f([[9,yh],[17,yh],[16,yh+5],[10,yh+5]],c0)}
+ return P}
+function perro(f){const P=new Cu(30,22),a='#77523a',b='#9c7350',c='#553a2d',w='#cfc7ab';P.r(f?2:1,f?4:6,2,6,a);P.f([[4,9],[19,9],[20,16],[4,16]],b).f([[4,13],[20,13],[20,16],[4,16]],a);for(const x of[5,8,15,18])P.r(x,16,2,5,x%2?w:c);P.r(17,9,2,6,'#6d2328');P.f([[18,3],[25,3],[27,8],[25,13],[18,12]],b);P.r(25,7,4,5,w).r(28,7,2,2,N0).r(23,6,2,2,N0);P.f([[17,3],[20,3],[20,12],[17,10]],c);if(f)P.r(26,12,2,3,'#c96248');return P}
+/* ═════════ ANDAR: frente, espalda y perfil. Pasos 0-7, quieto 8 y 9 ═════════ */
+const PELO3={Nuria:['#615e57','#aaa493','#e6dfc4'],Fermín:[N1,'#2e2a2c','#615e57'],Olga:['#8a3f5c','#c0607f','#dd92a6'],Borja:[N1,'#3a2a24','#77523a'],Salva:['#1c2430','#2b3a4c','#547085'],Remedios:['#2c4a38','#4f7a52','#6f9468'],Amparo:[N0,N1,'#45423f'],Dani:['#a8542e','#cf8148','#e6dfc4'],Toni:['#6b3322','#a8542e','#cf8148'],'Don Ramiro':[N2,'#615e57','#858074'],Begoña:[N1,'#3a2a24','#77523a'],Iker:[N0,N1,'#45423f'],Merche:['#8a6a2c','#c09a3e','#d8bd78'],'Sr. Puchades':['#474d38','#666b4b','#8c8c62'],Yo:[N1,'#3a2a24','#553a2d'],Lola:[N0,N2,'#5c465a'],Vega:['#3a2a24','#553a2d','#77523a']};
+function paso(f){if(f>7)return{b:f==9?-1:0,x:[0,0],l:[0,0]};const a=f/8*Math.PI*2,c=Math.cos(a),s=Math.sin(a);return{b:Math.abs(c)<.5?1:0,x:[c,-c],l:[Math.max(0,-s),Math.max(0,s)]}}
+/* vista: 0 de frente, 1 de espaldas, 2 hacia la derecha, 3 hacia la izquierda */
+function figura(q,v,f){
+ if(v>1){const P=perfil(q,f);if(v==2)return P;const R=new Cu(26,42);for(let y=0;y<42;y++)for(let x=0;x<26;x++)R.d[y*26+25-x]=P.d[y*26+x];return R}
+ const w=paso(f),B=muneco(q,v,0),P=new Cu(26,42),k=q=='Vega',cad=k?34:29,[,,,pa]=TRAJE[q],pd=mix(pa,N0,.4),gr=q=='Don Ramiro'||q=='Sr. Puchades'?1:0,T=TEZ[(GENTE[q]||{t:'clara'}).t],[c0,c1,c2]=TRAJE[q],hom=k?24:18,man=k?34:30;
+ // piernas: la que avanza baja un píxel, la que vuela sube
+ const pie=(x,i,c)=>{const y=41-(f<8&&w.x[i]*(v?-1:1)<-.3?1:0)-Math.round(w.l[i]*3),an=4+gr;P.r(x,cad-w.b,an,Math.max(3,y-cad+w.b),c);P.r(x-(i?0:1),y-1,an+1,2,N0)};
+ const del=w.x[0]*(v?-1:1)>0?[1,0]:[0,1];for(const i of del)pie(i?14:8-gr,i,i?pd:pa);P.r(12,cad-w.b,2,3,pd);
+ // tronco y cabeza del muñeco quieto, sin brazos
+ const an=7+gr*2-(k?1:0),L=13-an-1,R=13+an-2;for(let y=0;y<cad+1;y++)for(let x=0;x<26;x++){const c=B.d[y*26+x];if(!c)continue;if(y>=hom&&y<=man+1&&(x<L+3||x>=R))continue;P.p(x,y-w.b,c)}
+ // brazos: se balancean al revés que las piernas
+ for(const i of[0,1]){const x=i?R:L,o=f>7?0:Math.round(w.x[i?0:1]*2*(v?-1:1)),al=man-hom-1;P.r(x,hom-w.b,3,al+o,i?c0:c1);if(!i)P.r(x,hom-w.b,1,al+o,c2);P.r(x,hom-w.b+al+o,3,2,i?T[1]:T[2])}
+ if(q=='Begoña'&&!v)P.r(7,hom-w.b,1,2,PELO3[q][1]);
+ return P}
+function perfil(q,f){
+ const P=new Cu(26,42),w=paso(f),k=q=='Vega',[c0,c1,c2,pa]=TRAJE[q],pd=mix(pa,N0,.45),[s0,s1,s2,s3]=TEZ[(GENTE[q]||{t:'clara'}).t],[p0,p1,p2]=PELO3[q],gr=q=='Don Ramiro'||q=='Sr. Puchades'?1:0,hy=(k?34:29)-w.b,S=k?4.5:6;
+ const tramo=(x0,y0,x1,y1,g,c)=>{const n=Math.max(1,Math.round(y1-y0));for(let i=0;i<=n;i++)P.r(Math.round(x0+(x1-x0)*i/n-g/2),Math.round(y0)+i,g,1,c)};
+ const pierna=(i,c)=>{const fx=13+w.x[i]*S-w.l[i]*3.4,fy=39-w.l[i]*3,kx=13+w.x[i]*S*.45+w.l[i]*3,ky=(hy+fy)/2;tramo(13,hy-1,kx,ky,5+gr*.5,c);tramo(kx,ky,fx,fy,4,c);P.r(Math.round(fx-2),Math.round(fy),6,2,N0);};
+ const yh=(k?21:15)-w.b,yb=hy+1,g=5+gr*1.5,al=k?10:12;
+ const brazo=(i,c,cl,m,d=0)=>{const a=w.x[1-i]*(k?4:5),x=13+d,hx=x+a,hyy=yh+3+al-Math.abs(w.x[1-i])*1.5,cx=x+a*.35-.8;tramo(x,yh+2,cx,yh+2+al*.5,3,c);tramo(cx,yh+2+al*.5,hx,hyy,3,c);if(cl)P.r(x-1,yh+2,1,Math.round(al*.5),cl);P.r(Math.round(hx-1),Math.round(hyy),3,2,m)};
+ // 0 = lejano, 1 = cercano
+ brazo(0,c0,0,s1);pierna(0,pd);pierna(1,pa);
+ const bar=q=='Don Ramiro'?2:q=='Sr. Puchades'?2:0;
+ P.f([[13-g+1,yh+1],[13-g+3,yh],[13+g-2,yh],[13+g-1,yh+2],[13+g-1+bar,yb-5],[13+g-1+bar,yb],[13-g+1,yb]],c1);P.f([[13-g+1,yh+1],[13-g+3,yh],[13-g+3,yb],[13-g+1,yb]],c0);P.r(13-g+3,yh,g*2-5,1,c2);
+ if(gr){P.r(13+g-3,yh,3,2,q[0]=='D'?'#cfc7ab':'#8c8c62');if(q[0]=='D')P.r(13+g-2,yh+2,2,5,'#a23732')}
+ if(q=='Yo')P.r(13-g+1,yh,4,4,c0);if(q=='Toni')P.r(13-g+1,yh,4,4,c0);
+ // cabeza de perfil, mirando a la derecha
+ const t=(k?10:3)-w.b;P.r(11,t+11,4,5,s1);
+ P.f([[9,t+2],[11,t],[16,t],[17,t+2],[17,t+9],[16,t+12],[12,t+12],[9,t+9]],s2);P.f([[9,t+3],[12,t+3],[12,t+12],[10,t+10],[9,t+9]],s1);P.r(17,t+6,gr?2:1,2,s2).r(17,t+7,q=='Sr. Puchades'?3:1,1,s1).r(13,t+11,4,1,s1);
+ P.r(15,t+5,1,2,N0).r(14,t+4,3,1,q=='Merche'?'#a23732':p0);P.r(11,t+5,2,3,s1).p(11,t+6,s0);P.r(15,t+9,2,1,q=='Begoña'||q=='Merche'||q=='Lola'?'#a23732':s0);
+ if(q!='Don Ramiro'&&q!='Sr. Puchades'){P.f([[7,t+8],[7,t+1],[10,t-2],[15,t-2],[18,t+1],[17,t+3],[13,t+3],[12,t+5],[10,t+6],[10,t+10],[8,t+10]],p1);P.f([[7,t+8],[7,t+2],[9,t+2],[9,t+10],[8,t+10]],p0);P.r(11,t-1,4,1,p2)}
+ if(q=='Dani')P.r(7,t-2,11,5,p1).r(7,t-2,2,5,p0).r(5,t+1,3,1,p0).r(7,yh+7,9,1,'#e6dfc4');
+ if(q=='Amparo'){P.r(7,t+1,5,12,p1).r(7,t+2,1,11,p0).r(9,t+2,1,8,p2)}
+ if(q=='Toni')P.r(9,t-4,2,3,p1).r(12,t-4,2,3,p1).r(15,t-4,2,4,p1).r(17,t-2,2,2,p1).r(6,t,2,2,p0);
+ if(q=='Don Ramiro'){P.r(8,t+4,4,6,p1).r(8,t+4,1,6,p0).r(14,t+8,4,2,p1).r(12,t+1,3,1,s3)}
+ if(q=='Begoña'){P.r(7,t+3,4,14,p1).r(6,t+5,2,12,p0).r(9,t+3,1,10,p2)}
+ if(q=='Iker'){P.r(7,t-5,4,4,p1).r(7,t-5,1,4,p0);P.r(14,t+4,4,3,'#c09a3e').p(15,t+5,N0).p(16,t+5,s3).r(11,t+5,3,1,'#8a6a2c');P.r(13,t+9,4,3,s0).r(11,yh-1,5,2,c2)}
+ if(q=='Merche'){P.r(6,t+1,6,10,p1).r(6,t+3,2,8,p0).r(8,t-1,2,6,p2);P.r(12,t+5,3,1,'#a23732');P.r(11,yh,6,1,'#e6dfc4')}
+ if(q=='Lola'){P.f([[5,t+6],[6,t],[10,t-3],[15,t-3],[17,t],[12,t+4],[11,t+11],[7,t+12]],p1);P.r(5,t+5,2,6,p0).r(9,t-2,3,1,p2)}
+ if(q=='Vega')P.r(5,t+4,4,7,p1).r(5,t+4,1,7,p0).r(8,t+4,1,2,'#c09a3e');
+ if(q=='Sr. Puchades'){P.r(8,t+4,3,5,'#aaa493').r(14,t+8,4,2,'#cfc7ab');P.f([[7,t+3],[9,t-1],[15,t-1],[18,t+3]],p1);P.r(7,t+2,3,2,p0).r(14,t+3,7,1,'#2e3327').r(10,t,4,1,p2)}
+ if(q=='Yo'){P.r(10,t+4,4,5,'#cfc7ab').r(10,t+4,1,5,'#858074').r(11,t+5,2,3,'#858074');P.r(11,t-2,2,6,'#cfc7ab').r(10,t-3,4,1,'#cfc7ab')}
+ brazo(1,c0,0,s1,-1);brazo(1,c1,c2,s2);
+ return P}
+
+/* iconos */
+const ICO={
+ contrato(P){P.r(1,1,17,17,'#8a5fc0');P.r(5,4,9,11,'#fff').r(12,4,2,2,'#cdb7ea').r(6,7,6,1,'#8a5fc0').r(6,9,7,1,'#b79fd8').r(6,11,7,1,'#b79fd8').r(6,13,4,1,'#c9303e')},
+ correo(P){P.r(1,1,17,17,'#3f74c9');P.r(4,5,11,9,'#fff');for(let i=0;i<6;i++)P.p(4+i,5+i,'#86a9e6').p(14-i,5+i,'#86a9e6');P.r(13,3,4,4,'#ff4f5e')},
+ charla(P){P.r(1,1,17,17,'#2f9a7a');P.r(4,5,11,7,'#fff').r(5,4,9,9,'#fff').r(6,13,2,2,'#fff').p(6,15,'#fff');for(const x of[6,9,12])P.r(x,8,1,2,'#2f9a7a')},
+ agenda(P){P.r(1,1,17,17,'#c94f63');P.r(4,4,11,11,'#fff').r(4,4,11,3,'#7c2338');for(let i=0;i<9;i++)P.r(5+i%3*3,8+(i/3|0)*2,2,1,i==4?'#ff4f5e':'#d8c3cb')},
+ cliente(P){P.r(1,1,17,17,'#cf6f2e');P.r(5,5,9,5,'#ffe3b8').r(3,8,3,5,'#fff').r(13,8,3,5,'#fff').r(5,10,9,3,'#ffd08a').r(4,13,1,2,'#5c2c14').r(14,13,1,2,'#5c2c14')}
+};
+;ICO.tickets=P=>{P.r(1,1,17,17,'#2b8f9c');P.r(3,6,13,8,'#fff').p(3,9,'#2b8f9c').p(3,10,'#2b8f9c').p(15,9,'#2b8f9c').p(15,10,'#2b8f9c');for(let y=6;y<14;y+=2)P.p(11,y,'#2b8f9c');P.r(5,8,5,1,'#8fc9cf').r(5,11,4,1,'#8fc9cf').r(13,8,1,3,'#d8374a')};
+const ico=(k,c=document.createElement('canvas'))=>{c.width=c.height=19;const P=new Px(19,19);ICO[k](P);P.p(1,1,null).p(17,1,null).p(1,17,null).p(17,17,null);return P.pinta(c)};
+const marcaIco=(k,c)=>{const P=new Px(11,11);P.r(1,0,9,11,k=='si'?'#2f9a63':'#d8374a').r(0,1,11,9,k=='si'?'#2f9a63':'#d8374a');if(k=='si')[[2,5],[3,6],[4,7],[5,6],[6,5],[7,4],[8,3]].forEach(([x,y])=>P.r(x,y,1,2,'#fff'));else for(let i=0;i<6;i++)P.r(2+i,2+i,2,1,'#fff').r(7-i,2+i,2,1,'#fff');c.width=c.height=11;P.pinta(c)};
+function selloPx(c,col){const P=new Px(23,22);P.e(11.5,5,5.2,4.6,'#b5733c');P.c(9,8,5,6,'#8f542b');P.c(2,13,19,5,'#c98a4c');P.c(1,17,21,4,col);return P.borde().pinta(c)}
+const moneda=()=>{const P=new Px(9,9);P.e(4.5,4.5,4.4,4.4,'#f0a93c');P.r(4,2,2,5,'#fff0b8').r(3,3,1,3,'#b5701c');return P.lienzo()};
+function fondo(noche){const P=new Px(90,130),A=noche?['#171238','#241a4e','#3a2566','#5b3078']:['#f7c873','#f3a06a','#df7172','#a8527e'];for(let y=0;y<130;y++)for(let x=0;x<90;x++){const t=y/130*4;P.p(x,y,A[Math.max(0,Math.min(3,Math.floor(t)))])}
+ P.r(0,0,90,130,noche?'#2a1f4d':'#f0b871');const C=noche?'#392a63':'#e79f63';for(let x=0,i=2;x<90;i++){const w=10+i*7%10,a=14+i*13%22;P.r(x,130-a,w,a,C);x+=w}if(noche)P.e(76,18,5,5,'#f6ecc8');return P.lienzo().toDataURL()}
+const FON=[fondo(0),fondo(1)];
+
+
+/* ═════════ SONIDO ═════════ */
+let ac=null,voz=true;
+function pip(f,d=.06,t='square',v=.04,f2=f){if(!ac||!voz)return;const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;o.type=t;o.frequency.setValueAtTime(f,n);o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(ac.destination);o.start(n);o.stop(n+d)}
+const son={sello(){pip(150,.16,'triangle',.4,45);pip(900,.03,'square',.04,200)},toca(){pip(520,.04)},mal(){pip(190,.2,'sawtooth',.05,110)},vibra(){for(let i=0;i<4;i++)setTimeout(()=>pip(95,.07,'square',.06),i*95)},
+ pilla(){[523,659,784,1047].forEach((f,i)=>setTimeout(()=>pip(f,.1),i*80))},cola(){[330,262,196].forEach((f,i)=>setTimeout(()=>pip(f,.14),i*110))}};
+function altavoz(){const b=$('son'),P=new Px(11,11),c='#fff3df';P.r(1,4,2,3,c).r(3,3,1,5,c).r(4,2,1,7,c);if(voz)P.r(7,4,1,3,c).r(9,2,1,7,c);else for(let i=0;i<4;i++)P.p(6+i,4+i,'#ff7d74').p(9-i,4+i,'#ff7d74');b.replaceChildren(P.lienzo())}
+$('son').onclick=e=>{e.stopPropagation();voz=!voz;$('son').setAttribute('aria-pressed',voz);altavoz()};altavoz();
+
+/* ═════════ ESCENA: sala con volumen, todo pintado a píxel ═════════ */
+const esc=(()=>{
+ const nada={gesto(){},habla(){},enHaz:()=>false,tecleo(){},fuera:()=>false,sale(){},marcas(){},barre(){},libre(){},ir(k){llega(k)},luz(){},mide(){},casa(){},apagon(){},persiana(){},toca(){},tecla(){},emo(){}};
+ if(!window.THREE)return nada;
+ let R;try{R=new THREE.WebGLRenderer({canvas:$('lienzo'),antialias:false})}catch(e){return nada}
+ const T=THREE,S=new T.Scene(),K=Math.SQRT2,D=24,DV=17,cam=new T.OrthographicCamera(-5,5,3,-3,.1,60);
+ 
+ const tx=c=>{const t=new T.CanvasTexture(c.lienzo?c.lienzo():c);t.magFilter=t.minFilter=T.NearestFilter;t.generateMipmaps=false;t.colorSpace=T.SRGBColorSpace;return t};
+ // superficie con cantos de luz y grano
+ const lisa=(w,h,c,arriba)=>{const P=new Px(w,h),Q=rampa(c);P.r(0,0,w,h,c);if(w>3&&h>3){P.r(0,0,w,1,Q[3]).r(0,h-1,w,1,Q[arriba?3:0]).r(w-1,0,1,h,Q[1])}return P};
+ const lam=P=>new T.MeshBasicMaterial({map:tx(P)});
+ // sombras: una mancha plana, sin luces
+ const negro=new T.MeshBasicMaterial({color:'#12100f',transparent:true,opacity:.3,depthWrite:false}),mancha=(()=>{const P=new Px(20,10);for(let y=0;y<10;y++)for(let x=0;x<20;x++)if(((x-9.5)/10)**2+((y-4.5)/5)**2<=1)P.p(x,y,'#12100f');return new T.MeshBasicMaterial({map:tx(P),transparent:true,opacity:.34,depthWrite:false})})();
+ function sombra(x,z,w,d,m=mancha){const s=new T.Mesh(new T.PlaneGeometry(w,d),m);s.rotation.x=-Math.PI/2;s.position.set(x,.016,z);S.add(s);return s}
+ const inv=new T.MeshBasicMaterial({visible:false});
+ /* caja: solo se ven la cara de arriba y la de delante; cada una se pinta aparte */
+ function caja(w,h,d,c,x,y,z,o={}){const W=Math.max(1,Math.round(w*D)),H=Math.max(1,Math.round(h*DV)),Z=Math.max(1,Math.round(d*DV));
+  const a=lisa(W,Z,o.ca||c,1),b=lisa(W,H,c);o.arriba&&o.arriba(a,W,Z);o.frente&&o.frente(b,W,H);
+  const m=new T.Mesh(new T.BoxGeometry(w,h,d),[inv,inv,o.brilla?new T.MeshBasicMaterial({map:tx(a)}):lam(a),inv,o.brilla?new T.MeshBasicMaterial({map:tx(b)}):lam(b),inv]);
+  m.position.set(x,y+h/2,z);if(!o.sin&&y<.1)sombra(x+.1,z+.1,w+.2,d+.24,negro);S.add(m);return m}
+ // plano vertical pintado, siempre de cara
+ const tintes=[];
+ function cartel(P,x,y,z,som=1){const t=tx(P),m=new T.Mesh(new T.PlaneGeometry(P.w/D,P.h/D*K),new T.MeshBasicMaterial({map:t,alphaTest:.5,side:T.DoubleSide}));m.geometry.translate(0,P.h/D*K/2,0);m.position.set(x,y,z);m.customDepthMaterial={};S.add(m);tintes.push(m);return m}
+ // suelo: baldosa de oficina
+ {const P=new Px(48,34),A=['#a1967a','#998e72'];for(let j=0;j<2;j++)for(let i=0;i<2;i++){const c=A[(i+j)%2];P.r(i*24,j*17,24,17,c).r(i*24,j*17+16,24,1,'#867c62').r(i*24+23,j*17,1,17,'#867c62');for(let n=0;n<5;n++)P.p(i*24+(n*11+i*7+j*3)%22,j*17+(n*7+j*5+i)%15,A[(i+j+1)%2])}
+  const t=tx(P);t.wrapS=t.wrapT=T.RepeatWrapping;t.repeat.set(31,6);const m=new T.Mesh(new T.PlaneGeometry(62,12),new T.MeshBasicMaterial({map:t}));m.rotation.x=-Math.PI/2;m.position.set(7,0,3.4);S.add(m)}
+ // alfombra
+ {const w=154,h=62,P=new Px(w,h);P.r(0,0,w,h,'#3f1a1e').r(3,3,w-6,h-6,'#8a6a2c').r(4,4,w-8,h-8,'#572025').r(8,8,w-16,h-16,'#3f1a1e').r(9,9,w-18,h-18,'#5f2226');
+  const m=new T.Mesh(new T.PlaneGeometry(w/D,h/DV),lam(P));m.rotation.x=-Math.PI/2;m.position.set(0,.012,2.1);S.add(m)}
+ // pared: pintura vieja en dos colores
+ const PZ=-2.6;
+ {const W=216,P=new Px(W,340),a='#8f8a68';P.r(0,0,W,340,a);for(let x=0;x<W;x+=72)P.r(x,0,1,314,'#858060');for(let i=0;i<26;i++)P.r(i*53%W,252+i*17%58,2+i%3,1,'#858060');P.r(0,312,W,28,'#4b6a56').r(0,311,W,1,'#3a5344').r(0,312,W,1,'#5a7b64').r(0,334,W,6,'#262321').r(0,334,W,1,'#45423f');
+  const t=tx(P);t.wrapS=T.RepeatWrapping;t.repeat.x=62/9;const m=new T.Mesh(new T.PlaneGeometry(62,20),new T.MeshBasicMaterial({map:t}));m.position.set(7,10,PZ);S.add(m)}
+ // ventanas: cielo gris y bloques
+ const ciudad=n=>{const P=new Px(54,34),[a,b,c,d,e]=n?['#171a24','#1c2130','#12100f','#1f1c1d','#262321']:['#b4d0d0','#d3dccb','#98a8a3','#82928f','#6d7d7c'];P.r(0,0,54,34,a).r(0,14,54,20,b);if(!n)P.r(6,5,13,2,'#e9efe2').r(9,3,7,2,'#e9efe2').r(36,9,12,2,'#e9efe2').r(39,7,6,2,'#e9efe2');let x=-2,i=1;while(x<54){const w=7+i*5%7,h=9+i*7%13;P.r(x,34-h,w,h,i%2?c:d);x+=w;i++}x=-4;i=2;while(x<54){const w=9+i*3%6,h=5+i*5%9;P.r(x,34-h,w,h,e);for(let u=x+2;u<x+w-1;u+=3)for(let y=36-h;y<33;y+=3)if((u*5+y*3+i)%5<(n?2:3))P.p(u,y,n?'#c09a3e':'#858074');x+=w;i++}P.r(9,8,1,10,d).r(7,10,5,1,d);return P};
+ const dia=tx(ciudad(0)),nox=tx(ciudad(1)),mNox=new T.MeshBasicMaterial({map:nox,transparent:true,opacity:0}),mDia=new T.MeshBasicMaterial({map:dia});
+ const solM=new T.MeshBasicMaterial({color:'#fff0bd',transparent:true,opacity:.26,depthWrite:false});
+ const quad=(v,m)=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute([0,1,2,0,2,3].flatMap(i=>v[i]),3));const q=new T.Mesh(g,m);S.add(q)};
+ for(const x of[-9.4,-2.35,2.35,9.4,18.4,22.2]){caja(2.5,2.16,.1,'#2e2a2c',x,1.12,PZ+.05,{sin:1});for(const[m,z]of[[mDia,.115],[mNox,.12]]){const q=new T.Mesh(new T.PlaneGeometry(2.25,1.95),m);q.position.set(x,2.2,PZ+z);S.add(q)}
+  caja(.12,1.95,.03,'#2e2a2c',x,1.22,PZ+.13,{sin:1});caja(2.25,.1,.03,'#2e2a2c',x,2.5,PZ+.13,{sin:1});caja(2.7,.12,.26,'#858074',x,1.02,PZ+.14,{sin:1});
+  const a=x-1.1,b=x+1.1,d=1.9;for(const[u,v]of[[a,x-.06],[x+.06,b]])quad([[u+.5,.02,-1.9],[u+.5+d,.02,.9],[v+.5+d,.02,.9],[v+.5,.02,-1.9]],solM)}
+ // tubos fluorescentes
+ for(const x of[-16.4,-11,-5.8,5.8,11.2,17,22.6,28])caja(2.6,.14,.1,'#e6dfc4',x,4.1,PZ+.3,{sin:1,frente:(P,W,H)=>P.r(0,0,W,1,'#2e2a2c').r(0,0,3,H,'#2e2a2c').r(W-3,0,3,H,'#2e2a2c')});
+ // ascensor, dirección, servidor y baño
+ caja(2,2.7,.12,'#2e2a2c',-13.2,0,PZ+.05,{sin:1,frente:(P,W,H)=>{P.r(3,4,W-6,H-4,'#75705f').r(W/2|0,4,1,H-4,N0).r(3,4,1,H-4,'#aaa493').r((W/2|0)+1,4,1,H-4,'#aaa493').r(W-7,4,4,H-4,'#615e57').r(3,H-12,W-6,1,'#615e57')}});caja(.7,.3,.06,N0,-13.2,2.76,PZ+.08,{sin:1,frente:(P,W,H)=>P.r(0,0,W,H,N0).r(W/2-2,1,5,1,'#c96248').r(W/2-1,2,3,1,'#c96248').r(W/2,3,1,1,'#c96248')});
+ const puerta=(x,c,d,e,f)=>caja(1.25,2.5,.1,N2,x,0,PZ+.05,{sin:1,frente:(P,W,H)=>{P.r(0,0,W,H,N1).r(3,3,W-6,H-3,c).r(3,3,1,H-3,d).r(W-7,3,4,H-3,e).r(W-9,24,2,2,'#c09a3e');f&&f(P,W,H)}});
+ puerta(5.35,'#553a2d','#77523a','#3a2a24',(P,W)=>P.r(7,9,W-15,9,'#c09a3e').r(9,11,W-19,1,'#553a2d').r(9,14,W-22,1,'#553a2d'));
+ caja(1.1,2.1,.7,N2,13.1,0,-2.2,{ca:'#45423f',frente:(P,W,H)=>{P.r(0,0,W,H,N1);for(let y=3;y<H-4;y+=6)P.r(2,y,W-4,4,'#2e2a2c').r(4,y+1,2,1,'#6f9468').r(7,y+1,2,1,y%4?'#c09a3e':'#6f9468').r(W-9,y+1,5,1,'#615e57').r(W-9,y+2,5,1,N0)}});
+ puerta(14.95,'#35475a','#547085','#232c38',(P,W)=>P.r(W/2-3,9,5,4,'#cfc7ab').r(W/2-4,14,7,8,'#cfc7ab').r(W/2-3,22,2,5,'#cfc7ab').r(W/2,22,2,5,'#cfc7ab'));
+ let busto=null;
+ // despacho de Ramiro: cristal y persiana
+ caja(1.75,1.62,.08,N1,0,1.02,PZ+.03,{sin:1});const luzR=new T.Mesh(new T.PlaneGeometry(1.55,1.42),new T.MeshBasicMaterial({color:'#d8bd78'}));luzR.position.set(0,1.83,PZ+.08);S.add(luzR);
+ {const a=muneco('Don Ramiro',0,0),P=new Px(26,22);for(let i=0;i<26*22;i++)P.d[i]=a.d[i+26*2];busto=cartel(P,0,1.14,PZ+.1,0);const C=new Px(24,6);C.r(0,0,24,6,'#c09a3e').r(3,2,18,1,'#3a2a24').r(5,4,14,1,'#3a2a24');cartel(C,0,.74,PZ+.1,0)}
+ const per2=(()=>{const P=new Px(37,24);for(let y=0;y<24;y++)P.r(0,y,37,1,['#aaa493','#858074','#45423f'][y%3]);P.r(8,0,1,24,'#615e57').r(28,0,1,24,'#615e57');const m=cartel(P,0,2.54,PZ+.14,0);m.geometry.translate(0,-24/D*K,0);return m})();let perF='',perY=1;
+ // rincón del café
+ caja(1.8,.95,.75,'#553a2d',-5.9,0,-2.1,{ca:'#858074',frente:(P,W,H)=>P.r(W/2,1,1,H-2,N1).r(W/2-4,5,2,3,'#aaa493').r(W/2+3,5,2,3,'#aaa493')});
+ {const P=new Px(20,22);P.r(1,1,18,20,N1).r(1,1,2,20,'#45423f').r(4,3,12,5,'#2c4a38').r(5,4,5,1,'#6f9468').r(13,4,2,2,'#a23732').r(4,10,12,9,N0).r(8,14,4,4,'#cfc7ab').r(9,14,2,1,'#3a2a24');cartel(P,-6.2,.95,-2.05,0);const Q=new Px(14,6);Q.r(1,3,12,2,'#cfc7ab').r(3,1,4,2,'#a8842f').r(8,1,4,2,'#77523a');cartel(Q,-5.3,.95,-2,0)}
+ const rel=(()=>{const c=document.createElement('canvas');c.width=c.height=17;const t=new T.CanvasTexture(c);t.magFilter=t.minFilter=T.NearestFilter;t.generateMipmaps=false;t.colorSpace=T.SRGBColorSpace;const m=new T.Mesh(new T.PlaneGeometry(17/D,17/D*K),new T.MeshBasicMaterial({map:t,transparent:true}));m.position.set(4.25,2.75,PZ+.08);S.add(m);return{c,t}})();
+ function ponReloj(h){const P=new Px(17,17);for(let y=0;y<17;y++)for(let x=0;x<17;x++){const d=(x-8)**2+(y-8)**2;if(d<=66)P.p(x,y,d<=42?'#cfc7ab':N1)}for(const[x,y]of[[8,3],[13,8],[8,13],[3,8]])P.p(x,y,'#45423f');const l=(a,n,c)=>{for(let i=0;i<=n;i++)P.p(Math.round(8+Math.sin(a)*i),Math.round(8-Math.cos(a)*i),c)};l(h/720*Math.PI*2,3,N0);l(h/60*Math.PI*2,5,'#a23732');const g=rel.c.getContext('2d');g.clearRect(0,0,17,17);P.pinta(rel.c);rel.t.needsUpdate=true}ponReloj(540);
+ // cartel de motivación: un reloj y un puño
+ {const P=new Cu(26,36);P.r(0,0,26,36,'#6d2328').r(1,1,24,34,'#a23732');P.f([[1,34],[1,24],[13,14],[25,24],[25,34]],'#c09a3e');P.f([[8,30],[8,15],[11,11],[17,11],[19,16],[18,30]],N1).r(9,14,2,6,'#615e57').r(12,13,2,5,'#615e57').r(15,14,2,4,'#45423f');P.r(4,3,18,2,'#e6dfc4').r(7,6,12,2,'#e6dfc4').r(4,30,18,3,'#e6dfc4').r(6,31,14,1,'#6d2328');cartel(P,7.1,1.25,PZ+.06,0)}
+ // corcho con papeles
+ {const P=new Px(36,24);P.r(0,0,36,24,N2).r(1,1,34,22,'#77523a');for(const[x,y,w,h,c]of[[3,3,8,10,'#cfc7ab'],[13,5,7,6,'#c09a3e'],[22,3,10,7,'#aaa493'],[14,13,9,8,'#e6dfc4'],[25,12,7,9,'#cfc7ab'],[4,15,7,6,'#858074']]){P.r(x,y,w,h,c).p(x+(w>>1),y,'#a23732');for(let i=2;i<h-1;i+=2)P.r(x+1,y+i,w-2-i%3,1,'#858074')}cartel(P,-7.35,1.5,PZ+.06,0)}
+ // archivadores
+ {const fr=(P,W,H)=>{P.r(0,0,W,H,N2);for(let i=0;i<3;i++){const x=2+i*((W-2)/3|0),w=((W-2)/3|0)-2;for(let j=0;j<3;j++){const h=(H-3)/3|0,y=2+j*h;P.r(x,y,w,h-1,'#615e57').r(x,y,w,1,'#858074').r(x,y,1,h-1,'#75705f').r(x+w-2,y,2,h-1,'#45423f').r(x+3,y+3,w-7,2,'#cfc7ab').r(x+4,y+6,w-9,1,N1)}}};caja(2.2,1.8,.5,N2,-10.1,0,-2.2,{ca:'#75705f',frente:fr});const P=new Px(22,10);P.r(0,4,22,6,'#77523a').r(0,4,22,1,'#9c7350').r(8,6,6,1,N1).r(3,0,14,4,'#cfc7ab').r(4,2,14,1,'#858074');cartel(P,-10.4,1.8,-2.2,0)}
+ // impresora
+ const chiv=(()=>{caja(1.5,.75,.8,'#615e57',11.1,0,-1.95,{ca:'#858074',frente:(P,W,H)=>{P.r(W/2,1,1,H-2,N1).r(W/2-4,4,2,3,'#cfc7ab').r(W/2+3,4,2,3,'#cfc7ab')}});
+  caja(1.1,.55,.65,'#aaa493',11.1,.75,-1.95,{ca:'#858074',arriba:(P,W,H)=>P.r(3,2,W-6,H-5,'#45423f').r(5,1,12,4,'#e6dfc4'),frente:(P,W,H)=>P.r(3,3,W-10,2,N1).r(4,5,W-14,3,'#e6dfc4').r(W-6,2,4,3,N1)});return caja(.12,.12,.04,'#c96248',11.51,1.1,-1.6,{sin:1})})();
+ // plantas de oficina, medio vivas
+ const planta=(x,z,t)=>{const P=new Cu(30,42);for(const[a,b,c,d,e,k]of[[15,30,3,18,6,'#2c4a38'],[15,30,27,17,23,'#2e3327'],[15,30,7,8,11,'#4f7a52'],[15,30,23,7,19,'#2c4a38'],[15,30,14,3,16,'#4f7a52'],[14,30,1,27,4,'#2c4a38'],[16,30,29,28,25,'#2e3327']])P.f([[a-2,b],[c,d],[(c+e)/2+2,d+1],[a+2,b]],k);P.l(14,28,14,6,'#6f9468',1).l(12,27,7,10,'#6f9468',1);P.f([[8,28],[22,28],[20,41],[10,41]],'#6b3322').f([[16,28],[22,28],[20,41],[16,41]],'#3a2a24').r(7,27,16,3,'#8a3a2a').r(16,27,7,3,'#6b3322');cartel(P,x,0,z);sombra(x+.2,z+.05,.9,.4)};
+ planta(10.9,2.1,1);planta(-10,2.6,0);
+ // muñecos
+ const G={};
+ for(const n in TRAJE){const t=[0,1,2,3].map(e=>{const a=[];for(let f=0;f<10;f++)Object.defineProperty(a,f,{configurable:true,get(){const v=tx(figura(n,e,f));Object.defineProperty(a,f,{value:v});return v}});return a});const m=new T.Mesh(new T.PlaneGeometry(26/D,42/D*K),new T.MeshBasicMaterial({map:t[0][8],alphaTest:.5,side:T.DoubleSide}));m.geometry.translate(0,42/D*K/2,0);m.customDepthMaterial={};const s=sombra(0,0,.85,.34);s.position.set(0,.02,.02);m.add(s);S.add(m);G[n]={m,t,vista:0,and:0,vel:0,ruta:[],fin:null,fase:Math.random()*9}}
+ const puesto=(n,x,z,k)=>{caja(2.3,.72,.9,'#553a2d',x,0,z+.8,{ca:'#8a6040',frente:(P,W,H)=>P.r(0,0,W,1,'#9c7350').r(3,3,W-6,H-5,'#3a2a24').r(4,4,W-8,H-7,'#4a3228')});
+  const M=new Px(26,18);M.r(1,1,24,13,N1).r(1,1,24,1,'#615e57').r(1,1,1,13,'#45423f').r(9,5,8,4,N2).r(11,14,4,3,N1).r(8,16,10,1,'#45423f');cartel(M,x+.4,.72,z+.78,0);
+  const O=new Px(16,9);if(k==0)O.r(1,2,6,7,'#c09a3e').r(2,0,1,3,'#a23732').r(4,0,1,3,'#35475a').r(9,6,6,2,'#cfc7ab');if(k==1)O.r(0,5,11,2,'#cfc7ab').r(1,3,10,2,'#aaa493').r(0,7,12,2,'#6d2328').r(13,4,3,5,'#e6dfc4');if(k==2)O.r(1,3,5,5,'#4f7a52').r(6,4,1,3,'#4f7a52').r(8,7,8,1,'#cfc7ab');if(k==4)O.r(0,2,7,6,N1).r(1,3,5,3,'#6f9468').r(8,6,7,2,'#a23732').r(9,4,5,2,'#35475a');if(k==3)O.r(1,1,9,8,'#77523a').r(2,2,7,6,'#aaa493').r(4,3,3,4,'#35475a').r(12,5,4,4,'#8a6b7c');cartel(O,x-.72,.72,z+.85,0);
+  G[n].casa=[x,z];G[n].m.position.set(x,.14,z)};
+ puesto('Iker',-3.15,-1.75,0);puesto('Begoña',3.15,-1.75,1);puesto('Toni',-8.6,-.9,2);puesto('Merche',8.4,-.9,3);puesto('Nuria',18.4,-.9,1);puesto('Olga',22.2,-1.75,2);puesto('Borja',25.7,-1.75,0);puesto('Fermín',29.3,-1.75,4);
+ // recepción de Salva, con el logo de la empresa
+ caja(2.6,1,.7,'#553a2d',-16.4,0,-.1,{ca:'#8a6040',frente:(P,W,H)=>P.r(0,0,W,2,'#9c7350').r(4,5,W-8,H-8,'#3a2a24').r(5,6,W-10,H-10,'#4a3228').r((W>>1)-9,8,18,3,'#c09a3e')});G.Salva.casa=[-16.4,-.9];G.Salva.m.position.set(-16.4,.14,-.9);
+ {const P=new Cu(44,20);P.r(0,0,44,20,N1).r(1,1,42,18,'#35475a');P.f([[6,15],[11,5],[16,15]],'#c09a3e').f([[11,5],[16,15],[11,15]],'#8a6a2c').r(20,6,18,3,'#e6dfc4').r(20,11,13,2,'#aaa493');cartel(P,-16.4,2.2,PZ+.06,0)}
+ {const P=new Px(20,14);P.r(1,1,15,10,N1).r(1,1,15,1,'#615e57').r(2,3,6,3,'#547085').r(9,3,6,3,'#547085').r(2,7,6,3,'#2c4a38').r(9,7,6,3,'#547085').r(6,11,5,2,'#45423f');cartel(P,-15.6,1,0,0)}
+ // Remedios, el cubo y el cartel de suelo mojado
+ G.Remedios.casa=[6.2,2.2];G.Remedios.m.position.set(6.2,0,2.2);{const P=new Cu(22,40);P.l(16,2,11,27,'#9c7350',1).l(17,2,12,27,'#77523a',1);P.f([[3,26],[17,26],[15,39],[5,39]],'#547085').f([[11,26],[17,26],[15,39],[11,39]],'#35475a').r(2,25,16,2,'#86a0a5').r(7,23,8,3,'#cfc7ab');cartel(P,7.1,0,2.35,0);sombra(7.1,2.4,.9,.35);const Q=new Cu(16,22);Q.f([[7,0],[9,0],[14,21],[2,21]],'#c09a3e').f([[8,0],[9,0],[14,21],[8,21]],'#8a6a2c').r(7,7,2,6,N1).r(7,15,2,2,N1);cartel(Q,5.1,0,2.9,0);sombra(5.1,2.95,.7,.3)}
+ // contabilidad: caja fuerte; redes: aro de luz; consultoría: pizarra; sistemas: más armarios
+ caja(1,1.05,.6,'#45423f',20.35,0,-2.2,{ca:'#615e57',frente:(P,W,H)=>P.r(2,2,W-4,H-4,'#2e2a2c').r(3,3,W-6,H-6,'#45423f').r(W-11,6,6,6,'#aaa493').r(W-9,8,2,2,N1).r(5,6,2,5,'#858074')});
+ {const P=new Px(22,44);for(let y=0;y<22;y++)for(let x=0;x<22;x++){const d=(x-10.5)**2+(y-10.5)**2;if(d<112&&d>60)P.p(x,y,d<92?'#e6dfc4':'#858074')}P.r(10,21,2,19,N1).r(5,40,12,2,N1).r(8,8,6,9,N1).r(9,9,4,7,'#547085');cartel(P,20.95,0,-.6,0)}
+ {const P=new Cu(30,26);P.r(0,0,30,26,'#8a3f5c').r(1,1,28,24,'#c0607f');P.f([[15,21],[5,11],[7,6],[11,5],[15,9],[19,5],[23,6],[25,11]],'#e6dfc4');cartel(P,24,1.7,PZ+.06,0)}
+ {const P=new Cu(50,34);P.r(0,0,50,34,'#615e57').r(1,1,48,32,'#e6dfc4').l(6,27,16,20,'#a23732',2).l(16,20,26,23,'#a23732',2).l(26,23,42,7,'#a23732',2);P.f([[42,3],[46,10],[38,9]],'#a23732').r(5,5,1,24,N1).r(5,29,40,1,N1).r(9,5,7,6,'#c09a3e').r(18,5,7,6,'#86a0a5').r(10,7,4,1,N1).r(19,7,4,1,N1);cartel(P,26.1,1.35,PZ+.06,0)}
+ for(const x of[28,30.7])caja(1,2.2,.7,N2,x,0,-2.3,{ca:'#45423f',frente:(P,W,H)=>{P.r(0,0,W,H,N1);for(let y=3;y<H-4;y+=5)P.r(2,y,W-4,3,'#2e2a2c').r(4,y+1,1,1,y%3?'#6f9468':'#c96248').r(6,y+1,1,1,'#c09a3e').r(W-8,y+1,4,1,'#615e57')}});
+ {const P=new Cu(40,22);for(const[a,b,c]of[[0,3,'#a23732'],[4,6,'#35475a'],[8,2,'#c09a3e'],[2,9,'#4f7a52']])for(let x=0;x<40;x++)P.p(x,a+Math.round(Math.sin(x/39*Math.PI)*(b+6)),c);cartel(P,29.35,1.9,PZ+.06,0)}
+ planta(16.4,2.3,1);planta(31.4,1.4,1);planta(-18.3,-1.2,1);
+ for(const n of['Don Ramiro','Sr. Puchades','Amparo','Dani']){G[n].m.position.set(n[0]=='D'?5.35:-13.2,0,-2.3);G[n].m.visible=false}
+ // tu mesa
+ caja(4.4,.7,1.15,'#553a2d',0,0,2.1,{ca:'#8a6040',frente:(P,W,H)=>{P.r(0,0,W,1,'#9c7350');for(const x of[4,W-30])P.r(x,3,26,H-4,'#3a2a24').r(x+1,4,24,H-6,'#4a3228').r(x+10,6,6,1,'#c09a3e')},arriba:(P,W,H)=>P.r(38,5,30,13,'#474d38').r(70,12,11,7,'#cfc7ab').r(71,14,8,1,'#858074').r(71,16,6,1,'#858074').r(3,4,16,12,'#cfc7ab').r(5,6,16,12,'#e6dfc4').r(7,8,11,1,'#858074').r(7,10,9,1,'#858074').r(7,12,11,1,'#858074').r(13,14,6,3,'#a23732')});
+ {const P=new Px(36,30);P.r(1,1,34,23,N1).r(1,1,34,1,'#615e57').r(1,1,1,23,'#45423f').r(3,3,30,19,'#17231d');[[5,5,9],[7,7,14],[7,9,8],[9,11,16],[9,13,7],[7,15,12],[5,17,4]].forEach(([x,y,w],i)=>P.r(x,y,w,1,i%3==1?'#c09a3e':'#6f9468'));P.r(15,24,6,4,N1).r(11,27,14,2,N2);cartel(P,1.3,.7,1.85,0)}
+ caja(1,.06,.34,'#aaa493',1.3,.7,2.42,{sin:1,arriba:(P,W,H)=>{for(let y=1;y<H-1;y+=2)for(let x=1;x<W-1;x+=2)P.p(x,y,'#615e57')}});
+ {const P=new Cu(18,28);P.r(3,25,11,2,N1).r(8,10,1,15,'#45423f').r(7,8,1,3,'#45423f');P.f([[4,2],[12,2],[16,9],[0,9]],'#2c4a38').f([[9,2],[12,2],[16,9],[9,9]],'#1f3327').r(2,9,12,1,'#d8bd78');cartel(P,-1.8,.7,2,0)}
+ // tú, con cascos, y la silla
+ G.Yo.m.material.map=G.Yo.t[1][8];G.Yo.m.position.set(.35,0,3.02);
+ {const P=new Px(26,26);P.r(4,1,18,14,N1).r(4,1,18,1,'#45423f').r(4,1,1,14,'#45423f').r(12,15,3,6,N0).r(5,21,16,2,N1).r(4,23,3,2,N0).r(19,23,3,2,N0).r(12,23,3,2,N0);cartel(P,.35,0,3.3,0)}
+ // ── la casa, en x = 60 ──
+ const X0=60;
+ {const P=new Px(240,340);P.r(0,0,240,340,'#9c7350');for(let x=0;x<240;x+=8)P.r(x,0,1,340,'#8a6040');P.r(0,312,240,28,'#553a2d').r(0,311,240,1,'#2a1d1a').r(0,312,240,1,'#77523a').r(0,334,240,6,'#2a1d1a');
+  const t=tx(P);t.wrapS=T.RepeatWrapping;t.repeat.x=2.4;const m=new T.Mesh(new T.PlaneGeometry(24,20),new T.MeshBasicMaterial({map:t}));m.position.set(X0,10,PZ);S.add(m);
+  const F=new Px(96,68);for(let y=0;y<4;y++)for(let x=0;x<4;x++){const c=(x+y)%2?'#8a8069':'#7d735e';F.r(x*24,y*17,24,17,c).r(x*24,y*17,24,1,mix(c,'#ffffff',.4)).r(x*24,y*17+16,24,1,mix(c,'#33202f',.25)).r(x*24+23,y*17,1,17,mix(c,'#33202f',.2))}const f=tx(F);f.wrapS=f.wrapT=T.RepeatWrapping;f.repeat.set(6,3);const s=new T.Mesh(new T.PlaneGeometry(24,12),new T.MeshBasicMaterial({map:f}));s.rotation.x=-Math.PI/2;s.position.set(X0,0,3.4);s.receiveShadow=true;S.add(s);
+  const A=new Px(120,50);A.r(0,0,120,50,'#2c4a38').r(3,3,114,44,'#c09a3e').r(4,4,112,42,'#2c4a38').r(8,8,104,34,'#35563f');const z=new T.Mesh(new T.PlaneGeometry(5,50/DV),lam(A));z.rotation.x=-Math.PI/2;z.position.set(X0,.012,1.3);z.receiveShadow=true;S.add(z);
+  // ventana, nevera con dibujos, cocina, sofá, radiador, cuadros
+  caja(2.2,2.1,.1,'#2e2a2c',X0-.4,1.2,PZ+.05,{sin:1});const v=new T.Mesh(new T.PlaneGeometry(1.95,1.9),new T.MeshBasicMaterial({map:nox}));v.position.set(X0-.4,2.25,PZ+.12);S.add(v);caja(.09,1.9,.03,'#2e2a2c',X0-.4,1.3,PZ+.13,{sin:1});for(const x of[-1.5,.7])caja(.5,2.2,.06,'#f0a93c',X0+x,1.15,PZ+.16,{sin:1,frente:(P,W,H)=>{for(let i=2;i<W;i+=4)P.r(i,0,1,H,'#d98c2c')}});
+  caja(1.2,.62,.14,'#f4efe6',X0-.4,.1,PZ+.1,{sin:1,frente:(P,W,H)=>{for(let i=2;i<W;i+=3)P.r(i,1,1,H-2,'#c9bfae')}});
+  caja(1.15,2.35,.8,'#e8eef2',X0-4.2,0,-2.1,{frente:(P,W,H)=>P.r(0,13,W,1,'#9aa8b8').r(3,5,2,6,'#8494a8').r(3,17,2,10,'#8494a8').r(10,17,8,10,'#fff8ea').r(12,22,2,4,'#8a5836').r(11,19,4,4,'#4cbc76').r(19,4,6,5,'#f9d65c').r(20,20,5,6,'#f5a3b4').p(13,17,'#d8374a').p(21,4,'#d8374a')});
+  caja(1.9,1,.8,'#c98a5a',X0-2.6,0,-2.1,{ca:'#f0e6d2',arriba:(P,W,H)=>P.r(6,3,14,8,'#39405c').r(8,5,4,4,'#d8374a').r(14,5,4,4,'#6a7196').r(26,3,13,8,'#b9c4d4').r(28,5,9,4,'#8494a8'),frente:(P,W,H)=>P.r(3,3,18,H-5,'#39405c').r(5,6,14,H-11,'#ffb95e').r(24,3,18,H-5,'#b5733c').r(32,7,3,1,'#ffcf70')});
+  {const P=new Px(18,13);P.c(1,4,16,8,'#d8374a');P.r(2,3,14,2,'#7c2338').r(8,0,2,3,'#39405c');cartel(P.borde(),X0-2.95,1,-2.1,0)}
+  caja(2.6,.5,1,'#3f7f86',X0+3.6,0,-1.6,{ca:'#57a0a4',arriba:(P,W,H)=>P.r(W/2,0,1,H,'#2f6d70').r(6,4,12,9,'#ffcf70')});caja(2.6,1.15,.3,'#3f7f86',X0+3.6,0,-2.1,{ca:'#57a0a4',frente:(P,W,H)=>P.r(W/2,2,1,H,'#2f6d70')});for(const x of[2.2,5])caja(.3,.75,1.1,'#4a9096',X0+x,0,-1.6,{ca:'#68b0b2'});
+  for(const[x,y,w,a,c,d]of[[3.6,2.2,20,16,'#9ed8ef','#4cbc76']]){const P=new Px(w,a);P.r(0,0,w,a,'#8a5836').r(1,1,w-2,a-2,'#fff8ea').r(3,3,w-6,a-6,c);P.e(w/2,a-5,4,3,d);cartel(P,X0+x,y,PZ+.06,0)}
+  // mesa puesta
+  caja(3,.72,1.2,'#a9683c',X0,0,1.25,{ca:'#fff3df',frente:(P,W,H)=>P.r(0,0,W,4,'#f3c4b8').r(6,5,W-12,H,'#6b3c28')});
+  for(const[x,z,c]of[[-.95,1.15,'#fff'],[.95,1.15,'#fff'],[0,1.5,'#fff']]){const P=new Px(13,6);P.e(6.5,3,6.3,2.8,'#f4efe6');P.e(6.5,2.6,4,1.6,'#d8cdbc');cartel(P,X0+x,.73,z,0)}
+  {const P=new Px(20,11);P.e(10,6,9.4,4.6,'#f4efe6');P.e(10,4.6,7.4,3.6,'#f0b23c');P.r(6,4,3,1,'#c9802c').r(11,3,3,1,'#c9802c');cartel(P.borde(),X0,.73,1.05,0)}
+  {const P=new Px(26,40);P.r(12,0,2,26,'#39405c');P.c(3,25,20,9,'#f0a93c');P.r(4,34,18,2,'#fff6cc');cartel(P.borde(),X0,2.05,1.3,0)}
+  {const P=new Px(34,13);P.e(17,8,16,5,'#8460cf');P.e(17,6.5,12,3.4,'#b59ae6');cartel(P.borde(),X0-3,0,1.75,0)}
+  planta(X0+5.2,1.2,1)}
+ const can=[0,1].map(f=>tx(perro(f))),per=cartel(perro(0),X0-2.9,.05,1.85);G.Lola.m.position.set(X0-1,0,.25);G.Vega.m.position.set(X0+.95,0,.3);
+ 
+ let lugar=0,corte=0,camX=0,libre=0,alLlegar=null,cerca='',marc={},bar=null;const tec={};
+ // sitio: [dónde te pones x,z, y el bulto que se toca x,y,z]
+ const SITIOS={Nuria:[18.4,.75,18.4,1,-.9],Olga:[22.2,.05,22.2,1,-1.75],Borja:[25.7,.05,25.7,1,-1.75],Fermín:[29.3,.05,29.3,1,-1.75],Salva:[-16.4,1.2,-16.4,1,-.9],Remedios:[6.2,3.2,6.2,1,2.2],Amparo:[-12.9,1.2,-12.9,1,.1],Dani:[-14.6,1.2,-14.6,1,.1],Iker:[-3.15,.05,-3.15,1,-1.75],Begoña:[3.15,.05,3.15,1,-1.75],Toni:[-8.6,.75,-8.6,1,-.9],Merche:[8.4,.75,8.4,1,-.9],'Don Ramiro':[5.35,-.45,5.35,1,-1.5],'Sr. Puchades':[-11.6,1.2,-11.6,1,.1],cafe:[-5.9,-1.2,-5.9,1.2,-2.1],impresora:[11.1,-1.1,11.1,.9,-2],servidor:[13.1,-1.2,13.1,1.2,-2.2],wc:[14.95,-1.5,14.95,1.2,-2.5],salida:[-13.2,-1.5,-13.2,1.2,-2.5],sitio:[.35,3.02,.35,.7,2.9]},SILLA=[.35,3.02];
+ const MT={m:(()=>{const P=new Px(15,19);P.r(1,0,13,15,'#d8374a').r(0,1,15,13,'#d8374a').r(6,15,4,1,'#d8374a').r(7,16,2,1,'#d8374a').r(6,3,3,6,'#fff').r(6,10,3,2,'#fff');return P})(),c:(()=>{const P=new Px(13,10);for(let i=0;i<6;i++)P.r(1+i,1+i,11-2*i,1,'#ffcf70');return P})(),t:(()=>{const P=new Px(15,19);P.r(1,0,13,15,'#2f5fb8').r(0,1,15,13,'#2f5fb8').r(6,15,4,1,'#2f5fb8').r(7,16,2,1,'#2f5fb8').r(6,3,3,5,'#fff').r(3,7,9,1,'#fff').r(4,8,7,1,'#fff').r(5,9,5,1,'#fff').r(6,10,3,1,'#fff').r(7,11,1,1,'#fff');return P})()};
+ const flecha={};for(const k in SITIOS){const[,,x,y,z]=SITIOS[k];flecha[k]={};for(const t in MT){const m=cartel(MT[t].borde(),x,0,z+.05,0);m.visible=false;m.userData.y=y+(k=='sitio'?1.5:'salida wc servidor cafe impresora'.includes(k)?1.6:1.62);flecha[k][t]=m}}
+ // el haz de luz que sale del despacho
+ const haz=(()=>{const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(9),3));const m=new T.Mesh(g,new T.MeshBasicMaterial({color:'#e6dfc4',transparent:true,opacity:.5,depthWrite:false,side:T.DoubleSide}));m.visible=false;m.frustumCulled=false;S.add(m);return m})(),AN=.2,LA=11.5,OZ=-2.4;
+ const enHaz=()=>{if(!bar||!haz.visible)return false;const p=G.Yo.m.position,a=Math.atan2(p.x,p.z-OZ);return Math.abs(a-bar.a)<AN&&Math.hypot(p.x,p.z-OZ)<LA};
+ // por dónde se puede andar
+ const MUROS=[[17,19.95,-3,.45],[20.6,23.65,-3,-.3],[24.3,27.15,-3,-.3],[27.4,31.5,-3,-.3],[19.8,21,-3,-1.6],[-17.9,-14.9,-3,.75],[5.8,7.6,1.85,2.6],[4.8,5.4,2.7,3.1],[15.9,16.9,1.9,2.7],[-2.5,2.5,1.2,2.95],[-4.6,-1.75,-3,-.3],[1.75,4.6,-3,-.3],[-10.1,-7.1,-3,.45],[6.95,9.95,-3,.45],[-7,-4.8,-3,-1.5],[10.2,12,-3,-1.4],[-11.4,-8.9,-3,-1.6],[12.5,13.75,-3,-1.5],[-10.6,-9.5,2.2,3],[10.4,11.4,1.7,2.5]],CE=.35,NX=142,NZ=17,ax=i=>-18+i*CE,az=j=>-2.1+j*CE;
+ const libreEn=(x,z)=>x>-18&&x<31.5&&z>-2.2&&z<3.5&&!MUROS.some(m=>x>m[0]&&x<m[1]&&z>m[2]&&z<m[3]);
+ function camino(x0,z0,x1,z1){const ce=(x,z)=>{let b=-1,d=1e9;for(let j=0;j<NZ;j++)for(let i=0;i<NX;i++)if(libreEn(ax(i),az(j))){const q=(ax(i)-x)**2+(az(j)-z)**2;if(q<d){d=q;b=j*NX+i}}return b},a=ce(x0,z0),b=ce(x1,z1),de=new Int32Array(NX*NZ).fill(-1),co=[b];de[b]=b;for(let h=0;h<co.length;h++){const c=co[h];if(c==a)break;const i=c%NX,j=c/NX|0;for(const[u,v]of[[1,0],[-1,0],[0,1],[0,-1],[1,1],[1,-1],[-1,1],[-1,-1]]){const I=i+u,J=j+v,n=J*NX+I;if(I<0||J<0||I>=NX||J>=NZ||de[n]>=0||!libreEn(ax(I),az(J))||(u&&v&&(!libreEn(ax(I),az(j))||!libreEn(ax(i),az(J)))))continue;de[n]=c;co.push(n)}}
+  const r=[];if(de[a]<0)return r;for(let c=a,g=0;c!=b&&g++<999;){c=de[c];r.push([ax(c%NX),az(c/NX|0)])}return r}
+ const recto=(a,b)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(d/.1);for(let i=1;i<n;i++)if(!libreEn(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n))return false;return true};
+ const alisa=(a,r)=>{const o=[];let i=-1,p=a;while(i<r.length-1){let j=r.length-1;while(j>i+1&&!recto(p,r[j]))j--;o.push(r[j]);p=r[j];i=j}return o};
+ // vapor, motas de luz, emoticonos
+ const vap=[].map(i=>{const P=new Px(3,3);P.r(0,1,3,1,'#fff').r(1,0,1,3,'#fff');const m=cartel(P,.08,1,2.3,0);m.material.transparent=true;m.material.alphaTest=0;m.userData.f=i/3;return m});
+ const mot=(()=>{const g=new T.BufferGeometry(),v=[];for(let i=0;i<46;i++)v.push(-6+i*2.63%12,.3+i*.37%2.2,-2+i*.71%3);g.setAttribute('position',new T.Float32BufferAttribute(v,3));const p=new T.Points(g,new T.PointsMaterial({color:'#fff2c4',size:1,sizeAttenuation:false,transparent:true,opacity:.75}));S.add(p);return p})();
+ const EMO={'!':P=>P.r(6,3,3,6,'#d8374a').r(6,10,3,2,'#d8374a'),'♥':P=>P.r(4,4,3,3,'#ee4f6a').r(8,4,3,3,'#ee4f6a').r(4,6,7,2,'#ee4f6a').r(5,8,5,1,'#ee4f6a').r(6,9,3,1,'#ee4f6a').r(7,10,1,1,'#ee4f6a').p(5,5,'#fff'),'x':P=>{for(let i=0;i<7;i++)P.r(3+i,3+i,2,1,'#33202f').r(10-i,3+i,2,1,'#33202f')},'.':P=>P.r(3,7,2,2,'#33202f').r(6,7,2,2,'#33202f').r(9,7,2,2,'#33202f')};
+ const emo={};for(const k in EMO){const P=new Px(15,18);P.r(1,0,13,14,'#fff').r(0,1,15,12,'#fff').r(6,14,4,1,'#fff').r(7,15,2,1,'#fff');EMO[k](P);const m=cartel(P.borde(),-.95,1.5,.72,0);m.visible=false;emo[k]=m}
+ let emoA=null,emoT=0;
+ // noche, sustos y apagones: un filtro por encima, con el cerco duro de la lámpara
+ const fil=new T.ShaderMaterial({uniforms:{n:{value:0},t:{value:new T.Vector3()},c:{value:new T.Vector2()},r:{value:1}},vertexShader:'void main(){gl_Position=vec4(position.xy,0.,1.);}',fragmentShader:'uniform float n,r;uniform vec3 t;uniform vec2 c;void main(){vec2 d=(gl_FragCoord.xy-c)/r;d.y*=1.25;float l=length(d);vec3 k=l<.62?vec3(1.,.94,.8):l<1.?mix(t,vec3(1.,.9,.74),.55):t;gl_FragColor=vec4(mix(vec3(1.),k,n),1.);}',transparent:true,depthTest:false,depthWrite:false,blending:T.CustomBlending,blendSrc:T.DstColorFactor,blendDst:T.ZeroFactor});
+ {const q=new T.Mesh(new T.PlaneGeometry(2,2),fil);q.frustumCulled=false;q.renderOrder=900;S.add(q)}
+ haz.renderOrder=950;for(const m of[...Object.values(emo),...Object.values(flecha).flatMap(Object.values)]){m.material.transparent=true;m.renderOrder=960}
+ const c1=new T.Color(),mez=0;
+ let noche=0,meta=0,base=-2.8,baseM=-2.8,cpu=41;
+ function encua(){if(lugar||!libre)return;const c=document.body.className;baseM=/chatea/.test(c)?-2.5:Math.max(-6.2,-G.Yo.m.position.z*.707-$('escena').clientHeight/cpu*(/libre|curra/.test(c)&&!/opta/.test(c)?.3:.25))}
+ let foco=0;function pinta(){const c=lugar>1,n=corte||(c?1:Math.max(noche,foco*.6));mNox.opacity=noche;mDia.color.set('#ffffff');solM.opacity=.26*(1-noche);mot.visible=false;
+  const x=c?X0:-1.25,y=c?1.3:.9,z=c?1.2:2.4,u=fil.uniforms;u.n.value=n;u.t.value.set(...(corte?[.1,.11,.17]:c?[.56,.5,.55]:[.4,.44,.6]));u.c.value.set((x-red(camX)-lugar)*D+$('lienzo').width/2,((y-z)/K-base)*D);u.r.value=corte?.01:(c?5.2:2.7)*D}
+ let listo=0;function mide(){const b=$('escena'),w=b.clientWidth,h=b.clientHeight;if(!w||!h)return;const dpr=devicePixelRatio||1,cu=Math.min(92,Math.max(36,w/10,Math.min(h/8.8,w/7.2))),p=Math.max(1,Math.round(cu*dpr/D)),rw=Math.ceil(w*dpr/p/2)*2,rh=Math.ceil(h*dpr/p/2)*2;cpu=p*D/dpr;
+  const dl=$('dial');baseM=lugar?(document.body.classList.contains('casa')?-1.75:-2.2):-2.45;encua();if(quieto)base=baseM;
+  R.setPixelRatio(1);if($('lienzo').width!=rw||$('lienzo').height!=rh)R.setSize(rw,rh,false);const s=$('lienzo').style;s.width=rw*p/dpr+'px';s.height=rh*p/dpr+'px';cam.left=-rw/D/2;cam.right=rw/D/2;cam.top=rh/D/2;cam.bottom=-rh/D/2;cam.updateProjectionMatrix();pos(rh);listo&&R.render(S,cam)}
+ function pos(rh=$('lienzo').height){const p=G.Yo.m.position,si=libre&&!lugar,a=si?red(p.x)+firme(0,camX-p.x):red(camX),b=si?red(-p.z/K)+firme(1,base+p.z/K):red(base),cy=b+rh/D/2;cam.position.set(lugar+a,20/K+cy/K,20/K-cy/K);cam.rotation.set(-Math.PI/4,0,0)}
+ const ro=new ResizeObserver(()=>{mide();midT()});ro.observe($('escena'));
+ let antes=0,t=0,salto=0,act=null;const lad=[0,0];
+ const toco=k=>{cerca=k;G.Yo.mira=k!='sitio';alLlegar&&alLlegar(k)};
+ // hacia dónde mira: de lado salvo que suba o baje claramente; un paso completo cada 1,7 unidades
+ const gira=(g,dx,dz)=>{const a=Math.abs(dx),b=Math.abs(dz)*.8,lado=g.vista>1?a>b*.6:a>b*1.2;g.vista=lado?(dx>0?2:3):dz<0?1:0},zanca=g=>((g.and/(g.vel>5?2.1:1.65)*8)|0)%8;
+ // la distancia de la cámara al muñeco solo cambia cuando ya toca de verdad un píxel
+ const fir=[0,0];function firme(i,v){v*=D;if(Math.abs(v-fir[i])>.85)fir[i]=Math.round(v);return fir[i]/D}
+ // todo cae en píxeles enteros: muñecos y cámara se redondean juntos
+ const red=v=>Math.round(v*D)/D,redZ=z=>red(z/K)*K;
+ function dibuja(){const g=[];for(const n in G){const p=G[n].m.position;g.push([p,p.x,p.y,p.z]);p.x=red(p.x);p.y=red(p.y/K)*K;p.z=redZ(p.z)}pos();R.render(S,cam);for(const[p,x,y,z]of g)p.set(x,y,z)}
+ function frame(ms){const dt=Math.min(.05,(ms-antes)/1000||0);antes=ms;t+=dt;
+  for(const n in G){const g=G[n],m=g.m;let f=8,e=n=='Yo'&&!lugar&&(!libre||g.mira||Math.hypot(m.position.x-.35,m.position.z-3.02)<.2)?1:0;
+   if(g.ruta.length){m.position.y=0;let lar=0,u=m.position.x,v=m.position.z;for(const[x,z]of g.ruta){lar+=Math.hypot(x-u,z-v);u=x;v=z}
+    const tope=Math.min(6.6,3.6+lar*.4);g.vel+=(tope-g.vel)*Math.min(1,dt*9);let q=g.vel*dt;g.and+=q;
+    while(q>0&&g.ruta.length){const[x,z]=g.ruta[0],dx=x-m.position.x,dz=z-m.position.z,d=Math.hypot(dx,dz);if(d>.02)gira(g,dx,dz);
+     if(d<=q){m.position.x=x;m.position.z=z;q-=d;g.ruta.shift();if(!g.ruta.length){g.vel=0;if(g.enCasa&&Math.abs(x)<13&&n!='Yo')m.position.y=.14;const c=g.fin;g.fin=null;c&&c();break}}
+     else{m.position.x+=dx/d*q;m.position.z+=dz/d*q;q=0}}
+    if(g.ruta.length){e=g.vista;f=zanca(g)}}
+   else if(n=='Yo'&&g.anda){e=g.vista;f=zanca(g)}
+   else if(g.tec>0){g.tec-=dt;f=9}else if(!quieto&&n!=act)f=((t*1.1+g.fase)|0)%2?8:9;
+   if(n==act&&salto>0){salto-=dt;m.position.y=Math.abs(Math.sin(salto*14))*.45}else if(n==act&&!g.ruta.length)m.position.y=0;
+   const q=g.t[e][f];if(m.material.map!==q)m.material.map=q}
+  if(!quieto){for(const m of vap){const f=(t*.45+m.userData.f)%1;m.position.y=1.15+f*.9;m.position.x=.08+Math.sin(f*7)*.05;m.material.opacity=.6*(1-f)}const a=mot.geometry.attributes.position;for(let i=0;i<a.count;i++)a.setY(i,.3+((a.getY(i)-.3+dt*.06)%2.2));a.needsUpdate=true}
+  if(emoA){emoT-=dt;emoA.position.y=1.5+(quieto?0:Math.abs(Math.sin(t*6))*.12);if(emoT<=0){emoA.visible=false;emoA=null}}
+  {const q=can[quieto?1:(t*5|0)%2];if(per.material.map!==q){per.material.map=q;per.customDepthMaterial.map=q}}
+  {const o=perF=='mira'?.14:perF=='aviso'?(quieto||(t*9|0)%2?.82:.94):1;perY+=(o-perY)*Math.min(1,dt*14);if(quieto)perY=o;per2.scale.y=perY}
+  for(const k in flecha)for(const y in flecha[k]){const f=flecha[k][y];f.visible=!!libre&&marc[k]==y&&act!=k;f.position.y=f.userData.y+(quieto?0:Math.round(Math.sin(t*5)*2)/24)}
+  foco+=((perF?(perF=='mira'?.75:.4):0)-foco)*Math.min(1,dt*5);
+  if(bar){bar.t+=dt*1000;const f=bar.t/bar.d;if(f>=1){bar=null;haz.visible=false}else{bar.a=(f*2.7-1.35)*bar.s;const q=haz.geometry.attributes.position,c=a=>[Math.sin(a)*LA,Math.cos(a)*LA+OZ];const[x1,z1]=c(bar.a-AN),[x2,z2]=c(bar.a+AN);q.setXYZ(0,0,.035,OZ);q.setXYZ(1,x1,.035,z1);q.setXYZ(2,x2,.035,z2);q.needsUpdate=true;haz.visible=true;haz.material.opacity=.5}}
+  if(libre){const y=G.Yo,p=y.m.position,u=(tec.R||0)-(tec.L||0),v=(tec.D||0)-(tec.U||0);if((u||v)&&libre==2){if(!y.anda){y.anda=1;alLlegar&&alLlegar('nada')}y.mira=0;y.ruta=[];y.fin=null;y.vel+=(4.8-y.vel)*Math.min(1,dt*9);const q=y.vel*dt/Math.hypot(u,v);y.and+=y.vel*dt;gira(y,u,v);if(libreEn(p.x+u*q,p.z))p.x+=u*q;if(libreEn(p.x,p.z+v*q))p.z+=v*q;if(cerca&&Math.hypot(p.x-SITIOS[cerca][0],p.z-SITIOS[cerca][1])>.95)cerca=''}
+   else if(y.anda){y.anda=0;y.vel=0;if(!y.ruta.length){const k=Object.keys(SITIOS).find(k=>Math.hypot(p.x-SITIOS[k][0],p.z-SITIOS[k][1])<.85);if(k&&k!=cerca)toco(k)}}
+   const bw=$('escena').clientWidth/2/cpu+.2;let i=0,d=0;for(const k in marc)if(marc[k]!='c'){const q=SITIOS[k][2]-camX;if(q<-bw)i=1;if(q>bw)d=1}if(i!=lad[0]){lad[0]=i;$('izq').hidden=!i}if(d!=lad[1]){lad[1]=d;$('der').hidden=!d}}
+  {const o=libre?Math.max(-15,Math.min(27.8,G.Yo.m.position.x-.2)):0;if(Math.abs(o-camX)>.01){camX=quieto?o:camX+(o-camX)*Math.min(1,dt*5);pos()}}
+  encua();
+  chiv.visible=quieto||(t*2|0)%2==0;
+  if(Math.abs(baseM-base)>.01){base+=(baseM-base)*Math.min(1,dt*7);pos()}
+  if(Math.abs(meta-noche)>.001)noche+=(meta-noche)*Math.min(1,dt*1.5);pinta();dibuja()}
+ R.setAnimationLoop(frame);mide();listo=1;
+ if(PRUEBAS)window.__esc={frame,R,yo:()=>[(red(G.Yo.m.position.x)-cam.position.x)*D,G.Yo.vista],para:()=>R.setAnimationLoop(null)};
+ const pon=(n,r,f)=>{const g=G[n];if(quieto){const u=r[r.length-1];if(u)g.m.position.set(u[0],0,u[1]);f&&f();return}if(!g.ruta.length)g.vel=0;g.ruta=r;g.fin=f};
+ return{mide,
+  gesto(k){const p=(G[act]||G.Yo).m.position;if(emoA)emoA.visible=false;emoA=emo[k];if(emoA){emoA.position.x=p.x-.95;emoA.position.z=p.z;emoA.visible=true;emoT=2.2}if(k=='!'&&!quieto)salto=.67},
+  habla(n){act=n},enHaz,tecleo(){G.Yo.tec=.07},
+  fuera:n=>G[n].m.visible,
+  // Ramiro y Puchades entran y salen; v=2: Ramiro te corta el paso en el ascensor
+  sale(n,v){if(!'Don Ramiro,Sr. Puchades,Amparo,Dani'.includes(n))return;const g=G[n],R=n=='Don Ramiro',p=g.m.position;if(R&&busto)busto.visible=!v;if(v){g.m.visible=true;p.set(v==2?-9.9:R?5.35:-13.2,0,v==2?.6:-2.3);pon(n,[v==2?[-12,-1.3]:[SITIOS[n][2],SITIOS[n][4]]])}else{pon(n,[[R?5.35:-13.2,-2.3]],()=>g.m.visible=false)}},
+  marcas(m){marc=m},barre(ms){if(!ms){bar=null;haz.visible=false;return}bar={t:0,d:ms,s:Math.random()<.5?1:-1,a:0}},
+  libre(v,f){act=null;if(emoA){emoA.visible=false;emoA=null}const y=G.Yo;if(!v){libre=0;marc={};bar=null;haz.visible=false;$('izq').hidden=$('der').hidden=true;lad[0]=lad[1]=0;for(const n of['Don Ramiro','Sr. Puchades','Amparo','Dani']){G[n].ruta=[];G[n].m.visible=false}if(busto)busto.visible=true;return}if(!libre){cerca='sitio';y.mira=0}libre=2;alLlegar=f},
+  ir(k){const y=G.Yo,p=y.m.position,o=[SITIOS[k][0],SITIOS[k][1]],c=camino(p.x,p.z,...o);y.mira=0;alLlegar&&alLlegar('nada');if(Math.hypot(p.x-o[0],p.z-o[1])<.5){return toco(k)}cerca='';act=null;c.push(o);pon('Yo',alisa([p.x,p.z],c),()=>toco(k))},
+  apagon(v){corte=v?1:0;$('escena').classList.toggle('corte',!!v)},
+  persiana(f){perF=f},
+  emo(k){if(emoA)emoA.visible=false;emoA=emo[k];emoA.visible=true;emoA.position.x=G.Yo.m.position.x-.95;emoA.position.z=G.Yo.m.position.z;emoT=2},
+  toca(px,py,arr){if(libre!=2)return;const b=$('escena'),x=camX+(px-b.clientWidth/2)/cpu,v=base+(b.clientHeight-py)/cpu,z=-v*K;let k=null,d=1;if(!arr)for(const q in SITIOS){const[a,c,bx,by,bz]=SITIOS[q],w=Math.min(Math.hypot(x-bx,(v-(by-bz)/K)*.8),Math.hypot(x-a,v+c/K)*1.5);if(w<d){d=w;k=q}}
+   if(k)return this.ir(k);const y=G.Yo,p=y.m.position,c=camino(p.x,p.z,x,Math.max(-2,Math.min(3.4,z)));y.mira=0;act=null;cerca='';if(!arr)alLlegar&&alLlegar('nada');if(c.length>1)c.shift();if(c.length)pon('Yo',alisa([p.x,p.z],c))},
+  tecla(k,on){const d={ArrowLeft:'L',a:'L',ArrowRight:'R',d:'R',ArrowUp:'U',w:'U',ArrowDown:'D',s:'D'}[k];if(d)tec[d]=on},
+  casa(v){lugar=v?X0:0;const y=G.Yo;y.ruta=[];libre=0;camX=0;y.mira=0;y.enCasa=!!v;if(v){y.m.position.set(X0+6,0,1.5);pon('Yo',[[X0+2.25,1.5]])}else y.m.position.set(.35,0,3.02);mide()},
+  luz(m,ya){ponReloj(m%720);meta=Math.max(0,Math.min(1,(m-990)/150));if(quieto||ya)noche=meta}};
+})();
+
+/* ═════════ MÓVIL ═════════ */
+let app='contrato',visto=new Set,avisoT=0,caida=0;
+const toca=k=>s.sem>0||(APPS[k].desde||0)<=s.d*10+s.i;
+const items=k=>k=='cuaderno'?[]:[...APPS[k].l.filter(l=>{const n=APPS_N[k],[d,i,p]=l.slice(n);return s.sem?p||s.sem==1&&k=='tickets'&&d==s.d:d==s.d?i<=s.i:p&&d<s.d}),...(k=='tickets'?TKS:s.sem&&dia()[k]||[])];
+const APPS_N={contrato:3,correo:5,charla:5,cliente:3,agenda:5,tickets:4};
+const ev=(k,c,h,st='')=>`<button class="ev ${c}" data-d="${k}" aria-pressed="false" ${st?`style="${st}"`:''}>${h}</button>`;
+const VISTA={
+ contrato:l=>`<div class="doc">${l.map(([k,a,b])=>ev(k,a[0]=='N'&&a[2]=='r'?'norma':'',`<small>${a}</small><span>${b}</span>`)).join('')}</div>`,
+ correo:l=>caida?`<div class="crash"><b>${caida==2?'Outluk está cerrado':'Outluk no responde'}</b><p>${caida==2?'Qué paz.':'El aviso de error también ha fallado.'} Mientras siga así no entra ningún correo. Mañana entrarán todos juntos.</p><div class="prog"><i id="pro"></i></div><button class="boton" id="reini">Abrir Outluk (15 min)</button></div>`:`<div class="mail">${fase=='manana'?'':hoyC.map((c,i)=>cor.has(i)?ev('z'+i,'',`<span>${c[1][0]}</span><b>${c[1]}</b><time>${hhmm(c[0])}</time><p>${c[4]}</p>`,'--k:#5f5a4c'):'').reverse().join('')}${l.map(([k,q,h,t,c])=>ev(k,'',`<span>${q[0]}</span><b>${q}</b><time>${h}</time><p>${t}</p>`,'--k:'+c)).join('')}</div><button class="boton b" id="cierrao">Cerrar Outluk</button>`,
+ charla:l=>`<div class="chat">${l.map(([k,q,h,t,c])=>ev(k,q=='yo'?'yo':'',(q=='yo'?'':`<b>${q}</b>`)+t+`<time>${h}</time>`,'--k:'+c)).join('')}</div>`,
+ agenda:l=>`<div class="age">${l.map(([k,d,n,t,c])=>ev(k,'',`<span>${d}<b>${n}</b></span>${t}`,'--k:'+c)).join('')}</div>`,
+ cliente:l=>`<div class="cli">${l.map(([k,m,t])=>ev(k,'',`<canvas data-m="${m}"></canvas><span>${t}</span>`)).join('')}</div>`,
+ tickets:l=>`<div class="tic">${l.map(([k,n,t,e])=>ev(k,'',`<b>${n}</b><span>${t}</span><em class="${e[0]}">${e}</em>`)).join('')}</div>`
+};
+function pilaPx(v){const P=new Px(11,6),c=v>20?'#8fdcb4':'#ff5a64';P.r(0,0,10,6,'#fff').r(1,1,8,4,'#2b1f3a').r(10,2,1,2,'#fff').r(1,1,Math.max(1,Math.round(v/100*8)),4,c);const g=$('pila').getContext('2d');g.clearRect(0,0,11,6);P.pinta($('pila'));$('bat').textContent=v+' %'}
+function pinMovil(abajo=1){const A=APPS[app],l=items(app);if(!(app=='correo'&&caida))l.forEach(x=>visto.add(x[0]));
+ $('app').innerHTML=`<div class="cab" style="--c:${A.c}">${A.n}<small>${A.sub}</small></div><div class="cont">${VISTA[app](l)}</div><nav class="dock">${Object.keys(APPS).map(k=>{const si=toca(k),n=si?items(k).filter(x=>!visto.has(x[0])).length:0,x=k=='correo'&&caida;return`<button data-t="${k}" aria-label="${APPS[k].n}" aria-selected="${k==app}" class="${si?'':'falta'}" ${si?'':'disabled'}><canvas data-i="${k}"></canvas>${x?'<span class="globito x">!</span>':n>0?`<span class="globito">${n}</span>`:''}</button>`}).join('')}</nav><button id="guarda">Guardar el móvil</button>`;asoma();
+ dibIcos();if(app=='charla'&&abajo){const c=$('app').querySelector('.cont');c.scrollTop=c.scrollHeight}marca()}
+const dibIcos=()=>{document.querySelectorAll('canvas[data-i]').forEach(c=>ico(c.dataset.i,c));document.querySelectorAll('canvas[data-m]').forEach(c=>marcaIco(c.dataset.m,c));document.querySelectorAll('canvas[data-q]').forEach(c=>{c.width=c.height=70;const x=c.getContext('2d');x.fillStyle='#474d38';x.fillRect(0,0,70,70);retrato(c.dataset.q,c.dataset.g||'n',0).pinta(c,-5,-12)})};
+const tiembla=()=>{son.vibra();const m=$('movil').classList;m.remove('vibra');void $('movil').offsetWidth;m.add('vibra')};
+const enPc=()=>innerWidth>759;
+const mira=v=>{if(enPc()&&fase!='libre')return;document.body.classList.toggle('mira',!!v);if(!v)esc.mide()};
+function asoma(){$('punto').hidden=!Object.keys(APPS).some(k=>toca(k)&&items(k).some(x=>!visto.has(x[0])))}
+function aviso(a){if(a&&!enPc()){asoma();const c=$('asoma').classList;c.remove('vibra');void $('asoma').offsetWidth;c.add('vibra');return son.vibra()}document.querySelector('.aviso')?.remove();if(!a)return;const b=document.createElement('button');b.className='aviso';b.innerHTML=`<canvas data-i="${a[0]}"></canvas><span><b>${a[1]}</b>${a[2]}</span>`;b.dataset.t=a[0];document.querySelector('.pant').append(b);dibIcos();tiembla();clearTimeout(avisoT);avisoT=setTimeout(()=>b.remove(),4200)}
+const tarj=(i,q,t)=>`<div class="av"><canvas data-i="${i}"></canvas><span><b>${q}</b>${t}</span></div>`;
+function bloqueo(h,f,dentro,n){aviso();destapa();modo('grande');$('app').innerHTML=`<div class="bloq" style="background-image:url(${FON[n]})"><p class="h">${h}</p><p class="f">${f}</p><div class="abajo">${dentro}</div></div>`;dibIcos();esc.mide()}
+const modo=m=>{document.body.className=m};
+function tapa(h,c=''){destapa();const d=document.createElement('div');d.className='tapa '+c;d.innerHTML=h;document.querySelector('.pant').append(d);dibIcos();return d}
+const destapa=()=>document.querySelector('.tapa')?.remove();
+
+/* ═════════ SUCESOS AL AZAR ═════════ */
+let sucT=[],hoySuc=new Set;
+const luego=(f,m)=>sucT.push(setTimeout(f,m));
+function limpia(){sucT.forEach(clearTimeout);sucT=[];destapa();document.querySelectorAll('.folio').forEach(f=>f.remove());$('mesa').classList.remove('oscuro');$('escena').classList.remove('alarma');esc.apagon(0)}
+const gasta=m=>{sobra(m);hud()};
+const SUCESOS={
+ outluk(){caida=1;nota('Outluk se ha cerrado. Hoy no entran más correos. Mañana entrarán todos.','pista');aviso(['correo','Outluk','Outluk ha dejado de funcionar']);son.mal();if(app=='correo')pinMovil();else{const b=document.querySelector('.dock [data-t=correo]');b&&(b.querySelector('.globito')?.remove(),b.insertAdjacentHTML('beforeend','<span class="globito x">!</span>'))}},
+ actualiza(){tiembla();const d=tapa('<b class="gr">Actualizando</b><b class="num">0 %</b><div class="prog"><i></i></div><p>No apagues el móvil. No lo mires. No respires.</p>','negra');let v=0;const t=()=>{v=Math.min(100,v+(v>80?3:9));d.querySelector('.num').textContent=v+' %';d.querySelector('i').style.width=v+'%';if(v<100)luego(t,quieto?60:380);else luego(()=>{destapa();nota('Móvil actualizado. Ahora es igual, pero más lento.','pista')},500)};luego(t,300)},
+ apagon(){son.cola();esc.apagon(1);$('mesa').classList.add('oscuro');nota('Se ha ido la luz. Ramiro busca el interruptor.','pista');luego(()=>{esc.apagon(0);$('mesa').classList.remove('oscuro');son.toca();nota('Ha vuelto la luz. Era la cafetera.','pista')},7000)},
+ llamada(){const m=Math.random()<.5;for(let i=0;i<3;i++)luego(()=>pip(880,.25,'square',.05,660),i*600);tiembla();
+  tapa(`<canvas data-i="charla"></canvas><b class="gr">${m?'Mamá':'Número oculto'}</b><p>${m?'Llamando (tercera vez)':'Llamando justo ahora'}</p><div class="dos"><button class="boton r" data-ll="no">Colgar</button><button class="boton v" data-ll="${m?'mama':'spam'}">Coger</button></div>`,'negra')},
+ folios(){son.cola();nota('¡La impresora! Imprime sola. Quita los folios.','ko');for(let i=0;i<7;i++)luego(()=>{const f=document.createElement('button');f.className='folio';f.style.cssText=`left:${4+Math.random()*50}%;top:${24+Math.random()*28}%;--r:${Math.random()*30-15}deg`;f.innerHTML='<i></i><i></i><i></i><i></i>';f.setAttribute('aria-label','Quitar folio');f.onclick=e=>{e.stopPropagation();f.remove();son.toca();if(!document.querySelector('.folio'))nota('Cuarenta copias de un recibo de pádel.','pista')};document.body.append(f);pip(200+i*40,.05,'sawtooth',.03)},i*160)},
+ simulacro(){$('escena').classList.add('alarma');for(let i=0;i<6;i++)luego(()=>pip(i%2?620:820,.28,'square',.05),i*320);tiembla();tapa(`<b class="gr">Simulacro de incendio</b><p>Merche tiene un chaleco y un silbato.</p><div class="dos"><button class="boton b" data-ll="loco">Disimulo (−5 €)</button><button class="boton" data-ll="baja">Bajo (10 min)</button></div>`,'roja')}
+};
+function suceso(k){if(fase!='caso'||document.querySelector('.tapa'))return;hoySuc.add(k);if(k=='llamada'||k=='simulacro')mira(1);if(k=='folios')mira(0);SUCESOS[k]()}
+function sortea(c){const k=c.fijo||(hoySuc.size<pl('sucesos')&&Math.random()<.35+s.sem*.08?(l=>l[Math.random()*l.length|0])(Object.keys(SUCESOS).filter(x=>!hoySuc.has(x))):0);if(k)luego(()=>suceso(k),c.fijo?1800:2500+Math.random()*4500)}
+function contesta(k){destapa();mira(0);$('escena').classList.remove('alarma');
+ if(k=='mama'){gasta(5);dinero(5);nota('«¿Has comido? ¿Con pan?» 5 minutos. Te ha hecho un Bizum de 5 €.','pista')}
+ else if(k=='spam'){gasta(10);nota('Era una encuesta sobre tu colchón. Pierdes 10 minutos.','ko')}
+ else if(k=='loco'){dinero(-5);nota('Merche te ha visto. Multa de 5 €.','ko')}
+ else if(k=='baja'){gasta(10);nota('Diez minutos en la acera. Toni ha traído una nube para asar.','pista')}
+ else nota('Has colgado. Volverán a llamar.','pista')}
+function reinicia(b){b.disabled=true;b.textContent='Reiniciando…';let v=0;const t=()=>{const p=$('pro');if(p)p.style.width=v+'%';if(v<99){v=Math.min(99,v+11);luego(t,quieto?20:230)}else luego(()=>{caida=0;gasta(15);const n=s.hoyg.length;s.hoyg.forEach(mete);s.hoyg=[];if(fase=='libre')objetivo();if(app=='correo')pinMovil();nota(n?`Outluk ha vuelto. Con ${n==1?'un encargo':n+' encargos'} para ti.`:'Outluk ha vuelto. Nadie sabe por qué.','pista');son.pilla()},quieto?60:1300)};t()}
+
+/* ═════════ JUEGO ═════════ */
+const limpio=()=>({sem:0,hechos:0,hi:0,vp:0,lk:0,mar:[],rv:[],col:[],lis:[],guar:[],hoyg:[],mil:0,quej:[],am:{Toni:0,Iker:0,Begoña:0,Merche:0,Nuria:0,Fermín:0,Olga:0,Salva:0,Remedios:0},fl:{},tuper:0,cub:-1,azar:[],vera:{on:0,cv:0,no:0,soplo:0,ent:0,si:0},suel:0,d:0,i:0,hora:540,sale:1080,din:DINERO.ahorros,antes:DINERO.ahorros,pri:0,des:0,ext:0,otros:0,fam:{Lola:3,Vega:3,Croqueta:3},frio:0,res:0,alq:0,quedadas:0,pilla:0,cola:0,on:0,fin:0,mom:'dia',ayer:[]});
+let s=limpio(),fase='intro',caso=null,sel={p:null,d:null},prueba=false,seg=0,salta=null,habT=0,texto='';
+const CLAVE='tienes-un-minuto-semana',guarda=()=>{try{localStorage.setItem(CLAVE,JSON.stringify(s))}catch(e){}},lee=()=>{try{const g=JSON.parse(localStorage.getItem(CLAVE));return g&&g.fam&&(g.d>0||g.sem>0)&&!g.fin?g:null}catch(e){return null}},olvida=()=>{try{localStorage.removeItem(CLAVE)}catch(e){}};
+const late=e=>{e.classList.remove('golpe');void e.offsetWidth;e.classList.add('golpe')};
+const sobra=m=>{s.hora=Math.max(540,s.hora+m);if(m)late($('sale'))};
+const dinero=(n,k='otros')=>{s.din+=n;s[k]+=n;late($('euros'))};
+function hud(){cuerpo();$('reloj').textContent=hhmm(s.hora|0);$('sale').lastElementChild.textContent=hhmm(s.hora|0);$('sale').classList.toggle('mal',s.hora>=1080);$('euros').lastElementChild.textContent=s.din+' €';$('euros').classList.toggle('mal',s.din<0);$('escena').classList.toggle('noche',s.hora>1035);pilaPx(Math.max(2,Math.round(96-(s.hora-540)/540*82)))}
+function nota(t,c=''){const n=$('nota');n.hidden=!t;$('mesa').classList.toggle('con',!!t);if(t){n.textContent=t;n.className=c;void n.offsetWidth;n.classList.add('sube')}esc.mide()}
+const TONO={Toni:430,'Don Ramiro':150,Begoña:360,Iker:210,Merche:400,'Sr. Puchades':120,Lola:330,Vega:620,Croqueta:240};
+function habla(q,t,g='n'){const nue=$('dial').hidden;$('dial').hidden=false;if(nue)late($('dial'));
+ ventanilla(fase=='casa'?'':q);$('quien').innerHTML=q+`<small>${ROL[q]}</small>`;clearInterval(habT);const d=$('dice');let i=0;
+ const pon=()=>{d.textContent=t.slice(0,i);const r=document.createElement('i');r.textContent=t.slice(i);d.append(r)};
+ if(quieto){d.textContent=t;cara(q,g,0)}else{pon();cara(q,g,1);habT=setInterval(()=>{i+=2;pon();cara(q,g,(i>>2)%2);if(i%4==0)pip(TONO[q]*(1+(i*7%5)/12),.04,'square',.022);if(i>=t.length){clearInterval(habT);cara(q,g,0)}},38)}
+ esc.mide()}
+const fila=(k,l,v)=>`<button class="l ev" data-p="${k}" aria-pressed="false"><small>${l}</small><span>${v}</span></button>`;
+function pinPet(){const c=caso,p=$('pet');p.className='';if(!c){p.innerHTML='<h2><span>Tu mesa</span></h2><div class="vacio">Viene alguien…</div>';return}void p.offsetWidth;p.classList.add('entra');
+ p.innerHTML=`<h2><canvas data-q="${c.q}"></canvas><span>${c.q}<small>${ROL[c.q]}</small></span></h2>`+fila('pide','Pide',c.pide)+fila('plazo',c.ex?'Hasta':'Para',c.plazo)+fila('segun',c.ex||c.fav?'Paga':'Según',c.segun);dibIcos()}
+const sellos=(a,b,c='')=>{$('bsi').querySelector('span').textContent=a;$('bno').querySelector('span').textContent=b;$('subsi').textContent=c;$('subsi').hidden=!c};
+/* los tres sellos de la mesa */
+(()=>{const s=(id,c,d,e,f)=>{const P=new Cu(34,28),cv=document.createElement('canvas');cv.width=34;cv.height=28;P.f([[13,1],[21,1],[23,4],[21,8],[13,8],[11,4]],'#2e2a2c').f([[17,1],[21,1],[23,4],[21,8],[17,8]],'#1f1c1d').r(13,2,3,1,'#aaa493').r(14,8,6,5,'#45423f').r(14,8,2,5,'#858074').r(4,13,26,4,'#615e57').r(4,13,26,1,'#aaa493').r(2,17,30,10,c).r(2,17,30,1,d).r(2,26,30,1,e);f(P);P.pinta(cv);$(id).querySelector('i').replaceChildren(cv)};
+ const w='#e6dfc4';s('bno','#a23732','#c96248','#6d2328',P=>{for(let i=0;i<7;i++)P.r(13+i,18+i,2,1,w).r(19-i,18+i,2,1,w)});s('bsi','#4f7a52','#6f9468','#2c4a38',P=>P.l(12,21,15,24,w,2).l(15,24,21,18,w,2));
+ const P=new Px(34,28),cv=document.createElement('canvas');cv.width=34;cv.height=28;P.r(9,0,16,28,N0).r(9,0,16,1,'#615e57').r(9,0,1,28,'#615e57').r(11,3,12,20,'#86a0a5').r(11,3,12,6,'#547085').r(12,11,8,3,w).r(14,16,8,3,'#8fb284').r(12,21,5,1,w).r(15,25,4,1,'#615e57');P.pinta(cv);const i=$('asoma').querySelector('i');i.querySelector('svg').replaceWith(cv);const d=document.createElement('canvas');d.width=34;d.height=28;P.pinta(d);$('tel').querySelector('svg').replaceWith(d);const Q=new Px(34,28);Q.r(8,2,19,25,'#12100f').r(9,3,17,23,'#e6dfc4').r(9,3,17,5,'#a23732');for(const x of[12,17,22])Q.r(x,0,2,5,'#aaa493');for(const y of[11,16,21])Q.r(11,y,3,3,'#615e57').r(12,y+1,1,1,'#e6dfc4').r(16,y+1,8,1,'#858074');Q.pinta($('bpl').querySelector('canvas'))})();
+function marca(){document.querySelectorAll('.ev').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p?b.dataset.p==sel.p:b.dataset.d==sel.d));$('prueba').hidden=!prueba;$('bno').classList.toggle('lista',prueba&&fase=='caso');$('bsi').disabled=$('bno').disabled=fase!='caso'}
+
+function amanece(){limpia();fase='manana';s.mom='dia';s.i=0;s.hora=540;s.sale=1080;s.antes=s.din;s.suel=s.suel=s.pri=s.des=s.ext=s.otros=0;caida=0;hoySuc=new Set;app='contrato';nuevoCuerpo();vale();guarda();ini=JSON.stringify(s);nota('');esc.casa(0);esc.luz(540,1);hud();modo('grande');
+ pared(dia().n,dia().f);const l=[...s.ayer.slice(0,3),...(s.mil?[['correo','Outluk',`Buenos días. Tienes ${(1000*s.mil).toLocaleString('es-ES',{useGrouping:true})} correos sin leer. Dejaste Outluk cerrado.`]]:[]),...dia().buenos];let k=0;sigue=()=>{const a=l[k++];carta(a[1],a[2]);accion(k<l.length?['sig','Siguiente']:['fichar','Fichar'])};sigue()}
+let sigue=null;
+const pared=(a,b='')=>{$('pared').hidden=!a;$('pared').innerHTML=a?`<h1>${a}</h1><p>${b}</p>`:''};
+const accion=(...l)=>$('accion').innerHTML=l.map(([id,t,c],i)=>`<button class="boton ${c||''}" id="${id}">${t}</button>`).join('');
+function carta(q,t,o='',cara1=0){clearInterval(habT);$('dial').hidden=false;const v=fase=='libre'&&(GENTE[q]||q=='Croqueta')&&(cara1||!(q=='Don Ramiro'||q=='Sr. Puchades'))?q:'';ventanilla(v);if(v)cara(v,'n',0);else late($('dial'));$('quien').textContent=q;$('dice').textContent=t;$('otro').textContent=o;$('otro').hidden=!o;esc.mide()}
+function compara(){if(!sel.p||!sel.d||fase!='caso'||prueba||caso.ex||caso.fav)return;
+ if((caso.pr||[]).includes(sel.p+'-'+sel.d)){prueba=true;marca();mira(0);son.pilla();esc.gesto('!');habla(caso.q,caso.pilla,'s');nota('¡Pillado! Ahora dile que no.')}
+ else{son.mal();const e=document.querySelectorAll('.ev[aria-pressed=true]');e.forEach(x=>x.classList.add('mal'));gasta(5);nota('Eso no se contradice. Pierdes 5 minutos.','ko');fase='mal';
+  setTimeout(()=>{if(fase!='mal')return;fase='caso';sel={p:null,d:null};e.forEach(x=>x.classList.remove('mal'));marca()},450)}}
+$('mesa').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
+ if(b.id=='asoma'){son.toca();return mira(1)}if(b.id=='guarda'){son.toca();return mira(0)}if(/^op\d$/.test(b.id)&&(fase=='libre'||fase=='finde')){son.toca();return opc[+b.id[2]]?.[1]()}if(b.id=='lunes'){son.toca();return amanece()}if(b.id=='prac'){son.toca();$('dial').hidden=true;return practica()}if(b.id=='sig'){son.toca();return sigue()}if(b.id=='fichar'){despierta();visto.add('x');return jornada()}if(b.id=='nueva'){despierta();olvida();s=limpio();s.on=1;visto=new Set;return amanece()}if(b.id=='sigue'){despierta();s={...limpio(),...lee()};visto=new Set;return amanece()}
+ if(b.id=='copiar')return copia(b);if(b.id=='dormir')return duerme();if(D.pago)return paga(D.pago);
+ if(b.className=='folio'){b.remove();son.toca();if(!document.querySelector('.folio'))nota('Cuarenta copias de un recibo de pádel.','pista');return}
+ if(D.ll){son.toca();return contesta(D.ll)}if(b.id=='reini')return reinicia(b);if(b.id=='cierrao'){caida=2;son.mal();nota('Outluk cerrado. Hoy, silencio. Mañana, ya veremos.','pista');return pinMovil()}
+ if(D.t){if(!toca(D.t))return;app=D.t;sel.d=null;son.toca();aviso();pinMovil()}
+ else if(fase=='caso'&&D.p){sel.p=sel.p==D.p?null:D.p;son.toca();marca();compara()}
+ else if(fase=='caso'&&D.d){sel.d=sel.d==D.d?null:D.d;son.toca();marca();compara()}});
+function sella(si){if(fase!='caso'||document.querySelector('.folio'))return;mira(0);fase='sello';const c=caso;limpia();marca();
+ const cv=document.createElement('canvas');cv.width=23;cv.height=22;cv.className='cae';selloPx(cv,si?'#4f7a52':'#a23732');$('dial').append(cv);setTimeout(()=>cv.remove(),quieto?90:520);
+ setTimeout(()=>{son.sello();const z=document.createElement('div');z.className='tinta '+(si?'si':'no');z.textContent=c.ex?(si?'Me quedo':'Me voy'):si?'Me pongo':'No me toca';$('dial').append(z)},quieto?0:190);
+ let t,n,k='',g='f',em='♥';
+ if(c.fav){t=si?c.si:c.no;n=si?c.n:'Otra vez será.';k=si?'pista':'';g=si?'f':'n';em=si?'♥':'.';efecto(si?c.e:c.ne)}
+ else if(c.ex){if(si){t='Sabía que podía contar contigo. Yo me voy, que tengo pádel.';n=`+${DINERO.extra} €. Sales a las 20:30.`;k='pista';dinero(DINERO.extra,'ext');s.quedadas++}else{t='Ah. Bueno. Que descanses. Supongo.';n='A casa.';g='e';em='.'}}
+ else if(si&&c.ok){t=c.si;n=`Te tocaba. Hazlo ${DONDE[LUGAR[c.pide]||'sitio']}.`}
+ else if(si){t=c.si;n=`Te lo han colado: ${dur(c.m)} de trabajo que no te tocaba.`;k='ko';s.cola++}
+ else if(c.ok){t=c.no;n=`Esto sí te tocaba: −${DINERO.noHecho} €.`;k='ko';g='e';em='x';dinero(-DINERO.noHecho,'des')}
+ else if(prueba){t='Vale, vale. Me voy.';n=`Marrón esquivado: +${DINERO.prima} €`+' de prima.';g='n';em='.';s.pilla++;dinero(DINERO.prima,'pri')}
+ else{t=c.no;n=`Era un marrón, pero sin pruebas: −${DINERO.sinPruebas} €.`;k='ko';g='e';em='x';dinero(-DINERO.sinPruebas,'des')}
+ setTimeout(()=>{k=='ko'?son.cola():0;habla(c.q,t,g);esc.gesto(em);nota(n,k);hud();let h=0;salta=()=>{if(h)return;h=1;salta=null;fase='sale';clearInterval(habT);finCaso(c,si)};setTimeout(()=>salta&&!h&&salta(),quieto?4500:2600+(t.length+n.length)*44)},quieto?100:620)}
+$('bsi').onclick=()=>sella(1);$('bno').onclick=()=>sella(0);let dedo=0,dedoT=0;
+const enEsc=e=>{const b=$('escena').getBoundingClientRect();return[e.clientX-b.left,e.clientY-b.top]};
+$('escena').onpointerdown=e=>{if(e.target.closest('button'))return;if(salta)return salta();if(fase=='curro')return teclea();if(fase=='caso'&&!dejalo())return;if(fase=='libre'&&$('escena').classList.contains('cara'))return vale();if(fase=='libre'||fase=='chat'){dedo=1;dedoT=e.timeStamp;esc.toca(...enEsc(e))}};
+$('escena').onpointermove=e=>{if(dedo&&e.timeStamp-dedoT>160){dedoT=e.timeStamp;esc.toca(...enEsc(e),1)}};
+addEventListener('pointerup',()=>dedo=0);addEventListener('pointercancel',()=>dedo=0);
+setInterval(()=>{if(document.hidden||!['caso','libre','chat'].includes(fase))return;if(++tic%2==0){s.hora++;hud();if(tic%10==0)esc.luz(s.hora);if(fase=='libre'){const n=tareas.length;correoEntra();const p=cu.vej>=70|(cu.vej>=100)*2|(cu.ene<30)*4|comeYa()*8;tareas.length!=n||p!=cu.p?(cu.p=p,objetivo()):refBal()}}if(fase=='libre'&&espT>0&&--espT==0){suelta();objetivo()}if(fase!='caso')return;seg++;
+ if(seg>=90&&seg%10==0&&!caso.ex&&!caso.fav){gasta(5);if(seg==90){son.mal();esc.gesto('.');habla(caso.q,'…y total, que el domingo fuimos a ver a mi cuñada, que se ha comprado una freidora…','f');nota('Te cuenta su finde. Cada poco pierdes 5 minutos.','ko')}}},1000);
+
+/* ───── en casa ───── */
+let fact=[];
+const muda=(q,n)=>s.fam[q]=Math.max(0,Math.min(4,s.fam[q]+n));
+function aCasa(){esc.libre(0);if(s.mom!='casa'){s.col=[...msgs];cierraDia();s.sale=Math.round(s.hora);s.mom='casa';dinero(DINERO.sueldo,'suel');const tarde=s.sale>=1140;s.tarde=tarde;muda(dia().de,tarde?-1:1);if(s.sale>=1260&&dia().de!='Lola')muda('Lola',-1)}
+ fase='casa';caso=null;limpia();$('dial').hidden=true;ventanilla('');nota('');modo('casa');pared('');document.querySelectorAll('.tinta').forEach(x=>x.remove());$('otro').hidden=true;esc.luz(1200,1);esc.casa(1);s.hora=s.sale;hud();
+ fact=[['alquiler','Alquiler',DINERO.alquiler+SUBE.alquiler[s.sem]],['comida',s.tuper?'Comida (táper de Iker)':'Comida',s.tuper?0:DINERO.comida+SUBE.comida[s.sem]],['calefaccion','Calefacción',DINERO.calefaccion+SUBE.calefaccion[s.sem]]];if(s.res)fact.push(['jarabe','Jarabe para Vega',DINERO.jarabe]);if(dia().gasto)fact.push(['gasto',...dia().gasto]);
+ let r=s.din;fact=fact.map(f=>{const p=r>=f[2];if(p)r-=f[2];return[...f,p]});pinCasa();
+ setTimeout(()=>{if(fase=='casa'){const l=dia().casa[s.tarde?'mal':'bien'];habla(...l)}},quieto?50:1000)}
+const queda=()=>s.din-fact.reduce((a,f)=>a+(f[3]?f[2]:0),0);
+function pinCasa(){const r=queda();
+ $('cuentas').innerHTML=`<h2><span>Tienes ${s.din} €</span></h2><p class="hoy">Hoy has ganado ${s.din-s.antes} €</p><div class="facts">${fact.map(([k,n,v,p])=>`<button data-pago="${k}" aria-pressed="${p}"><i></i><span>${n}</span><b>${v} €</b></button>`).join('')}</div><p class="queda"><span>Te quedan</span><b>${r} €</b></p><div class="fam">${Object.keys(s.fam).map(q=>{const v=s.fam[q];return`<div><canvas data-q="${q}" data-g="${v>2?'f':v>1?'n':v>0?'s':'e'}"></canvas><b>${q}</b><span>${q=='Vega'&&s.res?'Resfriada':ANIMO[q][v]}</span></div>`}).join('')}</div>`;dibIcos();$('mesa').scrollTop=0;esc.mide()}
+function paga(k){const f=fact.find(f=>f[0]==k);if(!f[3]&&queda()<f[2]){son.mal();late(document.querySelector('.queda'));return}f[3]=!f[3];f[3]?son.sello():son.toca();const t=$('mesa').scrollTop;pinCasa();$('mesa').scrollTop=t}
+function duerme(){if(fase!='casa')return;const no=k=>fact.some(f=>f[0]==k&&!f[3]);s.din=queda();s.ayer=[...s.lis.filter(t=>t.men).map(t=>['charla',t.q,'Ayer dijiste «casi». Se lo dije a todo el mundo. −5 €.']),...s.quej].slice(0,2);s.din-=5*s.lis.filter(t=>t.men).length;s.lis.forEach(t=>{if(t.men&&t.q in s.am)s.am[t.q]=Math.max(-2,s.am[t.q]-1);delete t.men});s.quej=[];s.tuper=0;mira(0);s.debe=(s.debe||0)+fact.filter(f=>!f[3]).length;
+ if(no('alquiler')){s.alq++;s.ayer.push(['correo','El casero','Falta el alquiler de ayer. Este es el primer aviso. Y el último.'])}
+ if(no('comida')){for(const q in s.fam)muda(q,-1);s.ayer.push(['charla','Lola','Anoche cenamos pan con pan. Vega pregunta si era un juego.'])}
+ if(s.res){if(no('jarabe')){muda('Vega',-1);s.ayer.push(['charla','Lola','Vega sigue tosiendo. Croqueta tose por imitación.'])}else s.res=0}
+ if(no('calefaccion')){s.frio++;if(s.frio>1)muda('Vega',-1);if(s.frio>1&&!s.res){s.res=1;s.ayer.push(['charla','Lola','Vega está resfriada. Hace falta jarabe.'])}else s.ayer.push(['charla','Lola','Vega ha dormido con el abrigo puesto. Y con el mío.'])}else s.frio=0;
+ if(no('gasto')){muda(dia().de,-1);s.ayer.push(['charla','Lola',(s.sem?0:{1:'El árbol salió en pijama. Muy moderno.',2:'Croqueta sigue raro. Ha ladrado a un calcetín.',3:'Ni una flor. Ni de plástico.'}[s.d])||'Lo de ayer no se pagó. Vega lo ha dibujado, para que no se nos olvide.'])}
+ son.toca();if(s.alq>1||Math.min(...Object.values(s.fam))<=0||s.d==4&&(s.vera.si||s.sem==3))return final();if(s.d==4){s.sem++;s.d=0;return finde()}s.d++;amanece()}
+
+function final(){fase='fin';s.fin=1;olvida();nota('');modo('grande');esc.casa(1);esc.luz(1200,1);pared('');const f=FINES.find(f=>f[0](s)),t=typeof f[2]=='function'?f[2](s):f[2];hud();
+ carta(f[1],t,`${f[3][1]}: «${f[3][2]}»`);accion(['copiar','Copiar','b'],['nueva','Otra vez']);$('dial').classList.add('fin');
+ texto=`¿Tienes un minuto?\nMi final: «${f[1]}», en la semana ${s.sem+1}.\n${s.pilla} marrones pillados, ${s.cola} colados, ${s.quedadas} noches en la oficina y ${s.din} € en el banco.`;s.alq>1||s.cola>5?son.cola():son.pilla()}
+function copia(b){const ko=()=>b.textContent='No se pudo';try{navigator.clipboard.writeText(texto).then(()=>b.textContent='¡Copiado!',ko)}catch(e){ko()}}
+function inicio(){hud();const g=lee();modo('grande');$('dial').hidden=true;pared('¿Tienes un minuto?','Un mes en la oficina');accion(...(g?[['nueva','De cero','b'],['sigue','Seguir: '+DIAS[g.d].n.toLowerCase()+' '+new Date(2026,11,14+7*(g.sem||0)+g.d).getDate()]]:[['nueva','Empezar']]),['prac','Practicar','b']);$('accion').classList.toggle('tres3',!!g);esc.mide()}
+function despierta(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+/* ═════════ LA JORNADA: andas, te llaman, decides y haces el trabajo ═════════ */
+const LUGAR={'Levantar la web':'servidor','Recuperar la base de datos':'servidor','Publicar la web de Puchades':'servidor','Arreglar la impresora':'impresora','Publicar nuestra web nueva':'servidor','Publicar la oferta de sofás':'servidor'};
+const DONDE={sitio:'en tu mesa',servidor:'en el servidor',impresora:'en la impresora'};
+let ritmo=40,pend=[],activos=[],tareas=[],msgs=[],hecho={},hechas=0,cafe=0,ini='',opc=[],tic=0,notT=0;
+const avisa=(t,c='pista',ms=4200)=>{nota(t,c);clearTimeout(notT);notT=setTimeout(()=>{if(fase=='libre')nota('')},ms)};
+const vale=()=>{clearInterval(habT);$('dial').hidden=true;ventanilla('');opc=[];accion();document.body.classList.remove('opta');document.querySelectorAll('.tinta').forEach(x=>x.remove())};
+function elige(l){opc=l;accion(...l.map((o,i)=>['op'+i,o[0],i?'b':'']));document.body.classList.add('opta');esc.mide()}
+function jornada(){limpia();finRonda();pared('');$('dial').classList.remove('fin');$('otro').hidden=true;vale();caso=null;hechas=0;hecho={};cafe=0;activos=[];tareas=s.lis.map(t=>({...t}));s.lis=[];DC=[];if(s.mil)tareas.unshift({t:'Vaciar el correo',m:30,k:'sitio',fija:1});hechasL=[];cor=new Set;hoyC=[];planA=-1;avi18=0;msgs=[];tic=0;s.i=0;
+ DC=casosHoy();ritmo=Math.max(15,Math.min(40,Math.round((pl('minutos')-DC.reduce((a,c)=>a+(c.ok?c.m:0),0))/DC.length)));pend=[...DC];sacaCorreos();espT=0;msgs=[...(s.col||[])];s.col=[];
+ fase='libre';modo('libre');esc.libre(1,llega);app='contrato';nota('');hud();suelta();pinMovil();objetivo();if(!conC())avisa('Toca el suelo para andar. Busca a quien tenga un «!»','pista',9000);esc.mide()}
+function suelta(){const tope=pl('aLaVez');for(let k=0;k<pend.length&&activos.length<tope;k++){const c=pend[k];if(activos.some(a=>a.q==c.q))continue;pend.splice(k,1);k=-1;activos.push(c);if(c.i!=null)s.i=Math.max(s.i,c.i);esc.sale(c.q,1);if(hechas)avisa(`${c.q} te llama`)}pinMovil()}
+function objetivo(){correoEntra();avisaCuerpo();const M={};let o;const v=tareas.find(t=>!libreT(t)),h1=tareas.find(libreT);for(const a of activos)M[a.q]='m';for(const q in ratos())if(!hecho[q]&&!M[q])M[q]='c';for(const t of tareas)M[libreT(t)?t.k:t.dec?t.q:t.ped]=libreT(t)?'t':'m';
+ if(cu.vej>=70)M.wc=cu.vej>=100?'m':'c';if(cu.ene<30||comeYa())M.cafe=M.cafe||'c';
+ if(cu.vej>=100)o=['wc','¡Al baño, ya!','a la derecha, pasado el servidor'];else if(v)o=v.dec?[v.q,'Dile que hoy no llegas',v.q]:[v.ped,'Pídele el favor',v.ped];else if(h1)o=[h1.k,h1.t,DONDE[h1.k]];else if(activos.length)o=[activos[0].q,`${activos[0].q} te llama`,ROL[activos[0].q]];else if(pend.length)o=['sitio','Nadie te llama. Respira','date una vuelta o habla con alguien'];else{o=['salida','Ya está todo. ¡A casa!','el ascensor, a la izquierda'];M.salida='t'}
+ const n=tareas.length+activos.length-1;$('obj').innerHTML=`<b>${o[1]}</b><small>${o[2]}${n>0?` · y ${n} más`:''}</small>`;$('obj').dataset.k=o[0];esc.marcas(M);$('pto').hidden=!msgs.length;$('tel').classList.toggle('llama',!!msgs.length);pinPlan()}
+$('obj').onclick=()=>{son.toca();vale();esc.ir($('obj').dataset.k)};
+$('tel').onclick=()=>{if(fase!='libre')return;son.toca();vale();if(msgs.length){const m=msgs.shift();objetivo();return leeMsg(m)}caso=null;pinPet();pinMovil();mira(1)};
+function llegaMsg(k){msgs.push(k);const c=k=='vera'?{n:'Vera, por Linkedón'}:k=='linke'?{n:'Alguien, por Linkedón,'}:k=='azar'?{n:'El grupo'}:typeof CHATS[k]=='function'?{n:'El grupo'}:CHATS[k];tiembla();objetivo();setTimeout(()=>{if(fase=='libre')avisa(`${c.n} te ha escrito. Léelo donde no te vean`)},quieto?0:1200)}
+function leeMsg(k){const f=()=>{fase='libre';modo('libre');objetivo();esc.mide()};
+ if(k=='vera'){const v=veraHoy();return v?chat({n:'Linkedón · Vera',c:'#2a5f8f',...v},()=>{s.vp=(s.vp||0)+1;f()}):f()}if(k=='linke'){const v=otroLinke();s.lk=(s.lk||0)+1;return chat({c:'#2a5f8f',...v,n:'Linkedón · '+v.n},f)}
+ if(k=='azar'){const l=AZAR.map((x,i)=>i).filter(i=>!s.azar.includes(i));const i=l.length?l[Math.random()*l.length|0]:0;s.azar.push(i);return chat(AZAR[i],f)}
+ const c=CHATS[k];chat(typeof c=='function'?c():c,f)}
+/* hablar con alguien que te llama */
+function conversa(c){vale();caso=c;sel={p:null,d:null};prueba=false;seg=0;fase='caso';modo('');esc.habla(c.q);sellos(c.ex?'Me quedo':c.fav?'Vale, lo hago':'Me pongo',c.ex?'Me voy':c.fav?'Hoy no':'No me toca',c.ex?`+${DINERO.extra} €, 20:30`:'');pinPet();pinMovil();marca();asoma();habla(c.q,c.hola,c.g||(c.q=='Merche'||c.fav?'f':'n'));
+ const m=c.ex?items('charla').pop():null;nota(c.pista||(m?`${m[1]}: ${m[3]}`:c.fav?'Un favor: tú decides':c.av&&c.i==2&&s.d==0?'App nueva en el móvil: Cliente':''),'pista');if(!c.ex&&!c.fav)sortea(c)}
+function dejalo(){if(fase!='caso'||prueba||caso.ex||document.querySelector('.tapa,.folio'))return false;clearInterval(habT);limpia();caso=null;fase='libre';modo('libre');vale();nota('');objetivo();return true}
+function finCaso(c,si){caso=null;vale();nota('');if(c.ex){s.hora=si?Math.max(1230,s.hora+60):s.hora;return aCasa()}
+ activos=activos.filter(a=>a!=c);hechas++;if(!c.fav)s.hora+=ritmo;if(si)tareas.push({t:c.pide,m:c.m||45,k:LUGAR[c.pide]||'sitio',q:c.q});if(VAN.includes(c.q))esc.sale(c.q,0);
+ fase='libre';modo('libre');esc.libre(1,llega);hud();if(!pl('respiro')||window.__sinEspera)suelta();else if(!espT)espT=pl('respiro');objetivo();esc.mide()}
+/* hacer el trabajo: el reloj corre; si tocas, tecleas más rápido */
+let curT=0,curP=0;
+function curra(k){const t=tareas.find(t=>t.k==k&&libreT(t));if(!t)return false;if(cu.ene<=0){dormido();return true}if(cual(t)){trabaja(t);return true}vale();fase='curro';modo('curra');nota('');curP=0;const m=real(t),h0=s.hora;$('curn').textContent=t.t;$('curm').textContent=dur(m)+(m<t.m?', con energía':m>t.m?', con sueño':'');clearInterval(curT);esc.mide();
+ curT=setInterval(()=>{if(document.hidden)return;curP=Math.min(1,curP+(quieto?.5:.013));$('curi').style.width=curP*100+'%';s.hora=h0+m*curP;hud();esc.luz(s.hora);if(curP%.12<.013)pip(600+Math.random()*500,.02,'square',.015);
+  if(curP>=1){clearInterval(curT);s.hora=Math.round(h0+m);cafe=0;tacha(t);son.pilla();fase='libre';modo('libre');objetivo();avisa('Hecho: '+t.t.toLowerCase(),'');hud()}},50);return true}
+const teclea=()=>{if(fase=='curro'){curP=Math.min(1,curP+.045);son.toca();esc.tecleo()}};
+$('curro').onpointerdown=teclea;
+/* llegar a un sitio */
+function llega(k){if(fase!='libre')return;if(k=='nada')return vale();
+ if(k=='wc')return alWc();if(cu.vej>=100){vale();return noAguanto(k)}if(k=='salida'&&cu.baja)return enBar();
+ const av=tareas.find(t=>t.dec&&t.q==k||t.ped==k);if(av){vale();return av.dec?enCara(av):seLoPides(av)}
+ const a=activos.find(a=>a.q==k);if(a)return conversa(a);if(curra(k))return;
+ const R=ratos()[k];
+ if(R&&!hecho[k]){const r=typeof R=='function'?R():R;carta(k,r.t);const pp=0;return elige(r.op.map(([t,re,e,mk])=>[t,()=>{if(mk)return abreMini({t:mk,q:k,m:0},(ok,m)=>{if(ok){hecho[k]=1;gasta(m.min);efecto(e);carta(k,MINIS[mk].res)}objetivo()});hecho[k]=1;efecto(e);vale();carta(k,re);objetivo()}]))}
+ if(k=='cafe')return laCafetera();
+ if(k=='salida')return alSalir();
+ if(OCIO[k]){const v=hecho['o'+k]?1:0;hecho['o'+k]=1;return carta(k,OCIO[k][v])}
+ if(k=='Amparo'||k=='Dani')return vale();
+ carta({sitio:'Tu mesa',impresora:'La impresora',servidor:'El servidor',wc:'El baño'}[k]||k,hecho[k]?{Toni:'Estoy haciendo como que escribo. ¿Se nota?',Iker:'Shh. Estoy escuchando el color.',Begoña:'Luego hablamos, que estoy al teléfono. Con nadie.',Merche:'¿Tú no tienes nada que hacer?'}[k]:
+  {sitio:'No tienes nada pendiente aquí. Disfrútalo: pasa poco.',impresora:'Parpadea. Nadie sabe qué quiere.',servidor:'Zumba. Es buena señal. Si deja de zumbar, corre.',wc:'Aquí no llega la luz de Ramiro. Buen sitio para leer mensajes.',Toni:'Hola. ¿Es ya la hora?',Iker:'Ahora no. Estoy alineando.',Begoña:'¿Me has traído café?',Merche:'Te veo mucho de pie.','Don Ramiro':'La puerta está cerrada. Se oye una siesta.','Sr. Puchades':'Es la recepción. Hay un sofá de Puchades. Es incómodo.'}[k])}
+const QUEJA={Toni:'Ayer te esperé. Luego me esperé a mí.',Iker:'Ayer te fuiste sin decir nada. Ni en Comic Sans.',Begoña:'Le dije al cliente que lo tenías. ¿Lo tenías?',Merche:'Ayer saliste a las 18:00 con cosas sin hacer y cara de paz.','Don Ramiro':'¿Lo mío de ayer? No me acuerdo de qué era, pero ¿lo mío?','Sr. Puchades':'Mi nuera y yo nos quedamos mirando la pantalla hasta las diez.'};
+function alSalir(){const n=activos.length+pend.filter(p=>!p.fav).length+tareas.length;
+ if(s.hora<1080){if(n){carta('El ascensor',`Aún no son las 18:00 y te ${n==1?'queda una cosa':`quedan ${n} cosas`}.`);return elige([['Bajar al bar a por un café',enBar],['Volver',vale]])}carta('El ascensor',`Son las ${hhmm(s.hora|0)}. Si sales ahora, Merche lo apunta.`);return elige([['Fingir hasta las 18:00',()=>{vale();s.hora=1080;hud();esc.luz(1080);pideExtra()}],['Irme ya (−10 €)',()=>{vale();dinero(-10,'des');aCasa()}]])}
+ if(n){const T=tareas.filter(t=>!t.fija);if(!n||n==1&&tareas.some(t=>t.fija))return pideExtra();carta('El ascensor',T.length?`Te ${T.length==1?'queda una cosa y nadie lo sabe':`quedan ${T.length} cosas y nadie lo sabe`}.`:`Te ${n==1?'queda una cosa':`quedan ${n} cosas`} sin hacer.`);return elige([T.length?['Avisar desde el planner',()=>{vale();planA=tareas.indexOf(T[0]);pinPlan();abrePlan(true)}]:['Volver',vale],[`Irme sin decir nada (−${n*5} €)`,()=>{vale();dinero(-n*5,'des');for(const t of T){efecto(t.q in s.am?{am:{[t.q]:-1}}:{});s.quej.push(['charla',t.q,QUEJA[t.q]]);aplaza(t)}activos=[];pend=[];pideExtra()}]])}
+ pideExtra()}
+function pideExtra(){if(s.hora>=1200||!conC())return aCasa();s.i=99;esc.sale('Don Ramiro',2);hud();conversa({q:'Don Ramiro',ex:1,hola:dia().extra,pide:'Que te quedes un rato',plazo:'Las 20:30',segun:DINERO.extra+' €, y las gracias'})}
+
+/* ───── Ramiro se asoma: un haz de luz barre la oficina ───── */
+let vt=0,vi=0,vig='',cazado=0,tapado=false;
+function vigila(f,t){vig=f;const v=$('vigia');v.hidden=!f;v.className='v-'+f;v.textContent=t||(f=='aviso'?'Ramiro abre la persiana…':'¡Que no te toque la luz!');esc.persiana(f);$('disi').classList.toggle('ya',!!f&&!tapado)}
+function ronda(ms){clearTimeout(vt);if(esc.fuera('Don Ramiro'))return;vt=setTimeout(()=>{if(fase!='chat')return;vigila('aviso');pip(300,.08,'triangle',.08);setTimeout(()=>pip(340,.08,'triangle',.08),160);
+  vt=setTimeout(()=>{vigila('mira');cazado=0;pip(160,.3,'sawtooth',.04);esc.barre(4200);clearInterval(vi);vi=setInterval(()=>{if(vig!='mira'||cazado||tapado||fase!='chat'||!esc.enHaz())return;cazado=1;caza()},60);
+   vt=setTimeout(()=>{clearInterval(vi);vigila('');if(fase=='chat')ronda(5000+Math.random()*4000)},4300)},2300-s.sem*250)},ms*(1-s.sem*.12))}
+function caza(){const a=Object.keys(s.am).find(k=>s.am[k]>1);if(a&&s.cub!=nDia()){s.cub=nDia();son.pilla();return vigila('mira',`${a} te cubre: «Está conmigo»`)}son.mal();dinero(-5,'des');hud();$('vigia').className='v-mal';$('vigia').textContent='Te ha visto con el móvil: −5 €';esc.emo('!')}
+const finRonda=()=>{clearTimeout(vt);clearInterval(vi);vigila('');esc.barre(0)};
+/* ═════════ LA VIDA EN LA OFICINA: chats, Linkedón, descansos y Ramiro vigilando ═════════ */
+const efecto=(e={})=>{if(e.din)dinero(e.din);if(e.sale)sobra(e.sale);for(const q in e.am||{})s.am[q]=Math.max(-2,Math.min(3,(s.am[q]||0)+e.am[q]));if(e.fl)s.fl[e.fl]=1;for(const k in e.vera||{})s.vera[k]=e.vera[k];e.f&&e.f();hud()};
+// opción: [lo que dices, [[quién, respuesta]…], efecto]
+const CHATS={
+ regalo:{n:'La oficina (sin Merche)',m:[['Iker','Pronto es el cumple de Merche. ¿Regalo?'],['Begoña','5 € cada uno. Recojo yo'],['Toni','¿Se lo digo a Merche?'],['Iker','No, Toni']],
+  op:[['Pongo 5 €',[['Begoña','¡Apuntado! Eres el primero. Y el único']],{din:-5,fl:'regalo'}],['Luego te lo doy',[['Begoña','Eso dijo Ramiro en 2019']]],['Paso de regalos',[['Iker','Qué valiente. Yo también quería decirlo']],{am:{Begoña:-1}}]]},
+ critica:{n:'Begoña',m:[['Begoña','Oye, entre tú y yo'],['Begoña','¿Tú aguantas a Iker con lo del azul?']],
+  op:[['Es un poco pesado',[['Begoña','JAJAJA'],['Begoña','Esto se queda aquí']],{fl:'critica',am:{Begoña:1}}],['A mí me cae bien',[['Begoña','Ya. Ya. Y a mí, ¿eh? Y a mí']],{am:{Iker:1,Begoña:-1}}],['Estoy trabajando',[['Begoña','Uy, perdone usted, Don Ramiro']]]]},
+ taza:{n:'Regalo Merche (SECRETO)',m:[['Begoña','Hay 10 € en total'],['Iker','Propongo una lámpara danesa. 240 €'],['Toni','¿Y una taza?'],['Merche','¿Qué taza?'],['Begoña','¿QUIÉN HA METIDO A MERCHE?']],
+  op:[['Es una taza para Ramiro',[['Merche','Ah, qué detalle. Pongo 5 €']],{am:{Merche:1,Begoña:1}}],['Ha sido Toni',[['Toni','Me dijisteis que avisara a todos']],{am:{Toni:-1}}],['Salir del grupo',[['Toni','Te has salido sin querer. Te vuelvo a meter']]]]},
+ cumple:()=>s.fl.regalo?{n:'La oficina',m:[['Merche','¡Gracias por la taza! Qué sorpresa'],['Merche','He visto tu firma. He perdido sin querer una multa tuya']],op:[['¡Felicidades!',[['Merche','+10 €. Yo no he sido']],{din:10,am:{Merche:1}}]]}
+  :{n:'La oficina',m:[['Merche','¡Gracias por la taza! Qué sorpresa'],['Merche','Es bonito ver quién firma la tarjeta. Y quién no']],op:[['¡Felicidades!',[['Merche','Ya']],{am:{Merche:-1}}],['Mi firma es la que no se ve',[['Iker','Minimalista. Me gusta']],{am:{Iker:1}}]]},
+ rumor:{n:'La oficina',m:[['Merche','Me dicen que alguien está haciendo entrevistas'],['Begoña','¿QUIÉN?'],['Toni','¿Qué es una entrevista?']],
+  op:[['Ni idea',[['Iker','Qué raro. Has contestado en medio segundo']]],['Será Toni',[['Toni','¿Me voy? ¿Adónde?']],{am:{Toni:-1}}],['Soy yo',[['Begoña','JAJAJA'],['Merche','Muy bueno']],{am:{Begoña:1}}]]}
+};
+const AZAR=[
+ {n:'La oficina',m:[['Merche','Alguien se ha comido mi yogur'],['Merche','Ponía MERCHE en las cuatro caras']],op:[['Fui yo. Te compro otro',[['Merche','Gracias por la sinceridad. Era de ciruela']],{din:-2,am:{Merche:1}}],['Fue Toni',[['Toni','Creía que era la marca']],{am:{Toni:-1}}],['Yo soy de natillas',[['Merche','Lo apunto']]]]},
+ {n:'La oficina',m:[['Iker','Estamos a 17 grados'],['Begoña','Estamos a 26'],['Toni','Yo llevo abrigo y bañador']],op:[['Subid la calefacción',[['Iker','Gracias. Ya siento los dedos']],{am:{Iker:1,Begoña:-1}}],['Poned el aire',[['Begoña','Por fin alguien normal']],{am:{Begoña:1,Iker:-1}}],['Que decida Toni',[['Toni','He abierto la ventana. Se ha caído una planta']]]]},
+ {n:'La oficina',m:[['Toni','Porra: ¿a qué hora sale hoy Ramiro? 3 €'],['Begoña','A las 12:00'],['Iker','Hoy no ha venido todavía']],op:[['Me apunto',()=>Math.random()<.4?[['Toni','¡Has ganado! 12 €. Bueno, 9, que faltan por pagar']]:[['Toni','Ha ganado Ramiro. No sabíamos que jugaba']],{f:()=>0}],['No juego',[['Toni','Normal. Siempre gana el mismo']]]]},
+ {n:'La oficina',m:[['Don Ramiro','Vendo moto. Poco uso. Motivo: rodilla'],['Iker','Creo que no es este grupo'],['Don Ramiro','¿Qué grupo es este?'],['Toni','El de sin usted']],op:[['¡Qué moto más bonita!',[['Don Ramiro','¿Verdad? Tome, 5 € para gasolina']],{din:5}],['Toni, borra eso',[['Toni','He borrado el grupo de la empresa']],{am:{Toni:1}}],['No decir nada',[['Don Ramiro','Veo quién lo ha leído']]]]},
+ {n:'Toni',m:[['Toni','Pregunta rápida'],['Toni','¿Es normal que el servidor eche humo?']],op:[['No. Apágalo ya',[['Toni','Vale. Era la tostadora'],['Toni','¿Vuelvo a encender el servidor?']],{am:{Toni:1}}],['Depende del color',[['Toni','Verde'],['Toni','Ya no. Ahora canta']]]]},
+ {n:'La oficina',m:[['Begoña','He subido las fotos de la cena'],['Iker','Salgo con cara de código postal'],['Begoña','Y tú con los ojos cerrados. En las 48']],op:[['Estaba pensando',[['Begoña','En las 48']]],['Son buenísimas',[['Begoña','Gracias. He impreso una en tamaño póster']],{am:{Begoña:1}}]]}
+];
+/* Linkedón: Vera, la cazatalentos. Cada día depende de lo que contestaste antes */
+const VERA=[
+ ()=>({m:[['Vera','He visto tu perfil 14 veces. Por trabajo'],['Vera','Buscamos a alguien que sepa decir que no. No se lo cuentes a nadie']],op:[['Aceptar contacto',[['Vera','Bien. Te escribiré pronto. Borra esto'],['Vera','No, en serio, no sé borrarlo yo']],{vera:{on:1}}],['Estoy bien aquí',[['Vera','Eso decían todos']]]]}),
+ ()=>s.vera.on?{m:[['Vera','Necesito tu currículum. Que no te vean enviarlo']],op:[['Enviar currículum',[['Vera','Recibido. ¿«Nivel medio de croquetas»?'],['Vera','Me gusta']],{vera:{cv:1}}],['Mejor lo dejamos',[['Vera','Guardo tu silla vacía']],{vera:{on:0}}]]}
+  :{m:[['Vera','Hola otra vez. Soy la de las 14 visitas'],['Vera','Ya son 31']],op:[['Vale, te escucho',[['Vera','Sabía que hoy era el día'],['Vera','Me apunto tu perfil como currículum']],{vera:{on:1,cv:1}}],['Que no',[['Vera','¡Eso! Esa actitud buscamos'],['Vera','Lástima']]]]},
+ ()=>s.vera.cv&&{m:[['Vera','Una prueba pequeña'],['Vera','¿Cuál es vuestro mejor cliente? Te ingreso 20 €. Por curiosidad']],op:[['Muebles Puchades',[['Vera','Muy útil. Gracias'],['Vera','20 € enviados']],{din:20,vera:{soplo:1}}],['Eso no lo puedo contar',[['Vera','Buena respuesta'],['Vera','Esa era la prueba']],{vera:{no:1}}]]},
+ ()=>s.vera.soplo?{m:[['Vera','Al final buscamos un perfil más discreto'],['Vera','Por cierto, Puchades muy majo. Ya le hemos llamado']],op:[['…',[['Don Ramiro','Puchades dice que alguien le ha llamado de otra agencia. Esto lo pagamos entre todos: −25 €']],{din:-25,vera:{on:0}}]]}
+  :s.vera.no&&{m:[['Vera','Entrevista. Ahora. Escribe como si trabajaras'],['Vera','Primera: ¿cuál es tu mayor defecto?']],op:[['Soy demasiado perfeccionista',[['Vera','Como los otros 40']]],['Abro el móvil en entrevistas',[['Vera','Ja. Punto para ti']],{f:()=>s.vera.ent++}]],
+   y:[{m:[['Vera','Segunda: un cliente te pide el logo más grande. ¿Qué haces?']],op:[['Miro si le quedan rondas',[['Vera','Perfecto']],{f:()=>s.vera.ent++}],['Lo hago más grande',[['Vera','Vale. ¿Y la cocina?']]]]},
+    {m:[['Vera','Última: ¿dónde te ves en cinco años?']],op:[['Saliendo a mi hora',[['Vera','Nadie lo había dicho tan claro'],['Vera','Te digo algo pronto']],{f:()=>s.vera.ent++}],['En tu puesto',[['Vera','…'],['Vera','Te digo algo pronto']]]]}]},
+ ()=>s.vera.ent>1?{m:[['Vera','El puesto es tuyo'],['Vera','Más sueldo, sales a las 17:00 y hay fruta. La fruta es de verdad'],['Vera','Empiezas el lunes. ¿Sí o no?']],op:[['Acepto',[['Vera','Bienvenido. No traigas la taza']],{vera:{si:1}}],['Me quedo donde estoy',[['Vera','Te escribiré en 14 visitas']]]]}
+  :s.vera.no&&{m:[['Vera','Hola. Nos guardamos tu perfil para futuras ocasiones'],['Vera','No hay futuras ocasiones. Se dice así']],op:[['Gracias igualmente',[['Vera','Qué educado. Lástima']]]]}
+];
+/* favores: «hazlo tú y te invito» */
+const FAVORES={
+ iker:{q:'Iker',hola:'Venga, hazme tú el informe. Y te invito a comer. De táper, pero de mi madre.',pide:'Hacerle el informe',plazo:'Hoy',segun:'Un táper de su madre',n:'45 min de trabajo, pero hoy no pagas la comida.',si:'Son lentejas. Con cariño y con hueso.',no:'Le diré a mi madre que no tenías hambre.',e:{am:{Iker:1},f:()=>s.tuper=1},ne:{am:{Iker:-1}}},
+ begona:{q:'Begoña',hola:'Hazlo tú, que se te da mejor, y te invito a unas cañas.',pide:'Hacerle el presupuesto',plazo:'Hoy',segun:'Unas cañas, algún día',n:'45 min de trabajo. Las cañas, ya si eso.',si:'¡Te debo una! Con la de ayer, siete.',no:'Pues nada. Ya se me dará mejor a mí.',e:{am:{Begoña:2}},ne:{am:{Begoña:-1}}},
+ toni:{q:'Toni',hola:'¿Me lo haces tú? Te invito a lo que quieras. Hasta 4 €.',pide:'Hacerle lo suyo',plazo:'Hoy',segun:'4 € en monedas',n:'45 min de trabajo y 4 € en monedas de diez.',si:'Eres mi referente. ¿Tú qué haces aquí exactamente?',no:'Vale. Busco un vídeo.',e:{din:4,am:{Toni:2}},ne:{}}
+};
+/* descansos: con quién puedes hablar cada día */
+const RATOS=[
+ {Iker:{t:'¿Este gris es gris?',op:[['Lo inspecciono','',{am:{Iker:1}},'gris'],['Sí, es gris','Lo has dicho sin mirar. Se nota.',{am:{Iker:-1}}]]},Begoña:{t:'Si preguntan, he ido a una reunión. Contigo. Aquí.',op:[['Muy productiva','Así me gusta. Te mando el acta.',{am:{Begoña:1}}],['Yo no miento','Uy. Qué mal ambiente de reunión.',{am:{Begoña:-1}}]]}},
+ {Iker:()=>s.fl.critica?{t:'Begoña me ha enviado una captura. «Un poco pesado.» ¿Quién será?',op:[['Perdona, Iker','Te perdono. En azul.',{am:{Iker:0}}],['Será otro','Sale tu foto. Y tu nombre. En azul.',{am:{Iker:-1}}]]}:{t:'Me han dicho que me has defendido. Nadie me defiende desde el logo de 2021.',op:[['Para eso estamos','Te he hecho un icono.',{am:{Iker:1}}]]},Toni:{t:'¿Te puedo preguntar una cosa? ¿A qué nos dedicamos?',op:[['Hacemos webs','Ah. Yo creía que muebles.',{am:{Toni:1}}],['Nadie lo sabe','Uf, menos mal. Pensaba que era yo.']]}},
+ {Merche:{t:'Entre nosotros: ¿has visto a alguien perdiendo el tiempo?',op:[['A Toni','Gracias. 5 € por colaborar. Es un programa nuevo.',{din:5,am:{Toni:-2}}],['A nadie','Qué compañerismo. Qué sospechoso.',{am:{Toni:1,Merche:-1}}],['A usted, ahora mismo','Yo estoy midiendo el tiempo. No es lo mismo.']]},Toni:{t:'¿Tú crees que me renuevan?',op:[['Seguro que sí','¿Me lo puedes poner por escrito?',{am:{Toni:1}}],['Haz copia de tus cosas','Solo tengo una grapadora. ¿Se puede copiar?']]}},
+ {Begoña:{t:'¿Me debes tú una o te la debo yo?',op:[['Me la debes tú','Toma, 5 €. Y no se lo digas a Toni, que le debo doce.',{din:5}],['Estamos en paz','Qué raro suena eso aquí.',{am:{Begoña:1}}]]},Iker:{t:'He puesto tu foto en la web. Te he quitado un poco de cansancio.',op:[['¿Solo un poco?','Había que dejar algo tuyo.',{am:{Iker:1}}],['Pon a Toni','Ya está Toni. Está en todas.']]}},
+ {Toni:{t:'¡Me han renovado! Hasta el martes.',op:[['¡Enhorabuena!','Voy a comprar una planta. De las rápidas.',{am:{Toni:1}}]]},Merche:{t:'Ten, el formulario por si alguien se va. Lo reparto al azar. A ti el primero.',op:[['Qué casualidad','Sí. Y viene ya con tu nombre.'],['No me hace falta','Claro. Te lo dejo debajo del teclado.']]}}
+];
+/* qué pasa después de cada visita: día → { n.º de visita: [sucesos] } */
+const TRAS=[{1:['regalo'],2:['rato'],4:['vera']},{0:['critica'],2:['rato'],3:['iker','vera']},{1:['taza'],2:['begona'],3:['rato'],4:['vera']},{0:['cumple'],1:['azar'],2:['rato'],3:['toni','vera']},{1:['rumor'],2:['rato'],3:['azar'],4:['vera']}];
+FINES.splice(2,0,[s=>s.vera.si,'Mesa nueva','Lunes, 9:00. Silla buena, fruta de verdad y nadie te conoce. Se acerca alguien con un papel en la mano.',['charla','Tu nuevo compañero','¿Tienes un minuto?']]);
+
+/* ───── chat a pantalla completa, con tecla del jefe ───── */
+let chT=0;
+const COLOR={Toni:'#b4560f',Iker:'#4a4458',Begoña:'#b02a78',Merche:'#6a48bd','Don Ramiro':'#34406e',Vera:'#2a5f8f'};
+function chat(c,fin){fase='chat';nota('');modo('chatea');tapado=false;clearTimeout(chT);const C=$('charlon'),L=$('chl'),F=$('chf');C.hidden=false;$('chn').textContent=c.n;C.style.setProperty('--c',c.c||'#1f6b57');L.innerHTML='';F.innerHTML='';$('hoja').hidden=true;$('disi').textContent='Disimular';esc.mide();
+ const di=(q,t)=>{const b=document.createElement('p');if(q=='yo')b.className='yo';else if(L.lastElementChild?.dataset.q!=q){const n=document.createElement('b');n.textContent=q;n.style.color=COLOR[q]||'#1f6b57';b.append(n)}b.dataset.q=q;b.append(t);L.append(b);L.scrollTop=L.scrollHeight;q=='yo'?son.toca():pip(700,.05,'sine',.06,900)};
+ const pasa=(m,f)=>{let i=0;const t=()=>{if(fase!='chat')return;if(tapado){chT=setTimeout(t,200);return}if(i<m.length){di(...m[i++]);chT=setTimeout(t,quieto?40:650+m[i-1][1].length*26)}else f()};chT=setTimeout(t,quieto?30:450)};
+ const paso=p=>pasa(p.m,()=>{F.innerHTML=p.op.map((o,i)=>`<button class="boton" data-o="${i}">${o[0]}</button>`).join('');L.scrollTop=L.scrollHeight;F.onclick=e=>{const b=e.target.closest('[data-o]');if(!b)return;const o=p.op[b.dataset.o];F.innerHTML='';F.onclick=null;di('yo',o[0]);const r=typeof o[1]=='function'?o[1]():o[1];if(typeof o[1]=='function')efecto({din:r[0][1].includes('ganado! 12')?9:-3});else efecto(o[2]);
+   pasa(r,()=>{const sig=(p.y||c.y||[]).shift?.();if(sig)return paso({...sig,y:p.y||c.y});F.innerHTML='<button class="boton b" id="chx">Guardar el móvil</button>';L.scrollTop=L.scrollHeight;$('chx').onclick=()=>{son.toca();clearTimeout(chT);finRonda();C.hidden=true;fase='';fin()}})}});
+ paso({...c,y:c.y?[...c.y]:[]});if(aSalvo||!s.sem&&s.d<2)aSalvo=0;else{ronda(s.fl.vig?2500+Math.random()*3000:4500);s.fl.vig=1}}
+$('disi').onclick=()=>{tapado=!tapado;$('hoja').hidden=!tapado;$('disi').textContent=tapado?'Volver al chat':'Disimular';$('disi').classList.toggle('ya',!!vig&&!tapado);son.toca()};
+$('hoja').innerHTML='<b>Informe_T4_definitivo</b><div>'+Array.from({length:56},(_,i)=>`<i>${i%4?((i*7919)%9000+100).toLocaleString('es-ES'):['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio'][(i/4|0)%7]}</i>`).join('')+'</div>';
+
+/* ═════════ EL CUERPO: café, baño y comida ═════════ */
+/* vej: ganas de baño 0-100 · ene: energía 0-100 · caf: cafés de hoy · com: 1 si has comido */
+let cu={vej:10,ene:80,ult:540,caf:0,com:0,wc:0,pap:0,baja:0,di:{}},aSalvo=0,bar=0;
+const nuevoCuerpo=()=>{cu={vej:10,ene:s.des2?100:s.tarde||s.frio?55:80,ult:540,caf:0,com:0,wc:0,pap:0,baja:0,di:{}};bar=0;aSalvo=0;s.des2=0};
+const ene=n=>cu.ene=Math.max(0,Math.min(100,cu.ene+n)),vej=n=>cu.vej=Math.max(0,Math.min(100,cu.vej+n));
+const fac=()=>cu.ene<25?1.5:cu.ene>80?.75:1,real=t=>t.fija?t.m:Math.round(t.m*fac());
+const temblor=()=>cu.caf>2&&Math.random()<.3?2:1;
+const comeYa=()=>conC()&&!cu.com&&s.hora>=840&&s.hora<960;
+function cuerpo(){$('escena').classList.toggle('sinc',!conC());if(s.mom!='dia'||!conC()){cu.ult=s.hora;return}const d=s.hora-cu.ult;cu.ult=s.hora;const k=[.8,1,1.12,1.25][s.sem];if(d>0){vej(d/1.9*k);ene(-d/3.4*k)}
+ for(const[k,v,m]of[['ge',cu.ene,cu.ene<25],['gw',cu.vej,cu.vej>=70]]){const g=$(k);g.querySelector('b').style.height=Math.round(v)+'%';g.classList.toggle('mal',m);g.setAttribute('aria-label',(k=='ge'?'Energía: ':'Ganas de ir al baño: ')+Math.round(v)+' %')}}
+/* cada aviso sale una vez; el del baño se repite después de ir */
+function avisaCuerpo(){if(fase!='libre')return;const A=[
+  ['w2',cu.vej>=100,'No aguantas más. Hasta que no vayas al baño, no trabajas','ko'],
+  ['e0',conC()&&!cu.com&&s.hora>=960,'No has comido. Te suena la barriga en las reuniones','ko',()=>{cu.ene=Math.min(cu.ene,20)}],
+  ['c',comeYa(),'Las 14:00. Comer es sagrado: lo pone en tu contrato','pista'],
+  ['e1',cu.ene<25,'Se te cierran los ojos. Sin café, todo te cuesta un 50 % más','ko'],
+  ['w1',cu.vej>=70,'Tienes ganas de ir al baño','pista']];
+ for(const[k,si,t,c,f]of A)if(si&&!cu.di[k]){cu.di[k]=1;if(k=='w2')cu.di.w1=1;f&&f();son.vibra();cuerpo();setTimeout(()=>{if(fase=='libre')avisa(t,c,6000)},quieto?0:80);break}}
+
+/* ───── el baño ───── */
+const OCUPA=[['Ocupado. Es Ramiro. Está cerrando un trato de pádel por teléfono.','«¿Del uno al diez, cuánta prisa?» Has dicho once. Sale.'],['Ocupado. Es Toni. Pregunta si la cisterna es «Guardar» o «Guardar como».','Le has dicho que tire de la cadena. Le ha parecido ingenioso.'],['Ocupado. Es Iker. Dice que el azulejo no está alineado.','Le has dado la razón. Sale llorando, pero sale.']];
+function alWc(){nota("");if(cu.vej<25){carta('El baño','No tienes ganas, pero aquí no llega la luz de Ramiro.');return elige([[msgs.length?'Leer los mensajes tranquilo':'Esconderme 10 minutos',()=>conMovil(10)],['Salir',vale]])}
+ if(!cu.wc&&Math.random()<.4){cu.wc=1;const o=OCUPA[Math.random()*OCUPA.length|0];carta('El baño',o[0]);return elige([['Esperar (10 min)',()=>{gasta(10);dentro()}],['Aporrear la puerta',()=>{gasta(3);dentro(o[1])}]])}
+ dentro()}
+function dentro(t='Libre. Por fin.'){carta('El baño',t);elige([['Rápido (5 min)',()=>{gasta(5);alivio()}],[msgs.length?'Con el móvil: leer mensajes':'Con el móvil (15 min)',()=>{gasta(msgs.length?5:15);alivio(1)}]])}
+function alivio(mov){cu.vej=0;cu.di.w1=cu.di.w2=0;hud();objetivo();pip(500,.5,'sine',.05,160);
+ if(!cu.pap&&Math.random()<.3){cu.pap=1;carta('El baño','No hay papel.');return elige([['Escribir a Toni',()=>{gasta(10);efecto({am:{Toni:1}});fuera('Toni ha traído papel. De impresora. Reciclado.')}],['Usar el informe T4',()=>{efecto({din:-5});fuera('Ramiro ha preguntado por el informe. Se lo imprimes otra vez: 5 €.')}],['Esperar un milagro',()=>{gasta(15);fuera('Merche ha pasado un rollo por debajo de la puerta. No ha dicho nada. Nunca lo dirá.')}]])}
+ mov?conMovil(0):fuera('Mucho mejor. Ves la vida de otra manera.')}
+function fuera(t){vale();carta('El baño',t);hud();objetivo()}
+function conMovil(m){vale();if(m)gasta(m);if(msgs.length){aSalvo=1;const k=msgs.shift();objetivo();return leeMsg(k)}ene(12);fuera('Has visto catorce vídeos de gente centrando cosas. Descansa mucho.')}
+
+/* ───── la cafetera y la comida ───── */
+function laCafetera(){carta('La cafetera',comeYa()?'Es la hora de comer. Huele a lentejas y a cable.':cu.caf>2?'Otro más y hablas en código.':'El café espabila. Luego pasa factura.');const l=[];
+ if(comeYa())l.push(['Comer el táper (30 min)',()=>{vale();gasta(30);cu.com=1;ene(45);vej(10);hud();carta('La cocina',s.tuper?'Las lentejas de la madre de Iker. Con hueso. Casi lloras.':'Macarrones de ayer, fríos por el centro. Como deben ser.');objetivo()}]);
+ l.push(['Café de máquina (1 €)',()=>{vale();cu.caf++;dinero(-1);gasta(5);ene(35);vej(22);hud();carta('La cafetera',cu.caf>2?'Te tiemblan las manos. Ojo con los botones.':['Sabe a lápiz. Pero qué velocidad.','Ha salido sopa. Te la has bebido igual.'][cu.caf%2]);objetivo()}],['Bajar al bar',()=>{vale();cu.baja=1;carta('La cafetera','La cafetera lo entiende. Ve al ascensor.');objetivo();esc.ir('salida')}]);
+ elige(l)}
+
+/* ───── el bar de Paqui ───── */
+const CAFES={
+ Toni:[{t:'He pedido un café solo, pero me ha dado pena y me he sentado con él.',op:[['Has hecho bien','Le he puesto nombre. Se llama Iván.',{am:{Toni:1}}],['Toni, bebe','Iván sabía a poco.']]},{t:'¿Los becarios tenemos descanso o esto ya es que me he ido?',op:[['Es descanso','¡Qué bien! Llevo desde octubre comiendo de pie.',{am:{Toni:1}}],['Te has ido','Pues se está genial.']]}],
+ Iker:[{t:'El logo de este bar no tiene márgenes. No puedo tragar.',op:[['A mí tampoco me baja','Por fin alguien que sufre bien.',{am:{Iker:1}}],['Cierra los ojos','Lo sigo viendo. Más grande.']]},{t:'Me han pedido un logo «que sonría, pero en serio».',op:[['Pon una grapa','Una grapa. Es perfecto. Te odio.',{am:{Iker:1}}],['Di que no','¿Eso se puede? ¿Desde cuándo?',{am:{Iker:1}}]]}],
+ Begoña:[{t:'Si alguien pregunta, esto es una comida con un cliente. Tú eres el cliente.',op:[['Quiero el logo más grande','Qué bien lo haces. Pago yo.',{din:2,am:{Begoña:1}}],['Soy programador','Pues hoy has venido de incógnito.']]},{t:'He vendido una web con garantía de por vida. ¿De la vida de quién, no lo he puesto.',op:[['De la web','Uf. Pues entonces, dos semanas.',{am:{Begoña:1}}],['De la mía','Cuídate mucho, entonces.']]}],
+ Merche:[{t:'No estoy controlando. Estoy tomando café con una libreta.',op:[['Le invito','Esto no consta. El café, sí.',{din:-2,am:{Merche:1}}],['¿Qué apunta?','«Hace preguntas.»']]},{t:'Un descanso son 20 minutos. Llevas 4 con 30. Vas bien.',op:[['Gracias por el dato','Es un placer. Literalmente, mi único placer.',{am:{Merche:1}}],['¿Y usted?','Yo no descanso. Superviso sentada.']]}],
+ 'Don Ramiro':[{t:'¡Hombre! ¿Tú no estabas trabajando? Yo sí. Esto es una reunión.',op:[['Pues me reúno','Así me gusta. Iniciativa. Apunta los cafés a la empresa. No, a la tuya.',{din:-3}],['Estoy de descanso','¿Hay descansos? ¿Desde cuándo? ¿Puedo yo?']]}]
+};
+function enBar(){nota("");cu.baja=0;bar=1;const l=[],pide=(p,m,e,v,t,o={})=>()=>{vale();dinero(-p);gasta(m);cu.caf+=o.caf||0;if(o.com)cu.com=1;ene(e);vej(v);hud();carta('Paqui',t,'',1);elige([['Sentarme un rato',compania]])};
+ l.push(['Un cortado (2 €)',pide(2,12,55,26,'Aquí tienes. Con galleta. La galleta es de 2019, pero es de marca.',{caf:1})]);
+ if(comeYa())l.push(['El menú del día (9 €)',pide(9,40,90,20,'Lentejas o sopa. Es lo mismo: depende de cuándo mires.',{com:1})]);else l.push(['Cortado y tostada (4 €)',pide(4,18,75,28,'Con tomate. Si la quieres con aguacate, hay un sitio para ti. No es este.',{caf:1})]);
+ l.push(['Un descafeinado (2 €)',pide(2,10,8,24,'¿Un descafeinado? ¿Estás bien en casa?')]);
+ carta('Paqui',cu.caf>1?'¿Otra vez tú? Te voy a poner una placa.':comeYa()?'¿Comes o vienes a mirar?':'¿Lo de siempre?','',1);elige(l)}
+function compania(){vale();const q=Math.random()<.18?'Don Ramiro':(l=>l[Math.random()*l.length|0])(Object.keys(CAFES).filter(q=>q!='Don Ramiro')),l=CAFES[q],r=l[(nDia()+cu.caf)%l.length];carta(q,r.t,'',1);elige(r.op.map(([t,re,e])=>[t,()=>{vale();efecto(e);carta(q,re,'',1);elige([['Volver a la oficina',()=>{bar=0;vale();avisa('De vuelta. Nadie se ha dado cuenta. Creo.','');objetivo()}]])}]))}
+/* se te hace tarde por dentro: no puedes hacer nada hasta ir al baño */
+const BAILA={Toni:'¿Estás bailando? ¿Es por mí?',Iker:'Te mueves mucho. Me desalineas.',Begoña:'Uy, qué prisa llevas. Luego me cuentas. O no.',Merche:'Tiene usted una norma para eso. Y una puerta, al fondo.','Don Ramiro':'¿Qué te pasa en las piernas? ¿Juegas al pádel?','Sr. Puchades':'Siéntese. No, mejor no se siente.'};
+const noAguanto=k=>{carta(k in BAILA?k:'Tú',BAILA[k]||'Así no puedes hacer nada. Primero, el baño.','',k in BAILA&&activos.some(a=>a.q==k)?1:0);avisa('Al baño: a la derecha, pasado el servidor','ko')};
+function dormido(){gasta(30);cu.ene=30;hud();esc.apagon(1);son.cola();setTimeout(()=>esc.apagon(0),quieto?0:1100);carta('Tu mesa','Te has dormido encima del teclado. 30 minutos. Has escrito cuatro mil eñes.');objetivo()}
+$('ge').onclick=()=>{if(fase=='libre'){son.toca();vale();esc.ir('cafe')}};$('gw').onclick=()=>{if(fase=='libre'){son.toca();vale();esc.ir('wc')}};
+{const I=(id,f)=>{const P=new Px(12,12);f(P);P.pinta($(id).querySelector('canvas'))};
+ I('ge',P=>P.r(1,4,8,7,'#e6dfc4').r(9,5,2,1,'#e6dfc4').r(10,6,1,2,'#e6dfc4').r(9,8,2,1,'#e6dfc4').r(2,4,6,2,'#553a2d').r(3,0,1,3,'#aaa493').r(6,1,1,2,'#aaa493'));
+ I('gw',P=>P.r(1,1,8,9,'#e6dfc4').r(3,3,4,4,'#858074').r(4,4,2,2,'#12100f').r(8,4,3,8,'#cfc7ab').r(8,8,3,1,'#858074'));
+ const c=$('taza'),P=new Px(22,16);P.r(5,5,11,7,'#e6dfc4').r(13,5,3,7,'#aaa493').r(16,6,3,1,'#cfc7ab').r(18,7,1,3,'#cfc7ab').r(16,9,3,1,'#cfc7ab').r(6,5,9,2,'#553a2d').r(2,13,17,2,'#cfc7ab').r(4,12,13,1,'#aaa493').r(8,0,1,3,'#cfc7ab').r(11,1,1,3,'#cfc7ab');P.pinta(c)}
+
+/* ═════════ EL OFICIO: minijuegos de programar, correo y planner ═════════ */
+/* bug: toca la línea mala y elige el arreglo (el primero es el bueno; se barajan) */
+const MINIS={
+ gris:{tipo:'color',ti:'¿Este gris es gris?',ord:'Iguala tu color al suyo. Si acabas con tres cifras iguales, es gris.',clase:'gris-de-iker',de:'888',a:'789',fin:'#789: más azul que rojo. No es gris.',res:'#789. Lo sabía. Es azul y finge. Gracias.'},
+ 'Cambiar el color de un botón':{tipo:'color',ord:'Merche quiere un verde que no dé alegría. Es este.',clase:'fichar',de:'5f5',a:'575',fin:'#575. Verde trámite.'},
+ 'Igualar dos azules':{tipo:'color',ord:'Hay dos azules en la web. Iker solo acepta el suyo.',clase:'enlace',de:'00f',a:'36c',fin:'#36c. Ahora hay un azul menos en el mundo.'},
+ 'Cambiar todos los azules':{tipo:'color',ord:'El azul más azul. Iker te ha mandado una muestra.',clase:'azul-42',de:'47b',a:'12e',fin:'#12e. No se puede ser más azul sin permiso.'},
+ 'Arreglar el botón de contacto':{tipo:'bug',ord:'El botón no hace nada. Toca la línea que falla.',cod:['<button id="contacto">','  Escríbenos','</button>','',"const b = $('#contaco')",'b.onclick = abrirFormulario'],mal:4,op:["const b = $('#contacto')","const b = $('#toni')","const b = $('#contaco!!')"],fin:'Faltaba una «t». La tiene Toni.'},
+ 'Corregir el teléfono':{tipo:'bug',ord:'Sale el teléfono de una pizzería. ¿Dónde?',cod:["const tienda = 'Muebles Puchades'",'const abierto = true','const tel = pizzeria.telefono','','pintar(tienda, tel)'],mal:2,op:['const tel = puchades.telefono','const tel = pizzeria.movil',"const tel = 'cuatro quesos'"],fin:'Arreglado. La pizzería pregunta si ha hecho algo mal.'},
+ 'Cambiar la foto de portada':{tipo:'bug',ord:'La portada sigue en 2020. Toca la línea que falla.',cod:['<header>','  <h1>Somos gente cercana</h1>','  <img src="equipo_2020.jpg"','       alt="El equipo">','</header>'],mal:2,op:['  <img src="equipo_2026.jpg"','  <img src="equipo_2020_v2.jpg"','  <img src="ramiro_con_pelo.psd"'],fin:'Ya no salís con mascarilla. Alguno ha perdido.'},
+ 'Arreglar el formulario':{tipo:'bug',ord:'Los mensajes de los clientes le llegan a Toni.',cod:['form.onsubmit = () => {','  const msg = form.leer()',"  enviar(msg, 'toni')","  decir('¡Gracias!')",'}'],mal:2,op:["  enviar(msg, 'puchades')","  enviar(msg, 'todos')",'  enviar(toni)'],fin:'Toni ya no vende sofás. Llevaba dos.'},
+ 'Quitar una coma':{tipo:'bug',ord:'Sobra una coma. Iker la oye por las noches.',cod:['<h1>Hacemos webs</h1>','<p>Rápidas, bonitas','y baratas.</p>','<p>Elige, dos.</p>','<a href="/contacto">Hola</a>'],mal:3,op:['<p>Elige dos.</p>','<p>Elige; dos.</p>','<p>Elige, tres.</p>'],fin:'Coma eliminada. Se ha hecho el silencio.'},
+ 'Quitar mi cara de la web':{tipo:'bug',ord:'Toni ocupa toda la portada. Toca la línea que falla.',cod:['.portada {','  height: 100vh;','  background: url(toni.jpg);','  background-size: cover;','}'],mal:2,op:['  background: url(oficina.jpg);','  background: url(toni_serio.jpg);','  background: toni;'],fin:'Toni ha vuelto a su tamaño natural.'},
+ 'Cambiar mi contraseña':{tipo:'bug',ord:'Pone bien la clave y le dice que no es él.',cod:['const clave = leerClave()','','if (clave != guardada) {','  entrar()','} else {',"  decir('Usted no es usted')",'}'],mal:2,op:['if (clave == guardada) {',"if (clave != 'sofá1') {",'if (true) {'],fin:'Era al revés. Entraban todos menos él.'},
+ 'Arreglar un «Comrpar»':{tipo:'bug',ord:'Una errata en el botón más importante de la web.',cod:['<article>','  <h2>Sofá Ramón</h2>','  <span>499 €</span>','  <button>Comrpar</button>','</article>'],mal:3,op:['  <button>Comprar</button>','  <button>Compra r</button>','  <button>Comparar</button>'],fin:'Nadie había comprado desde mayo. Ahora se entiende.'},
+ 'Quitar un «undefined»':{tipo:'bug',ord:'La web saluda así: «Hola, undefined».',cod:["const usuario = { nombre: 'Olga' }",'','titulo.textContent =',"  'Hola, ' + usuario.nombr"],mal:3,op:["  'Hola, ' + usuario.nombre","  'Hola, ' + undefined","  'Hola, quien seas'"],fin:'Olga ya no se llama undefined. Le había cogido cariño.'},
+ 'Arreglar el saludo':{tipo:'bug',ord:'La web da las buenas noches a las nueve de la mañana.',cod:['const hora = ahora()',"let saludo = 'Buenos días'",'','if (hora > 2) {',"  saludo = 'Buenas noches'",'}'],mal:3,op:['if (hora > 20) {','if (hora < 2) {','if (hora = 20) {'],fin:'Le faltaba un cero. Como a tu nómina.'},
+ 'Quitar un precio negativo':{tipo:'bug',ord:'Un sofá cuesta −40 €. Han venido catorce personas.',cod:['const coste = 300','const margen = 340','','const precio = coste - margen','','pintar(precio)'],mal:3,op:['const precio = coste + margen','const precio = -coste','const precio = margen - margen'],fin:'Ahora cuesta 640 €. Se han ido las catorce.'},
+ 'Quitar la nieve de la web':{tipo:'bug',ord:'Nieva tanto que no se lee el menú.',cod:['const invierno = true','','if (invierno) {','  nevar({ copos: 900000 })','}'],mal:3,op:['  nevar({ copos: 90 })','  nevar({ copos: 900001 })','  quitar(menu)'],fin:'Nevada ligera. Merche ha guardado la pala.'},
+ 'Arreglar lo que arregló Toni':{tipo:'bug',ord:'Toni lo hizo ayer por ti. Funciona al revés.',cod:["const abierto = 'no'",'',"if (abierto = 'sí') {","  decir('¡Pase!')",'}'],mal:2,op:["if (abierto == 'sí') {","if (abierto = 'no') {","if (toni == 'sí') {"],fin:'Un igual de menos. Estuvo abierto toda la noche.'},
+ 'Mover un botón 2 píxeles':{tipo:'px',ord:'Cuadra el botón con la marca de Iker.',de:[4,5],a:[6,4],txt:'Hola',fin:'Dos a la derecha… y uno arriba. No se atrevía a decírtelo.'},
+ 'Mover un logo 1 píxel':{tipo:'px',ord:'Iker lo ha medido con una regla. En la pantalla.',de:[9,2],a:[8,3],txt:'Logo',fin:'Encajado. Ha dejado marca de la regla.'},
+ 'Centrar un div':{tipo:'flex',ord:'El reto de toda una generación. Llévalo al centro.',n:1,ops:[['flex-start','center','flex-end'],['flex-start','center','flex-end']],de:['flex-start','flex-end'],a:['center','center'],fin:'Centrado. Hay gente que se jubila sin verlo.'},
+ 'Repartir tres botones':{tipo:'flex',ord:'Tres botones: repartidos a lo ancho y pegados abajo.',n:3,ops:[['flex-start','center','space-between'],['flex-start','center','flex-end']],de:['center','center'],a:['space-between','flex-end'],fin:'Repartidos. Begoña pide un cuarto.'},
+ 'Levantar la web':{tipo:'consola',ord:'Entra, mira el error, haz sitio y reinicia.',pas:[['ssh puchades','Conectado. Hace calor aquí dentro.'],['ver errores','ERROR: disco lleno (90 GB de fotos de sofás)'],['borrar fotos_repetidas','Liberados 88 GB. Había un solo sofá.'],['reiniciar web','En marcha. Han entrado 3 personas. Es la nuera.']],tr:[['borrar todo','¿Todo, todo? Casi.']],fin:'La web respira. Puchades también.'},
+ 'Recuperar la base de datos':{tipo:'consola',ord:'Busca la copia, para la web, restaura y arranca.',pas:[['listar copias','copia.sql · copia_buena.sql · copia_buena_DE_VERDAD.sql'],['parar web','Web parada. Nadie lo ha notado.'],['restaurar copia_buena_DE_VERDAD','Recuperados 4.812 clientes y un tal Toni.'],['arrancar web','En marcha. Aquí no ha pasado nada.']],tr:[['borrar base_de_datos','Eso ya lo probó Toni.']],fin:'Recuperada. El amigo de Toni ya puede salir del baño.'},
+ 'Publicar la web de Puchades':{tipo:'consola',ord:'Baja los cambios, instala, prueba, construye y publica.',pas:[['git pull','Al día. Último cambio: «arreglo», de Toni.'],['npm install','1.204 paquetes. Uno es una croqueta.'],['npm test','12 pruebas bien. 1 ha preferido no contestar.'],['npm run build','Web construida en 4 s.'],['publicar','Publicada. Cierra los ojos y refresca.']],tr:[['publicar --sin-probar','Así empezó lo de marzo.']],fin:'¡Publicada! Toni aplaude.'},
+ 'Limpiar el servidor':{tipo:'consola',ord:'Mira qué ocupa, guarda una copia y borra lo viejo.',pas:[['ver espacio','Ocupado: 99 %. El 1 % tiene miedo.'],['copiar todo','Copia hecha, por si Ramiro.'],['borrar videos_de_pádel','Liberados 60 GB y la rodilla de Ramiro.']],tr:[['desenchufar','Eso hizo Toni con la nevera.']],fin:'Limpio. Se oye hasta el eco.'},
+ 'Vaciar el correo':{tipo:'bandeja',ord:'Tira la basura y quédate solo lo que te toca a ti.'}
+};
+const BASURA=[['Premios','Su jamón le echa de menos'],['Merche','Encuesta sobre las encuestas'],['Todos','RE: RE: RE: ¿quién es Marta?'],['Premios','Ha ganado otro jamón. Corra'],['Don Ramiro','Vendo moto (bajo el precio)'],['Outluk','Ha recibido usted un correo'],['Todos','Por favor, dejad de responder a todos'],['Todos','RE: Por favor, dejad de responder a todos'],['Begoña','Fotos de la cena, parte 9'],['LinkeDón','14 personas no han visto tu perfil'],['Toni','Prueba'],['Toni','Prueba 2 (esta sí)'],['Iker','Una tipografía que me ha hecho llorar'],['Pádel','Su pista le espera, Sr. Ramiro']];
+/* correos con trabajo: [hora, quién, trabajo, minutos, asunto] */
+const CORREOS=[
+ [[690,'Iker','Centrar un div',25,'He visto un div descentrado. Estoy en el baño'],[1000,'Merche','Cambiar el color de un botón',20,'El botón de fichar da alegría. Que no la dé'],[1035,'Begoña','Arreglar un «Comrpar»',20,'En la web pone «Comrpar». ¿Es francés?']],
+ [[665,'Begoña','Repartir tres botones',20,'Los tres botones están muy juntos. Se miran'],[900,'Olga','Quitar un «undefined»',20,'La web me llama undefined']],
+ [[645,'Toni','Arreglar el saludo',20,'La web me ha dado las buenas noches. ¿Me voy?'],[870,'Iker','Igualar dos azules',20,'Hay dos azules. Solo puede quedar uno']],
+ [[630,'Nuria','Quitar un precio negativo',25,'Un sofá a −40 €. Hay cola'],[865,'Toni','Limpiar el servidor',25,'El servidor dice que no le cabe nada más']],
+ [[645,'Iker','Mover un logo 1 píxel',20,'He traído la regla'],[840,'Merche','Quitar la nieve de la web',20,'En la web nieva demasiado. He resbalado']]
+];
+/* «hoy no llego»: [mañana, era verdad lo de Outluk, era mentira, «casi está», en persona, segunda vez] */
+const LUEGO={
+ Toni:['Tranqui. Así practico lo de esperar','Ah, ¿por eso no me escribe nadie?','A mí me va. Me han llegado dos jamones','¡Genial! Ya se lo he dicho al cliente','¿Has venido hasta aquí para decirme que no? Qué detalle.','Eso dijiste ayer. He hecho la cuenta con los dedos'],
+ Iker:['Vale. Esta noche lo miraré con los ojos cerrados','Outluk se cae porque es feo','Outluk me funciona. Feo, pero funciona','Ay. ¿«Casi» cuántos píxeles son?','Gracias por decírmelo a la cara. Tienes buena luz ahí.','Otra vez mañana. Mañana es un color que no existe'],
+ Begoña:['Pues le digo al cliente que estás malo. ¿Tienes tos?','¡Por fin una excusa buena! Me la quedo','Cariño, te acabo de mandar un correo y te ha llegado','¡Eres un sol! Ya lo he vendido','Mira, el primero que me lo dice de pie. Mañana, entonces.','Ayer ya te puse malo. Hoy tendré que operarte'],
+ Merche:['Lo apunto: «gestiona mal el tiempo, pero avisa»','Consta la incidencia. Constamos todos','Tengo el informe de Outluk delante. Dice que mientes','Perfecto. «Casi» lo pongo como «sí»','Ha venido, ha avisado y no ha llorado. Un siete.','Segundo aplazamiento. Al tercero te toca taza'],
+ 'Don Ramiro':['¿Mañana? Mañana tengo pádel. Bueno, pasado','Outluk, siempre Outluk. ¿Quién es ese señor?','Pues a mí me ha llegado lo de la moto','Así me gusta. ¿Casi qué, por cierto?','Pase, pase. ¿No llega? Yo tampoco. Mañana, hombre.','¿Otra vez? Voy a tener que mirarlo. Mañana'],
+ 'Sr. Puchades':['¿Mañana? Mi nuera decía que hoy','A mí también se me cae. Le doy un golpe','Mi nuera dice que eso va perfecto','¡Qué alegría! Se lo digo a mi nuera','Al menos da la cara. Siéntese en el sofá. No, en ese no.','Ayer era mañana. Hoy es mañana. Me estoy liando']
+};
+const HAZLO={Toni:'¡Hecho! Bueno, hecho… Mañana échale un ojo.',Iker:'Hecho. También he cambiado la letra de todo.',Begoña:'Hecho. Se lo he pasado a otro. No preguntes.',Merche:'Hecho. Te lo descuento del café: 5 €.'};
+const aQ=q=>q=='Sr. Puchades'?'al Sr. Puchades':'a '+q;
+const baraja=l=>l.map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+const hx=t=>t.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+/* ───── la pantalla de tu ordenador ───── */
+let mi=null;
+const dime=(t,c='')=>{const e=$('mid');e.textContent=t;e.className=c;if(c){void e.offsetWidth;e.classList.add('sube')}};
+const falla=(t,n=5)=>{if(s.sem>1&&!mi.t.pr)n*=2;mi.mal++;mi.min+=n;son.mal();dime(mi.t.pr?t:`${t} +${n} min`,'ko')};
+function gana(t){if(mi.ok)return;mi.ok=1;aprende(mi.K);const D=mi.d;$('mih').querySelector('p').textContent='';if(D.exp)$('mic').insertAdjacentHTML('beforeend',`<div class="exp">${marcaLen(D.len)}<p>${hx(D.exp)}</p></div>`);son.pilla();dime(t,'ok');$('mic').classList.add('listo');$('mif').innerHTML=mi.t.pr?'<button class="boton" id="miot">Otro</button><button class="boton b" id="mivu">Cambiar de lenguaje</button>':'<button class="boton" id="miok">Hecho</button>';if(enPc())$('mif').querySelector('button').focus();$('mini').scrollTop=9999}
+function abreMini(t,fin){vale();nota('');fase='mini';modo('mini');const K=MINIS[t.t]?t.t:cual(t),d=MINIS[K];mi={t,d,K,fin,mal:0,min:0,ok:0};$('mini').hidden=false;$('mic').className='t-'+d.tipo;
+ $('mih').innerHTML=`${t.q?`<canvas data-q="${t.q}"></canvas>`:'<canvas data-i="correo"></canvas>'}<div><h2>${d.ti||t.t}${d.len?marcaLen(d.len):''}</h2><p>${d.ord}</p></div>`;dibIcos();dime(t.pr?'Prueba. Aquí fallar es gratis.':t.m&&!t.fija?'Sin fallos, 10 minutos menos.':'');$('mif').innerHTML=(d.pis?`<button class="boton b" id="mipi">Pista${t.pr?'':' (5 min)'}</button>`:'')+(t.pr?'<button class="boton b" id="miot">Saltar</button>':'<button class="boton b" id="midej">Dejarlo para luego</button>');$('mic').innerHTML='';TIPOS[d.tipo](d,$('mic'));$('mini').scrollTop=0}
+function cierraMini(ok){const m=mi;mi=null;$('mini').hidden=true;fase='libre';modo('libre');son.toca();if(!ok&&m.min)gasta(m.min);m.fin(ok,m);esc.mide()}
+$('mif').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.id=='mipi'){b.disabled=true;if(!mi.t.pr)mi.min+=5;son.toca();return dime(mi.d.pis,'pis')}if(b.id=='miot'){son.toca();return otro()}if(b.id=='mivu'){son.toca();if(fase=='practica'){$('mini').hidden=true;fase='intro';return inicio()}mi=null;return practica()}cierraMini(b.id=='miok')};
+const rueda=(i,n,v)=>`<div><button data-r="${i}" data-s="1" aria-label="Más ${n}">+</button><b>${v}</b><button data-r="${i}" data-s="-1" aria-label="Menos ${n}">−</button><small>${n}</small></div>`;
+const TIPOS={
+ color(d,E){const v=[...d.de].map(c=>parseInt(c,16)),a=[...d.a].map(c=>parseInt(c,16)),N=['Rojo','Verde','Azul'],h=()=>v.map(x=>x.toString(16)).join('');
+  E.innerHTML=`<div class="mues"><i style="background:#${d.a}"><span>El suyo</span></i><i id="mtuyo"><span>El tuyo</span></i></div><pre>.${d.clase} {\n  background: <b id="mhex"></b>;\n}</pre><div class="ruedas">${N.map((n,i)=>rueda(i,n,0)).join('')}</div><div class="dos"><button class="boton b" id="mins">Inspeccionar</button><button class="boton" id="mcom">Comprobar</button></div>`;
+  const P=()=>{$('mtuyo').style.background='#'+h();$('mhex').textContent='#'+h();E.querySelectorAll('.ruedas b').forEach((b,i)=>b.textContent=v[i].toString(16))};P();
+  E.onclick=e=>{const b=e.target.closest('button');if(!b||mi.ok)return;if(b.dataset.r){const i=+b.dataset.r;v[i]=Math.max(0,Math.min(15,v[i]+ +b.dataset.s*temblor()));son.toca();const p=E.querySelectorAll('.ruedas small')[i];p.textContent=N[i];p.className='';return P()}
+   if(b.id=='mins'){b.disabled=true;mi.min+=10;son.toca();return dime(`rgb(${a.map(x=>x*17).join(', ')}). Divide entre 17: ${a[0]*17} ÷ 17 = ${a[0]}${a.some(x=>x>9)?'. Y del 10 al 15 son letras: de la «a» a la «f».':'.'}`,'pis')}
+   const ok=v.every((x,i)=>x==a[i]);E.querySelectorAll('.ruedas small').forEach((p,i)=>{p.textContent=v[i]==a[i]?'Clavado':v[i]<a[i]?'Falta':'Sobra';p.className=v[i]==a[i]?'ok':'ko'});ok?gana(d.fin):falla('No es ese.')}},
+ bug(d,E){const L=()=>d.cod.map((l,i)=>`<button data-l="${i}"><em>${i+1}</em><code>${hx(l)||' '}</code></button>`).join('');E.innerHTML=`<div class="edi">${L()}</div><div class="arr"></div>`;let ya=0;
+  E.onclick=e=>{const b=e.target.closest('button');if(!b||mi.ok)return;
+   if(b.dataset.l){if(ya||!d.cod[b.dataset.l])return;if(+b.dataset.l!=d.mal){b.classList.add('bien');return falla('Esa línea está bien.')}ya=1;b.classList.add('mal');pip(700,.1);dime('¡Esa es! ¿Qué pones en su lugar?','pis');E.querySelector('.arr').innerHTML=baraja(d.op.map((o,i)=>[o,i])).map(([o,i])=>`<button data-f="${i}"><code>${hx(o.trim())}</code></button>`).join('');return}
+   if(b.dataset.f=='0'){const l=E.querySelector('.mal');l.className='arre';l.querySelector('code').textContent=d.op[0];E.querySelector('.arr').innerHTML='';gana(d.fin)}else{b.disabled=true;falla('Eso lo rompe más.')}}},
+ px(d,E){const v=[...d.de],N=['left','top'];E.innerHTML=`<div class="lona"><i class="guia" style="left:${d.a[0]*5}%;top:${d.a[1]*10}%"></i><i class="caja">${d.txt}</i></div><pre>.boton {\n  left: <b></b>;\n  top: <b></b>;\n}</pre><div class="ruedas">${N.map((n,i)=>rueda(i,n,0)).join('')}</div>`;
+  const P=()=>{const c=E.querySelector('.caja');c.style.left=v[0]*5+'%';c.style.top=v[1]*10+'%';E.querySelectorAll('pre b').forEach((b,i)=>b.textContent=v[i]+'px');E.querySelectorAll('.ruedas b').forEach((b,i)=>b.textContent=v[i])};P();
+  E.onclick=e=>{const b=e.target.closest('[data-r]');if(!b||mi.ok)return;const i=+b.dataset.r;v[i]=Math.max(0,Math.min(i?7:14,v[i]+ +b.dataset.s*temblor()));son.toca();P();if(v[0]==d.a[0]&&v[1]==d.a[1])gana(d.fin)}},
+ flex(d,E){const v=[...d.de],C=['justify-content','align-items'],cajas=c=>Array.from({length:d.n},()=>`<i class="${c}"></i>`).join('');E.innerHTML=`<div class="lona"><div class="fl" style="justify-content:${d.a[0]};align-items:${d.a[1]}">${cajas('guia')}</div><div class="fl" id="mfl">${cajas('caja')}</div></div><pre>.caja {\n  display: flex;\n  justify-content: <b></b>;\n  align-items: <b></b>;\n}</pre>${C.map((c,i)=>`<p class="prop">${c}</p><div class="tres">${d.ops[i].map(o=>`<button data-i="${i}" data-v="${o}">${o}</button>`).join('')}</div>`).join('')}`;
+  const P=()=>{const f=$('mfl').style;f.justifyContent=v[0];f.alignItems=v[1];E.querySelectorAll('pre b').forEach((b,i)=>b.textContent=v[i]);E.querySelectorAll('.tres button').forEach(b=>b.setAttribute('aria-pressed',v[b.dataset.i]==b.dataset.v))};P();
+  E.onclick=e=>{const b=e.target.closest('[data-v]');if(!b||mi.ok)return;v[b.dataset.i]=b.dataset.v;son.toca();P();if(v[0]==d.a[0]&&v[1]==d.a[1])gana(d.fin)}},
+ consola(d,E){let k=0;E.innerHTML=`<div class="ter"><p>Servidor de la empresa. No apoyar el café.</p></div><div class="ord">${baraja([...d.pas,...d.tr]).map(([c])=>`<button data-c="${c}"><code>${c}</code></button>`).join('')}</div>`;const T=E.querySelector('.ter'),pon=(a,b,c='')=>{T.insertAdjacentHTML('beforeend',`<p class="or">$ ${a}</p><p class="${c}">${b}</p>`);T.scrollTop=T.scrollHeight};
+  E.onclick=e=>{const b=e.target.closest('[data-c]');if(!b||mi.ok||b.disabled)return;const c=b.dataset.c,tr=d.tr.find(x=>x[0]==c);if(tr){b.disabled=true;pon(c,tr[1],'ko');return falla('Por los pelos.',10)}
+   if(d.pas[k][0]!=c){pon(c,'Todavía no. Falta un paso antes.','ko');return falla('Ese no tocaba.')}b.disabled=true;pon(...d.pas[k]);pip(420+k*90,.06);dime('');if(++k==d.pas.length)gana(d.fin)}},
+ bandeja(d,E){const mios=s.guar.map(c=>({q:c.q,a:c.a,c})),l=baraja([...mios,...baraja(BASURA).slice(0,10-Math.min(6,mios.length)).map(([q,a])=>({q,a}))]),tot=1000*Math.max(1,s.mil);let i=0;mi.que=[];mi.per=[];
+  E.innerHTML=`<p class="mil"><b></b><span>sin leer</span></p><div class="carta"></div><div class="dos"><button class="boton b" data-b="0">A la basura</button><button class="boton" data-b="1">Es para mí</button></div><button class="todo">Seleccionar todo y borrar</button>`;
+  const P=()=>{E.querySelector('.mil b').textContent=Math.round(tot*(1-i/l.length)).toLocaleString('es-ES',{useGrouping:true});const c=l[i],h=E.querySelector('.carta');if(!c){h.innerHTML='<p>Bandeja vacía. Guarda silencio. Escucha.</p>';E.querySelectorAll('button').forEach(b=>b.disabled=true);const n=mi.que.length,p=mi.per.length;return gana(p?`Has borrado a ${[...new Set(mi.per.map(c=>c.q))].join(' y a ')}. Se lo va a tomar mal.`:n?`Cero correos. Y ${n==1?'una cosa nueva':n+' cosas nuevas'} en el planner.`:'Cero correos. Disfrútalo: dura un minuto.')}
+   h.innerHTML=`<b>${c.q}</b><p>${c.a}</p>`;h.classList.remove('entra');void h.offsetWidth;h.classList.add('entra')};P();
+  const tira=c=>{if(c.c)mi.per.push(c.c)};
+  E.onclick=e=>{const b=e.target.closest('button');if(!b||mi.ok)return;if(b.className=='todo'){while(i<l.length)tira(l[i++]);son.cola();return P()}const c=l[i++];if(b.dataset.b=='1'){if(c.c){mi.que.push(c.c);son.toca();dime('Apuntado en el planner.','ok')}else falla('Era basura.')}else{tira(c);pip(240,.07,'triangle',.08,90);dime('')}P()}}
+};
+
+/* ───── tareas: hacerlas, apuntarlas, aplazarlas ───── */
+let hechasL=[],cor=new Set,planA=-1,avi18=0;
+const libreT=t=>!t.dec&&!t.ped;
+function trabaja(t){const pa=real(t);abreMini(t,(ok,m)=>{if(!ok){objetivo();return}
+  gasta(Math.round(Math.max(5,pa-(m.mal||t.fija?0:10)+m.min)));if(!t.fija)cafe=0;tacha(t);
+  if(t.fija){for(const c of m.que)mete(c);for(const c of m.per)efecto(c.q in s.am?{din:-5,am:{[c.q]:-1}}:{din:-5});s.guar=[];s.mil=0;avisa(m.per.length?`Correo a cero. ${m.per.length*5} € menos: borraste trabajo.`:'Correo a cero. Nadie te va a creer.',m.per.length?'ko':'')}
+  else avisa('Hecho: '+t.t.toLowerCase()+(m.mal?'':'. A la primera'),'');objetivo();hud()})}
+const tacha=t=>{tareas=tareas.filter(x=>x!=t);hechasL.push(t);if(!t.fija)setTimeout(()=>{if(s.mom=='dia')hito()},quieto?0:1600)};
+const mete=c=>tareas.push({t:c.t,m:c.m,k:LUGAR[c.t]||'sitio',q:c.q});
+function correoEntra(){if(fase!='libre'||s.hora>=1080)return;hoyC.forEach(([h,q,t,m,a],i)=>{if(cor.has(i)||s.hora<h)return;cor.add(i);const c={q,t,m,a};if(caida)s.hoyg.push(c);else{mete(c);son.vibra();setTimeout(()=>{if(fase=='libre')avisa(`Correo de ${q}: «${a}»`)},quieto?0:60)}})}
+/* al fichar la salida: lo que no entró en el correo se queda para mañana */
+function cierraDia(){if(caida)hoyC.forEach(([h,q,t,m,a],i)=>{if(!cor.has(i)){cor.add(i);s.hoyg.push({q,t,m,a})}});const f=tareas.some(t=>t.fija);s.mil=(f?s.mil:0)+(caida?1:0);s.guar=[...(f?s.guar:[]),...s.hoyg];s.hoyg=[];tareas=tareas.filter(t=>!t.fija)}
+const aplaza=(t,x={})=>{tareas=tareas.filter(y=>y!=t);s.lis.push({t:t.t,m:t.m,k:t.k,q:t.q,r:t.r,apl:(t.apl||0)+1,...x})};
+const pesa=q=>q in s.am?{am:{[q]:-1}}:{din:-5};
+function porGuasap(t){const R=LUEGO[t.q],f=()=>{fase='libre';modo('libre');objetivo();avisa('Para mañana: '+t.t.toLowerCase());esc.mide()};
+ chat({n:'Guasap · '+t.q,c:'#1f6b57',m:t.apl?[[t.q,'¿Cómo va lo mío? Lo de ayer']]:[[t.q,'¿Cómo va lo mío?']],op:[
+  ['No me ha dado tiempo. Mañana',[[t.q,t.apl?R[5]:R[0]]],{...(t.apl?pesa(t.q):{}),f:()=>aplaza(t)}],
+  ['Es que se ha caído Outluk',[[t.q,caida?R[1]:R[2]]],{...(caida?{}:pesa(t.q)),f:()=>aplaza(t)}],
+  ['Ya casi está',[[t.q,R[3]]],{f:()=>aplaza(t,{men:1})}]]},f)}
+function enCara(t){carta(t.q,(t.apl?LUEGO[t.q][5]+'.':LUEGO[t.q][4]),'',1);aplaza(t);gasta(10);efecto(t.q in s.am&&!t.apl?{am:{[t.q]:1}}:{});objetivo();avisa('Avisado en persona. Para mañana.','')}
+function seLoPides(t){const q=t.ped;carta(q,HAZLO[q],'',1);tacha(t);efecto({am:{[q]:-1},...(q=='Merche'?{din:-5}:{})});if(q=='Toni')s.lis.push({t:'Arreglar lo que arregló Toni',m:20,k:'sitio',q:'Toni'});objetivo();avisa(`${q} lo hace por ti. Ya no te debe nada.`,'')}
+const amigo=t=>Object.keys(s.am).filter(q=>s.am[q]>0&&q!=t.q&&q!='Merche'||q=='Merche'&&s.am[q]>0&&q!=t.q).sort((a,b)=>s.am[b]-s.am[a])[0];
+
+/* ───── el planner ───── */
+const balance=()=>{const a=tareas.filter(libreT),f=a.reduce((n,t)=>n+real(t),0)-Math.max(0,1080-s.hora);return!a.length?['','Nada pendiente. Busca a quien tenga un «!»']:f>0?['ko',`No te da tiempo: faltan ${dur(Math.round(f))}`]:['',`Te da tiempo: sobran ${dur(Math.round(-f))}`]};
+function pinPlan(){const[c,b]=balance();$('plan').innerHTML=`<h2><span>Planner</span><small>${dia().n}, hasta las 18:00</small></h2><ul>${tareas.map((t,i)=>`<li><button class="ir" data-ir="${i}"><i></i><span>${t.t}${t.fija?` (${(1000*Math.max(1,s.mil)).toLocaleString('es-ES',{useGrouping:true})})`:''}<small>${t.dec?`Ve a decírselo ${aQ(t.q)}`:t.ped?`Ve a pedírselo ${aQ(t.ped)}`:`${t.q?t.q+', ':''}${DONDE[t.k]}, ${dur(real(t)).replace(/ /g,'\u00a0')}`}</small></span></button>${t.fija||!libreT(t)?'':`<button class="nol" data-nol="${i}" aria-expanded="${planA==i}">No llego</button>`}${planA==i?(a=>`<div class="sal"><button data-gu="${i}">Escribirle por Guasap</button><button data-de="${i}">Ir a decírselo</button>${a?`<button data-pe="${i}">Pedírselo ${aQ(a)}, que te debe una</button>`:'<p>Nadie te debe un favor todavía.</p>'}</div>`)(amigo(t)):''}</li>`).join('')}${hechasL.map(t=>`<li class="he"><i></i><span>${t.t}</span></li>`).join('')}</ul><p id="bal" class="${c}">${b}</p><button id="planx">Cerrar el planner</button>`;$('npl').textContent=tareas.length;$('npl').hidden=!tareas.length;$('npl').className=c}
+const refBal=()=>{const[c,b]=balance(),e=$('bal');if(e){e.className=c;e.textContent=b}$('npl').className=c;if(s.hora>=1080&&!avi18&&tareas.some(libreT)){avi18=1;avisa('Son las 18:00. Lo que no hagas, avísalo desde el planner','ko',8000)}};
+const abrePlan=v=>{document.body.classList.toggle('planea',v);esc.mide()};
+$('bpl').onclick=()=>{if(fase!='libre')return;son.toca();vale();planA=-1;pinPlan();abrePlan(!document.body.classList.contains('planea'))};
+$('plan').onclick=e=>{const b=e.target.closest('button');if(!b||fase!='libre')return;const D=b.dataset;son.toca();if(b.id=='planx')return abrePlan(false);
+ if(D.nol){planA=planA==D.nol?-1:+D.nol;return pinPlan()}const t=tareas[D.ir??D.gu??D.de??D.pe];if(!t)return;
+ if(D.ir){vale();tareas=[t,...tareas.filter(x=>x!=t)];planA=-1;abrePlan(false);objetivo();return esc.ir(t.dec?t.q:t.ped||t.k)}
+ planA=-1;vale();abrePlan(false);if(D.gu)return porGuasap(t);if(D.de)t.dec=1;else t.ped=amigo(t);objetivo();esc.ir(t.dec?t.q:t.ped)};
+
+/* ═════════ GENTE NUEVA: visitas, charlas y lo que dice cada uno ═════════ */
+const VAN='Don Ramiro,Sr. Puchades,Amparo,Dani';
+Object.assign(ROL,{Nuria:'contabilidad',Fermín:'sistemas',Olga:'redes sociales',Borja:'consultor',Salva:'recepción',Remedios:'limpieza',Amparo:'la nuera de Puchades',Dani:'mensajero'});
+Object.assign(TONO,{Nuria:380,Fermín:95,Olga:470,Borja:240,Salva:140,Remedios:340,Amparo:390,Dani:290});
+/* visitas que se cuelan entre las de siempre: pos = después de cuántas */
+const VISITAS=[
+ [{pos:2,q:'Borja',g:'f',hola:'Cuéntame qué haces. Luego se lo cuento yo a Ramiro y le cobro 900 €.',pide:'Explicar tu trabajo',plazo:'Hoy',segun:'Soy consultor',m:60,pr:['pide-puesto','segun-puesto','pide-hace','segun-hace'],pilla:'Ah, que lo pone en tu contrato. Esto lo facturo igual.',si:'¡Brutal! Ahora repítelo en inglés.',no:'Anoto: «el programador es un silo».'}],
+ [{pos:1,q:'Olga',ok:1,hola:'He puesto un banner de Navidad y no sale. ¿Está tímido?',pide:'Sacar el banner de Navidad',plazo:'Hoy',segun:'Ticket 302',m:30,si:'¡Ay, qué bonito! Le pongo cuatro corazones.',no:'Pues subo una foto del banner. En mi cuaderno.'},
+  {pos:4,q:'Nuria',hola:'Me falta un céntimo. Como es por ordenador, te toca a ti.',pide:'Buscar un céntimo',plazo:'Antes de fin de año',segun:'Mi calculadora',m:60,pr:['segun-n1','pide-n1','pide-hace','pide-puesto','segun-puesto','segun-hace'],pilla:'Sin ticket. Bien visto. Entonces lo busco yo, como en 2014.',si:'Empieza por marzo. De 2019.',no:'Un céntimo, hijo. Así empiezan las guerras.'}],
+ [{pos:1,q:'Dani',hola:'Traigo folios para la oficina. ¿Me ayudas? Son trescientos kilos.',pide:'Descargar un palé de folios',plazo:'Ya, que estoy en doble fila',segun:'Pone «Oficina»',m:60,pr:['pide-puesto','segun-puesto','pide-hace','segun-hace','pide-n1','segun-n1'],pilla:'Programador. Ya decía yo que esos brazos…',si:'¡Crack! Lo tuyo es la espalda.',no:'Pues los dejo en el ascensor. Y que suba quien pueda.'},
+  {pos:3,q:'Amparo',ok:1,hola:'Soy la nuera. Sí, existo. El logo está enorme. ¿Puedes dejarlo como estaba?',pide:'Dejar el logo como estaba',plazo:'Hoy',segun:'Ticket 316',m:30,si:'Gracias. A mi suegro le diré que es más grande.',no:'Pues esta noche cenamos otra vez hablando del logo.'}],
+ [{pos:1,q:'Fermín',ok:1,hola:'El servidor lleva sin actualizarse desde que yo tenía pelo corto. Es hoy.',pide:'Actualizar el servidor',plazo:'Hoy',segun:'Ticket 325',m:40,si:'Le has gustado. Ha hecho «bip».',no:'Él te oye, ¿sabes?'},
+  {pos:3,q:'Salva',hola:'Hazme una web para mi grupo. Tocamos pasodoble heavy. Somos dos.',pide:'La web del grupo de Salva',plazo:'Antes del bolo',segun:'Te guardo los paquetes',m:90,pr:['segun-n1','pide-n1'],pilla:'¿Ticket? En la puerta los pido yo, los tickets.',si:'¡Grande! Te pongo en la lista. Eres la lista.',no:'Vale. Pero tu paquete se queda donde está.'}],
+ [{pos:1,q:'Borja',hola:'Aquí está mi informe. 80 páginas. Conclusión: hay que preguntarle al programador.',pide:'Leer el informe de Borja',plazo:'Hoy, a las 14:30',segun:'Ha costado 900 €',m:60,pr:['plazo-comida','pide-comida','segun-n1','pide-n1','pide-hace'],pilla:'¿Comes? ¿Todos los días? Eso es una ineficiencia.',si:'La página 40 eres tú. En un gráfico.',no:'Lo entiendo. Ramiro tampoco ha pasado del índice.'},
+  {pos:3,q:'Olga',ok:1,g:'s',hola:'He publicado mi lista de la compra en la web de la empresa. Tiene 400 me gusta.',pide:'Quitar mi lista de la compra',plazo:'Ya',segun:'Ticket 334',m:30,si:'Gracias. Una pena: los yogures estaban funcionando.',no:'Pues compro lo que pone. Ya es público.'}]
+];
+APPS.tickets.l.push(['t302','302','Banner de Navidad que no sale','Abierto',1,0],['t316','316','Dejar el logo como estaba','Abierto',2,0],['t325','325','Actualizar el servidor','Abierto',3,0],['t334','334','Lista de la compra en la portada','Abierto',4,0]);
+Object.assign(LUGAR,{'Actualizar el servidor':'servidor'});
+Object.assign(RATOS[0],{Remedios:{t:'Cuidado, que está mojado. El suelo, no tú. Tú estás verde.',op:[['Soy nuevo en esto','Todos. Pero tú saludas. Anda, pasa por la esquina.',{am:{Remedios:1}}],['Llevo dos años','Pues se te ha quedado la cara del primer día.']]},Salva:{t:'Aquí no entra nadie sin que yo lo sepa. ¿Tú quién eras?',op:[['El programador','Ah, el de la impresora.',{am:{Salva:1}}],['Trabajo aquí','Eso dicen todos los que trabajan aquí.']]}});
+Object.assign(RATOS[1],{Fermín:{t:'Shh. Escucha. El tercer ventilador está en si bemol.',op:[['Es bonito','Nadie había bajado a decirme eso. Bueno, aquí no se baja. Ya me entiendes.',{am:{Fermín:1}}],['¿Estás bien?','Yo sí. El cuarto ventilador, no.']]}});
+Object.assign(RATOS[2],{Olga:{t:'¿Me haces una foto trabajando? Pero que parezca que me pillas.',op:[['Click','Salgo trabajando de verdad. No me reconocen ni en casa.',{am:{Olga:1}}],['Trabaja y te pillo','Uy, no. Eso se nota.']]},Nuria:{t:'¿Este ticket de 3 € es tuyo? Pone «croquetas, varias».',op:[['Sí, es mío','Honrado. Toma, te lo devuelvo.',{din:3,am:{Nuria:1}}],['Es de Ramiro','Todos son de Ramiro. Los tengo en una caja. Bueno, en cinco.',{am:{Nuria:1}}]]}});
+Object.assign(RATOS[3],{Remedios:{t:'Te han dejado un papel en la mesa. No lo he leído. Dice que vayas a ver a Vera.',op:[['Gracias, Remedios','Yo no he visto nada. Tú suerte, hijo.',{am:{Remedios:1}}],['¿Qué Vera?','Eso. Muy bien. Así me gusta.',{am:{Remedios:1}}]]},Borja:{t:'¿Tienes un momento para alinear sinergias?',op:[['No sé qué es eso','Yo tampoco. Pero no lo digas en alto, que se cae el sector.'],['Ya están alineadas','¡Qué rápido! Voy a facturarlo.']]}});
+Object.assign(RATOS[4],{Salva:{t:'Hoy salís todos a las tres, ¿no? Es viernes.',op:[['Ojalá','Yo a las tres miro para otro lado. Te lo dejo ahí.',{am:{Salva:1}}],['A las seis','Madre mía. ¿Y eso quién lo vigila?']]},Nuria:{t:'¡He encontrado el céntimo! Estaba en mi zapato.',op:[['¡Enhorabuena!','Cinco años buscándolo. Ahora no sé qué hacer con mi vida.',{am:{Nuria:1}}],['¿Seguro que es ese?','…No me hagas esto.']]},Fermín:{t:'Me jubilo en tres años. ¿Le pondrás música al servidor?',op:[['Todos los días','Le gusta el jazz. Pero di que es heavy.',{am:{Fermín:1}}],['¿Le gusta algo?','Le gusto yo.']]}});
+/* sin nada que contar: primera vez y después */
+const OCIO={Nuria:['Tres mil doscientos ocho, tres mil doscientos nueve… ¿Qué querías? Uno, dos…','No me hables, que voy por el nueve.'],Fermín:['…','… …'],Olga:['Estoy creando comunidad. Somos seis.','Ahora cinco.'],Borja:['No pares por mí. Estoy observando tu flujo.','Me ha gustado cómo has venido andando. Muy ágil.'],Salva:['Todo en orden. Ha pasado una paloma, pero venía con prisa.','Sigue en orden.'],Remedios:['¿Ves esa mancha? Es de 2016. La respeto.','Levanta los pies.']};
+Object.assign(LUEGO,{
+ Nuria:['Mañana. Lo apunto en el debe','Outluk me debe a mí cuatro facturas','Me acabas de confirmar una reunión por Outluk','«Casi» no es un número','Has venido en persona. Eso ya no se hace. Mañana, hijo.','Van dos días. Cobro intereses'],
+ Fermín:['El servidor esperará. Yo también. Llevamos años','Lo apagué yo. Necesitaba dormir','No se ha caído. Lo tengo aquí en las rodillas','Bip','Has venido hasta aquí. Siéntate. No, ahí no, que quema. Mañana.','El servidor no se fía'],
+ Olga:['Nada, lo cuento como «próximamente»','¡Ay, es tendencia! #SeCayóOutluk','Pues me acaba de llegar una oferta de yogures','¡Voy haciendo una cuenta atrás!','¡Has venido! ¿Te puedo grabar diciendo que no?','He subido «próximamente» dos veces'],
+ Borja:['Perfecto: gestión de expectativas','Eso es un cuello de botella. Lo facturo','Los datos dicen otra cosa. Los datos soy yo','Me encanta esa energía. Cero resultados, mucha energía','Cara a cara. Muy humano. Lo meto en una diapositiva.','Dos aplazamientos: ya es una metodología'],
+ Salva:['Sin problema. Yo de aquí no me muevo','Por aquí no ha pasado. Lo habría visto','Outluk ha entrado a las 9:02. Lo tengo apuntado','¡Olé!','Pasa, pasa. Digo, no pasa nada. Mañana.','Dos días. Se te está acabando el pase'],
+ Amparo:['Mañana, pero mañana. Hoy ya invento yo algo','Te creo. A mi suegro también se le cae, pero de las manos','Te he escrito hace un minuto y me ha salido «leído»','¿Casi? Vivo con alguien que dice «casi»','Gracias por dar la cara. No estoy acostumbrada.','Segunda vez. Como le pase esto a mi suegro, no cenamos'],
+ Dani:['Tranqui, yo también llego mañana','A mí se me cayó una lavadora. Eso sí que es','Colega, que tengo tu acuse de recibo','Igual que mis paquetes: «en reparto»','¡Anda! Uno que avisa. Yo dejo un papelito y corro.','Intento de entrega número dos']});
+Object.assign(HAZLO,{Nuria:'Hecho. Cuadra. Todo cuadra. No me lo toques.',Fermín:'Ya estaba hecho. Lo hice en 2019, por si acaso.',Olga:'¡Hecho! Y lo he grabado. Ya tiene 12 visitas.',Remedios:'Hecho. Y te he ordenado el código. Lo tenías perdido.',Salva:'Hecho. He preguntado quién era y ha funcionado solo.'});
+Object.assign(QUEJA,{Nuria:'Ayer faltabas tú y un céntimo.',Fermín:'El servidor preguntó por ti.',Olga:'He hecho una encuesta: el 80 % cree que pasaste de mí.',Borja:'Ayer no cerraste el bucle. He cerrado yo la puerta.',Salva:'Te vi salir. No dije nada. Pero te vi.',Amparo:'Ayer te esperé. Mi suegro me leyó el catálogo. Entero.',Dani:'No estabas. Te dejo un papelito.'});
+Object.assign(BAILA,{Nuria:'Uno, dos, uno, dos… ¿Estás contando con los pies?',Fermín:'Los servidores no hacen eso.',Olga:'¡Ese baile! ¿Lo repites, que lo grabo?',Borja:'Noto urgencia. Muy buena actitud.',Salva:'Corre. Yo te cubro.',Remedios:'Está limpio. Corre, antes de que entre Toni.',Amparo:'Ve, ve. Yo tengo hijos y suegro.',Dani:'Te entiendo, hermano. Yo llevo una furgoneta sin baño.'});
+Object.assign(CAFES,{
+ Nuria:[{t:'El cortado ha subido 10 céntimos. Lo he notado en las rodillas.',op:[['Hoy invito yo','Guárdame el ticket. Siempre el ticket.',{din:-2,am:{Nuria:1}}],['Es la vida','Es el 5,2 %.']]}],
+ Fermín:[{t:'Hacía seis años que no salía. ¿El sol siempre ha sido tan alto?',op:[['Ponte a la sombra','Gracias. Eres buen puerto.',{am:{Fermín:1}}],['Es una farola','Ah. Mejor.']]}],
+ Remedios:[{t:'Merche cuenta los minutos. Yo cuento quién entra con Ramiro en el despacho. Nadie. Duerme.',op:[['¿Duerme?','Con antifaz. Tiene patitos.',{am:{Remedios:1}}],['No he oído nada','Muy bien. Llegarás lejos. O te dejarán tranquilo, que es mejor.',{am:{Remedios:1}}]]}],
+ Salva:[{t:'He dejado a una planta vigilando la puerta.',op:[['¿Y si entra alguien?','La planta lleva gorra.',{am:{Salva:1}}],['Bien pensado','Es mejor que el anterior.']]}]
+});
+AZAR.push(
+ {n:'La oficina',m:[['Olga','¿Hacemos un vídeo todos bailando?'],['Nuria','¿Con qué presupuesto?'],['Fermín','No']],op:[['Yo bailo',[['Olga','¡TÚ! Te pongo delante'],['Iker','Yo hago como que no os conozco']],{am:{Olga:1}}],['Que baile Ramiro',[['Don Ramiro','¿Qué hay que bailar?'],['Olga','Nada, nada']]]]},
+ {n:'La oficina',m:[['Salva','Hay un coche mal aparcado en la puerta'],['Salva','Es gris'],['Iker','¿Gris o azul?']],op:[['Será de Ramiro',[['Don Ramiro','Es que no cabía de otra forma']]],['Que conteste Iker',[['Iker','Es #789'],['Salva','Lo busco por la matrícula, gracias']],{am:{Iker:1}}]]},
+ {n:'La oficina',m:[['Nuria','Alguien ha pasado un ticket de 14 € en croquetas'],['Merche','Investigación abierta'],['Toni','¿Se pueden pasar las croquetas?']],op:[['Eran para un cliente',[['Nuria','¿Qué cliente?'],['Sr. Puchades','Buenísimas']],{am:{Nuria:-1}}],['Fue Toni',[['Toni','Fui yo'],['Nuria','Gracias, Toni. Te quedan 14 €']],{am:{Nuria:1,Toni:-1}}]]},
+ {n:'Remedios',m:[['Remedios','Hijo, te has dejado el ordenador encendido'],['Remedios','Te he guardado lo que tenías abierto. Había 43 pestañas']],op:[['¡Gracias!',[['Remedios','De nada. La de recetas de Croqueta me la he apuntado']],{am:{Remedios:1}}],['¿Has cerrado alguna?',[['Remedios','La de «cómo dejar el trabajo». Por si pasaba alguien']],{am:{Remedios:1}}]]}
+);
+Object.assign(COLOR,{Nuria:'#5f5a4c',Fermín:'#2e2a2c',Olga:'#a8406a',Borja:'#2b5a7a',Salva:'#2b3a6c',Remedios:'#2f6146',Amparo:'#1f5a4a',Dani:'#a8542e'});
+Object.assign(MINIS,{
+ 'Sacar el banner de Navidad':{tipo:'bug',ord:'El banner existe, pero está detrás de todo.',cod:['.banner {','  background: url(reno.png);','  width: 100%;','  z-index: -1;','}'],mal:3,op:['  z-index: 10;','  z-index: -99;','  z-index: porfa;'],fin:'Ha salido. El reno saluda y tapa el menú. Poquito.'},
+ 'Dejar el logo como estaba':{tipo:'bug',ord:'Siete rondas de cambios después, el logo no cabe.',cod:['.logo {','  width: 740%;','  margin: 0 auto;','  display: block;','}'],mal:1,op:['  width: 100%;','  width: 741%;','  width: cocina;'],fin:'Se vuelve a ver la web. Había una web debajo.'},
+ 'Quitar mi lista de la compra':{tipo:'bug',ord:'Se publica lo que no es. Toca la línea que falla.',cod:["const oferta = 'Sofás al 20 %'","const lista = 'yogures, pilas, pan'",'','portada.vaciar()','portada.publicar(lista)'],mal:4,op:['portada.publicar(oferta)','portada.publicar(yogures)','portada.publicar(oferta + lista)'],fin:'Fuera la lista. Alguien pregunta por los yogures.'},
+ 'Actualizar el servidor':{tipo:'consola',ord:'Saluda, haz copia, actualiza y reinicia. En ese orden.',pas:[['decir hola','Bip.'],['hacer copia','Copia guardada en el corazón de Fermín.'],['actualizar','Versión 2 a versión 14. Se ha saltado las vergüenzas.'],['reiniciar','Bip bip. Está contento.']],tr:[['reiniciar --a-lo-bruto','Fermín ha soltado un grito desde su sitio.']],fin:'Actualizado. Fermín se ha secado una lágrima con un cable.'}
+});
+
+/* ═════════ RETOS: un poco de cada lenguaje. No hace falta saber: se aprende fallando ═════════ */
+/* [trabajo, lenguaje, tipo, quién, asunto del correo, qué hay que hacer, código, línea mala, opciones (la 1.ª es la buena), chiste, lo que aprendes, pista]
+   hueco: rellena ___ · sale: qué aparece en pantalla · bug: toca la línea mala */
+const LEN={HTML:'#c96248',CSS:'#547085',JavaScript:'#c9a648',TypeScript:'#3f6c9a',React:'#4f93a8',Vue:'#4f7a52','Three.js':'#8a6b7c',SQL:'#a8542e',PHP:'#6f679a',PrestaShop:'#8a3f5c','Adobe Campaign':'#a23732','After Effects':'#6a4d8a',Java:'#9c5a3a',Kotlin:'#8460a0',Swift:'#c2703a',Python:'#4a7a94',Git:'#b5502e',Bash:'#5f6b52',JSON:'#75705f',Regex:'#7a6a3a',Shaders:'#5c465a','Node.js':'#5a8a4a','Email HTML':'#86704a'};
+const BANCO=[
+['Poner texto a una foto','HTML','hueco','Olga','Una señora dice que la foto no le habla','Hay gente que no ve la foto. Que alguien se la lea.',['<img src="sofa.jpg"','     ___="Sofá rojo de tres plazas">'],0,['alt','foto','nombre'],'Ahora la foto habla. Y no se calla.','alt es el texto que describe una imagen. Lo leen los lectores de pantalla y Google.','Es corto y viene de «texto alternativo».'],
+['Que salga el teclado de números','HTML','hueco','Begoña','Para poner el teléfono sale la eñe','Al tocar esta casilla, el móvil debe enseñar los números.',['<input type="___"','       name="telefono">'],0,['tel','telefono','numeros'],'Ya nadie pone «seis» con letras.','type="tel" abre el teclado numérico en el móvil. También existen email, date o url.','El valor está en inglés y abreviado.'],
+['Unir una etiqueta con su casilla','HTML','bug','Olga','Toco «Tu correo» y no pasa nada','La etiqueta y la casilla no se conocen. Toca la que no encaja.',['<label for="correo">','  Tu correo','</label>','<input id="email" type="email">'],3,['<input id="correo" type="email">','<input id="email" type="correo">','<input for="correo" type="email">'],'Se han presentado. Van a ser muy felices.','El for de la etiqueta tiene que ser igual que el id de la casilla. Así, al tocar el texto se activa el campo.','Compara for con id.'],
+['Que la tarjeta no se salga','CSS','hueco','Iker','Hay una caja que se sale y la veo al cerrar los ojos','La caja mide 100 % y encima suma el relleno. Que lo cuente dentro.',['.tarjeta {','  width: 100%;','  padding: 20px;','  box-sizing: ___;','}'],0,['border-box','content-box','caja-fuerte'],'Cabe. Iker ha vuelto a parpadear.','Con box-sizing: border-box, el ancho incluye el relleno y el borde.','Hay que contar hasta el borde.'],
+['Hacer la web para móvil','CSS','hueco','Merche','En mi móvil el menú ocupa tres pantallas','Esconde el menú solo en pantallas de hasta 600 píxeles.',['@media (___: 600px) {','  .menu { display: none; }','}'],0,['max-width','min-width','movil'],'En el móvil ya no hay menú. Nadie sabe ir a ningún sitio.','@media aplica estilos según la pantalla. max-width: 600px significa «hasta 600 de ancho».','«Hasta» es un máximo.'],
+['Poner tres columnas iguales','CSS','hueco','Begoña','Los sofás están en fila india','Tres columnas del mismo ancho.',['.sofas {','  display: grid;','  grid-template-columns: repeat(3, ___);','}'],0,['1fr','33','tres'],'Tres columnas. Iker ha aplaudido con un dedo.','fr es una fracción del espacio libre. Tres de 1fr se reparten el ancho por igual.','Una fracción para cada una.'],
+['Quedarse con los sofás baratos','JavaScript','hueco','Begoña','Quiero ver solo los sofás que se venden','De toda la lista, deja solo los de menos de 500 €.',['const baratos = sofas.___(','  s => s.precio < 500',')'],0,['filter','map','barato'],'Queda uno. Es el de la recepción.','filter crea una lista solo con los elementos que cumplen la condición. map, en cambio, los transforma todos.','Piensa en un colador.'],
+['Sumar un carrito','JavaScript','sale','Nuria','La web dice que 2 y 2 son 22','¿Qué sale por pantalla?',["const a = '2'",'const b = 2','console.log(a + b)'],0,["22",'4','dos y dos'],'Nuria se ha tenido que sentar.','Si uno de los dos es texto, + no suma: pega. Para sumar hay que convertir antes, por ejemplo con Number(a).','Fíjate en las comillas.'],
+['Esperar a los datos','JavaScript','bug','Fermín','La web pide los datos y no espera. Como la juventud','fetch tarda. Hay una línea que no espera.',['async function cargar() {',"  const r = fetch('/sofas')",'  const sofas = await r.json()','  pintar(sofas)','}'],1,["  const r = await fetch('/sofas')","  const r = fetch('/sofas', rapido)","  const r = wait('/sofas')"],'Ahora espera. Más que tú en el ascensor.','fetch devuelve una promesa. Con await el código espera a que llegue la respuesta.','Mira qué palabra tiene la línea de abajo.'],
+['Comparar de verdad','JavaScript','sale','Fermín','El servidor dice que nada y cero son lo mismo','¿Qué sale por pantalla?',["console.log(0 == '', 0 === '')"],0,['true false','false false','cero patatero'],'Filosofía pura. Se llama lunes.','== convierte los tipos antes de comparar. === exige que también sean del mismo tipo. Usa siempre ===.','Uno es más tiquismiquis que el otro.'],
+['Decir que es un número','TypeScript','hueco','Nuria','Alguien ha puesto «barato» en el precio','n es un precio. Dile a TypeScript qué tipo es.',['function precio(n: ___): string {',"  return n.toFixed(2) + ' €'",'}'],0,['number','string','euros'],'Ya nadie puede vender un sofá por «barato».','En TypeScript se escribe el tipo después de los dos puntos. Si alguien pasa otra cosa, avisa antes de publicar.','Número, en inglés.'],
+['Completar una ficha','TypeScript','bug','Iker','Hay un sofá sin nombre. Me da pena','La ficha exige un dato que falta. Toca la línea incompleta.',['interface Sofa {','  nombre: string','  color?: string','}',"const s: Sofa = { color: 'rojo' }"],4,["const s: Sofa = { nombre: 'Ramón' }","const s: Sofa = { tono: 'rojo' }",'const s: Sofa = {}'],'Se llama Ramón. Iker ya duerme.','La interrogación marca lo opcional: color? puede faltar, nombre no.','¿Qué campo no lleva «?»?'],
+['Que el contador cuente','React','bug','Olga','El contador de visitas no cuenta. Literalmente','El botón no actualiza el número. Toca la línea que falla.',['const [n, setN] = useState(0)','','<button onClick={() => n++}>','  {n} visitas','</button>'],2,['<button onClick={() => setN(n + 1)}>','<button onClick={() => n + 1}>','<button onClick={contar}>'],'Ya cuenta. Son doce, y once son Olga.','En React el estado solo se cambia con su función, aquí setN. Si no, la pantalla no se entera.','useState te da dos cosas. Usa la segunda.'],
+['Dar nombre a cada fila','React','hueco','Fermín','La consola grita en amarillo','React necesita distinguir cada sofá de la lista.',['{sofas.map(s =>','  <Sofa ___={s.id} {...s} />',')}'],0,['key','id','clave'],'La consola se ha callado. Da más miedo.','Cada elemento de una lista lleva una key única, para que React sepa cuál ha cambiado.','Llave, en inglés.'],
+['Cargar una sola vez','React','hueco','Nuria','Me llegan 4.000 facturas por minuto','Que se cargue al abrir la página, y ya está.',['useEffect(() => {','  cargarFacturas()','}, ___)'],0,['[]','{}','unaVez'],'Una factura. Nuria la ha enmarcado.','El segundo dato de useEffect dice cuándo repetir. Una lista vacía significa solo al principio.','Una lista sin nada dentro.'],
+['Que escriba y se vea','Vue','hueco','Merche','Escribo mi nombre y sigue poniendo «Hola,»','Une la casilla con el nombre para que cambien a la vez.',['<input ___="nombre">','','<p>Hola, {{ nombre }}</p>'],0,['v-model','v-if','v-nombre'],'«Hola, MERCHE RR. HH.» Lo ha escrito entero.','v-model une una casilla con un dato en los dos sentidos: si cambia uno, cambia el otro.','Es el «modelo» de los datos.'],
+['Que el sofá 3D se vea','Three.js','bug','Sr. Puchades','En la web 3D veo el sofá por dentro','La cámara está metida en el sofá. Sácala.',['const escena = new THREE.Scene()','escena.add(sofa)','','camara.position.z = 0','renderer.render(escena, camara)'],3,['camara.position.z = 5','camara.position.z = sofa','camara.position.z = 0.0'],'Se ve entero. Por dentro tenía dos euros.','Todo nace en el centro, en el 0. Para ver algo hay que alejar la cámara, normalmente en el eje z.','Da unos pasos atrás.'],
+['Que el sofá gire','Three.js','hueco','Begoña','¿Puede girar como los pollos, pero de pie?','Que gire como una peonza.',['function animar() {','  sofa.rotation.___ += 0.01','  renderer.render(escena, camara)','}'],0,['y','x','vueltas'],'Gira. El Sr. Puchades se ha mareado y ha comprado dos.','El eje y es el vertical. Girar sobre él es dar vueltas como una peonza; sobre x sería dar una voltereta.','Es el eje que va de arriba abajo.'],
+['Encender la luz en 3D','Three.js','hueco','Iker','El sofá es negro. Negro por dentro','El material necesita luz y no hay ninguna.',['const m = new THREE.MeshStandardMaterial()','',"escena.add(new THREE.___('white', 2))"],0,['AmbientLight','BlackLight','Bombilla'],'Se hizo la luz. Iker la ve un poco cálida.','MeshStandardMaterial reacciona a la luz: sin ella sale negro. AmbientLight ilumina todo por igual.','Luz de ambiente.'],
+['Buscar clientes por ciudad','SQL','hueco','Begoña','Dame los clientes de Castellón. Solo esos, que los otros no pagan','De toda la tabla, solo los de Castellón.',['SELECT nombre','FROM clientes',"___ ciudad = 'Castellón';"],0,['WHERE','IF','DONDE'],'Son nueve. Dos son Begoña.','SELECT dice qué columnas, FROM de qué tabla y WHERE con qué condición.','«Donde», pero en inglés.'],
+['Ordenar los gastos','SQL','hueco','Nuria','Los gastos, de mayor a menor. Con pañuelos','Del más caro al más barato.',['SELECT concepto, euros','FROM gastos','ORDER BY euros ___;'],0,['DESC','ASC','CARO'],'Primero: croquetas. Nuria respira hondo.','ORDER BY ordena. DESC va de mayor a menor y ASC, que es lo normal, de menor a mayor.','Los números descienden.'],
+['No borrar a todo el mundo','SQL','bug','Fermín','He visto una consulta que da miedo','Quieren borrar al cliente 12. Solo al 12. Toca el peligro.',['-- borrar al cliente 12','DELETE FROM clientes;'],1,['DELETE FROM clientes WHERE id = 12;','DELETE * FROM clientes;','DELETE FROM clientes (12);'],'Has salvado a 4.811 personas. El 12 no opina.','DELETE sin WHERE vacía la tabla entera. Truco: haz antes un SELECT con el mismo WHERE.','Le falta decir a quién.'],
+['Contar pedidos por cliente','SQL','hueco','Nuria','¿Cuántos pedidos ha hecho cada uno? Sin excusas','Un total por cada cliente.',['SELECT cliente, COUNT(*)','FROM pedidos','___ cliente;'],0,['GROUP BY','ORDER BY','JUNTAR'],'Gana la nuera, con 41. Devueltos, 40.','GROUP BY junta las filas iguales, y COUNT(*) cuenta cuántas hay en cada grupo.','Agrupar por…'],
+['Crear una variable en PHP','PHP','hueco','Don Ramiro','Mi sobrino hizo esto en 2009 y ahora falla','Falta el símbolo que llevan todas las variables de PHP.',["___nombre = 'Ramiro';",'echo "Hola, $nombre";'],0,['$','let ','@'],'«Hola, Ramiro». Lo ha imprimido.','En PHP todas las variables empiezan por $. Y cada línea acaba en punto y coma.','El símbolo que más le gusta a Ramiro.'],
+['Pegar textos en PHP','PHP','bug','Nuria','El total sale mal. Y me mira','Quieren pegar un texto y un número. Toca la línea que falla.',['$total = 499;','',"echo 'Total: ' + $total;"],2,["echo 'Total: ' . $total;","echo 'Total: ' & $total;","echo 'Total: ' y $total;"],'Total: 499. Nuria dice que falta un céntimo.','En PHP los textos se unen con un punto. El + es solo para sumar números.','Es un símbolo pequeñísimo.'],
+['Cerrar un bucle en PrestaShop','PrestaShop','hueco','Begoña','La tienda enseña un producto y se calla','La plantilla repite los productos, pero no sabe dónde parar.',['{foreach $products as $product}','  <h3>{$product.name}</h3>','{___}'],0,['/foreach','endforeach','fin'],'Salen los 300 productos. Begoña llora de alegría.','Las plantillas de PrestaShop usan Smarty: lo que se abre con {foreach} se cierra con {/foreach}.','Se cierra como en HTML, con una barra.'],
+['Saludar por el nombre','Adobe Campaign','hueco','Olga','El boletín dice «Hola, nombre»','Que cada cliente vea su nombre en el correo.',['Hola, <%= recipient.___ %>:','','Hoy tienes un 20 % en sofás.'],0,['firstName','nombre','first name'],'«Hola, Toni». Toni cree que es magia.','<%= %> escribe un dato en el envío. recipient es la persona que lo recibe y firstName, su nombre de pila.','Primer nombre, en inglés y junto.'],
+['Correo en dos idiomas','Adobe Campaign','bug','Merche','El correo se queda a medias en valenciano','La condición se abre y no se cierra bien. Toca la línea.',["<% if (recipient.language == 'es') { %>",'  Buenos días','<% } else { %>','  Bon dia','<% { %>'],4,['<% } %>','<% end %>','<% fin %>'],'Buenos días y bon dia. Y los dos en lunes.','Es JavaScript dentro del correo: cada llave que se abre hay que cerrarla con <% } %>.','Cuenta cuántas llaves se abren.'],
+['Poner «ver en el navegador»','Adobe Campaign','hueco','Olga','Los de siempre no ven el correo','Mete el bloque con el enlace a la versión web.',["<%@ include ___='MirrorPage' %>"],0,['view','page','espejo'],'Ya lo ven en el navegador. Ahora se quejan del navegador.','<%@ include view=… %> inserta un bloque ya hecho. MirrorPage es el enlace a la versión web del correo.','«Vista», en inglés.'],
+['Tabla que no es una tabla','Email HTML','hueco','Merche','Mi lector dice «tabla, tabla, tabla, celda»','La tabla solo coloca cosas. Díselo a los lectores de pantalla.',['<table ___="presentation">','  <tr><td>Oferta</td></tr>','</table>'],0,['role','alt','tipo'],'El lector ya dice «Oferta». Y Merche, «por fin».','En los correos se maqueta con tablas. role="presentation" avisa de que son decoración, no datos.','¿Qué papel hace la tabla?'],
+['Que tiemble un título','After Effects','hueco','Olga','Quiero que el título tiemble como yo los lunes','Una expresión: 5 temblores por segundo, de 30 píxeles.',['// posición del título','___(5, 30)'],0,['wiggle','shake','temblar'],'Tiembla. Ramiro ha pensado que era un terremoto.','wiggle(frecuencia, cantidad) mueve algo al azar: cuántas veces por segundo y cuánto.','En inglés, menearse.'],
+['Comparar dos palabras','Java','bug','Salva','La puerta no me acepta la clave buena','La clave es correcta y dice que no. Toca la línea que falla.',['String clave = "pasodoble";','String leida = leer();','if (clave == leida) {','  abrir();','}'],2,['if (clave.equals(leida)) {','if (clave = leida) {','if (clave === leida) {'],'Salva ha entrado. Ya estaba dentro.','En Java, == mira si son el mismo objeto. Para comparar el texto se usa .equals().','Se parece a «igual», en inglés.'],
+['Guardar un número en Java','Java','hueco','Fermín','Esto lo escribí en 2004. Trátalo con cariño','total es un número entero. Dilo.',['___ total = 5;','total = total + 1;','System.out.println(total);'],0,['int','let','num'],'Sale 6. Fermín se ha emocionado.','En Java hay que decir el tipo de cada variable: int es un número entero.','Es «entero» en inglés, abreviado.'],
+['Algo que no cambia','Kotlin','hueco','Begoña','La app le cambia el nombre al perro','El nombre no debe poder cambiar nunca.',['___ perro = "Croqueta"','println("Hola, $perro")'],0,['val','var','fijo'],'Croqueta para siempre.','En Kotlin, val es un valor que no cambia y var, uno que sí.','De «valor».'],
+['Que no explote si no hay nada','Kotlin','hueco','Amparo','La app de mi suegro se cierra sola. Él también','El nombre puede estar vacío (null). Que no se rompa.',['val nombre: String? = leer()','val letras = nombre___.length'],0,['?','!','null'],'La app aguanta. El suegro, regular.','?. solo sigue si hay algo. Si es null, devuelve null en vez de cerrar la app.','Pregunta antes de mirar.'],
+['Decir qué recibe','Swift','hueco','Dani','En el iPhone no sale mi nombre, colega','La función recibe un texto. ¿De qué tipo es?',['func saludar(nombre: ___) {','  print("Hola, \\(nombre)")','}'],0,['String','string','Texto'],'«Hola, Dani». Se ha hecho una captura.','En Swift los tipos empiezan por mayúscula: String, Int, Bool.','Ojo con la mayúscula.'],
+['Repetir tres veces','Python','hueco','Toni','Quiero decirlo tres veces y me canso','Tiene que escribir 0, 1 y 2.',['for i in range(___):','    print(i)'],0,['3','2','0-2'],'0, 1 y 2. Toni pregunta dónde está el 3.','range(3) da tres números empezando por el 0: 0, 1 y 2. El último no entra.','Cuenta cuántos son.'],
+['Sacar el primero de la lista','Python','sale','Toni','Pido el 1 y me da el 2. ¿Me odia?','¿Qué sale por pantalla?',["cola = ['Toni', 'Iker', 'Nuria']",'print(cola[1])'],0,['Iker','Toni','Nuria'],'Toni es el cero. Se lo ha tomado bien.','Las listas empiezan a contar en 0: cola[0] es Toni y cola[1], Iker.','En programación se empieza a contar antes.'],
+['Crear una rama en Git','Git','hueco','Fermín','No toques la buena. Haz una copia','Crea una rama nueva y muévete a ella.',['git switch ___ portada-nueva'],0,['-c','-n','--porfa'],'Ya tienes tu rama. Toni se ha subido a un árbol.','Una rama es una copia para probar sin romper nada. git switch -c la crea y te mueve a ella.','De «crear».'],
+['Guardar los cambios en Git','Git','consola','Fermín','Si no está en Git, no ha pasado','Mira qué hay, añádelo, ponle un mensaje y súbelo.',[['git status','3 archivos cambiados. Uno, sin querer.'],['git add .','Añadidos. El punto significa «todo».'],["git commit -m 'arreglo'",'Guardado. Es el arreglo número 214.'],['git push','Subido. Ya lo puede romper otro.']],[['git push --force','Fermín ha sentido un escalofrío.']],0,'Guardado y subido.','El orden de siempre: status para mirar, add para elegir, commit para guardar y push para subir.','Mirar, elegir, guardar, subir.'],
+['Dar permiso a un archivo','Bash','hueco','Fermín','publicar.sh está triste. No le dejan ejecutarse','Que el archivo se pueda ejecutar.',['chmod ___ publicar.sh','./publicar.sh'],0,['+x','+run','--porfavor'],'Se ejecuta. Se le ve contento.','chmod cambia los permisos. +x añade el de ejecutar.','La letra que se oye en «ejecutar», en inglés: execute.'],
+['Escribir un JSON decente','JSON','bug','Borja','Me piden «un yeison». ¿Quién es?','El archivo no se puede leer. Toca la línea que falla.',['{','  "nombre": "Sofá Ramón",',"  'precio': 499,",'  "color": "rojo"','}'],2,['  "precio": 499,','  precio: 499,',"  'precio' = 499,"],'Borja lo ha metido en una diapositiva.','En JSON los nombres van siempre entre comillas dobles, y no se admite una coma al final.','Compara las comillas.'],
+['Comprobar un código postal','Regex','hueco','Dani','Me han mandado a la calle «depende»','Solo valen cinco cifras seguidas.',['const cp = /^\\d{___}$/',"cp.test('12540')  // true"],0,['5','0-5','cp'],'Se acabó la calle «depende». Era bonita.','\\d es una cifra y {5} significa «cinco veces». ^ y $ marcan el principio y el final.','¿Cuántas cifras tiene?'],
+['Pintar de rojo en la gráfica','Shaders','hueco','Iker','El rojo de la gráfica no es rojo. Es naranja con miedo','El color es rojo, verde y azul. Aquí no se cuenta hasta 255.',['void main() {','  gl_FragColor = vec4(___, 1.0);','}'],0,['1.0, 0.0, 0.0','255, 0, 0','rojo'],'Rojo. Iker dice que es #f00 y sonríe.','En los shaders cada color va de 0 a 1, no de 0 a 255. El cuarto número es la opacidad.','El máximo es 1.'],
+['Enseñar los sofás a la web','Node.js','hueco','Fermín','La web pide los sofás y nadie le contesta','Cuando alguien pida /sofas, se los das.',["app.___('/sofas', (req, res) => {",'  res.json(sofas)','})'],0,['get','give','dame'],'Ya contesta. Con educación.','app.get responde cuando alguien pide una dirección. Para recibir datos está app.post.','Es la petición más normal de internet.']
+];
+const RETOS=BANCO.map(([t,len,tipo,q,as,ord,cod,mal,op,fin,exp,pis])=>{if(tipo=='consola')[mal,op,fin,exp,pis]=[0,[],op===0?fin:op,fin,exp];return{t,len,tipo,q,as,ord,cod,mal,op,fin,exp,pis}});
+{const g=BANCO.find(x=>x[2]=='consola'),r=RETOS.find(x=>x.tipo=='consola');r.pas=g[6];r.tr=g[7];[,,,,,,,,,r.fin,r.exp,r.pis]=g;r.fin=g[9];r.exp=g[10];r.pis=g[11]}
+for(const r of RETOS)MINIS[r.t]=r;
+/* lo que se aprende en los que ya estaban */
+const LECC={gris:['CSS','Un color es rojo, verde y azul. Con tres cifras iguales, como #888, sale un gris.'],'Cambiar el color de un botón':['CSS','#575 son tres cifras de 0 a f: cuánto rojo, cuánto verde y cuánto azul.'],'Igualar dos azules':['CSS','#36c es la forma corta de #3366cc: cada cifra se repite.'],'Cambiar todos los azules':['CSS','La f es el máximo (15). Cuanto más alta la última cifra, más azul.'],'Arreglar el botón de contacto':['JavaScript',"$('#contacto') busca el elemento con ese id. Si no coincide letra por letra, no encuentra nada."],'Corregir el teléfono':['JavaScript','Con el punto se entra en un objeto: puchades.telefono es el teléfono de Puchades.'],'Cambiar la foto de portada':['HTML','src es la dirección de la imagen. Si cambia el archivo, cambia la foto.'],'Arreglar el formulario':['JavaScript','Una función recibe datos entre paréntesis, y el orden importa: qué y a quién.'],'Quitar una coma':['HTML','<p> es un párrafo. Lo que hay entre <p> y </p> es lo que se lee.'],'Quitar mi cara de la web':['CSS','background pone una imagen de fondo, y cover hace que lo tape todo.'],'Cambiar mi contraseña':['JavaScript','!= significa «distinto de» y ==, «igual a». Una exclamación lo cambia todo.'],'Arreglar un «Comrpar»':['HTML','El texto de un botón va entre <button> y </button>.'],'Quitar un «undefined»':['JavaScript','undefined aparece cuando pides algo que no existe, casi siempre por una errata.'],'Arreglar el saludo':['JavaScript','if hace algo solo si se cumple la condición entre paréntesis.'],'Quitar un precio negativo':['JavaScript','const guarda un valor. Aquí, el precio es lo que cuesta más lo que ganas.'],'Quitar la nieve de la web':['JavaScript','Entre llaves se pasan opciones con nombre: { copos: 90 }.'],'Arreglar lo que arregló Toni':['JavaScript','Un solo = guarda un valor. Para comparar hacen falta dos, o mejor tres.'],'Mover un botón 2 píxeles':['CSS','left y top separan un elemento de la izquierda y de arriba.'],'Mover un logo 1 píxel':['CSS','Cuanto más alto es top, más abajo está el elemento.'],'Centrar un div':['CSS','Con display: flex, justify-content centra a lo ancho y align-items, a lo alto.'],'Repartir tres botones':['CSS','space-between pega el primero y el último a los bordes y reparte el resto.'],'Levantar la web':['Bash','ssh te conecta a otro ordenador. Lo primero, siempre, es leer el error.'],'Recuperar la base de datos':['Bash','Antes de tocar nada, se para la web y se busca la última copia buena.'],'Publicar la web de Puchades':['Git','git pull baja lo último. Instalar, probar y construir van antes de publicar.'],'Limpiar el servidor':['Bash','Copia primero, borra después. Nunca al revés.'],'Sacar el banner de Navidad':['CSS','z-index decide quién va delante. Un número más alto tapa a uno más bajo.'],'Dejar el logo como estaba':['CSS','width: 100% es el ancho de la caja que lo contiene. Con 740 %, se sale siete veces.'],'Quitar mi lista de la compra':['JavaScript','publicar(x) publica lo que le pases. Las variables sirven para no equivocarse… o para esto.'],'Actualizar el servidor':['Bash','Antes de actualizar, siempre una copia.']};
+for(const k in LECC)if(MINIS[k])[MINIS[k].len,MINIS[k].exp]=LECC[k];
+/* recados que no traían código: ahora sí */
+const RECADO={'Arreglar la impresora':'Dar permiso a un archivo','Ronda de cambios número 7':'Que la tarjeta no se salga','Ronda de cambios número 8':'Poner tres columnas iguales','Una app para Puchades':'Algo que no cambia','La web de mi hermana':'Pegar textos en PHP','Una tienda para Puchades':'Cerrar un bucle en PrestaShop','Publicar la oferta de sofás':'Saludar por el nombre','Publicar nuestra web nueva':'Guardar los cambios en Git','Presentación de 40 páginas':'Que el sofá gire','La web del grupo de Salva':'Esperar a los datos','Buscar un céntimo':'Ordenar los gastos','Hacerle el informe':'Contar pedidos por cliente','Hacerle el presupuesto':'Sumar un carrito','Hacerle lo suyo':'Repetir tres veces','Organizar el amigo invisible':'Sacar el primero de la lista','Encuesta de felicidad':'Que el contador cuente'};
+const cual=t=>MINIS[t.r||t.t]?t.r||t.t:RECADO[t.t];
+
+/* cuaderno: se guarda aparte de la partida */
+const CUA='tienes-un-minuto-cuaderno';let APR=[];try{APR=(JSON.parse(localStorage.getItem(CUA))||[]).filter(k=>MINIS[k])}catch(e){}
+const aprende=k=>{if(!MINIS[k]?.exp||APR.includes(k))return;APR.push(k);try{localStorage.setItem(CUA,JSON.stringify(APR))}catch(e){}};
+const conLen=Object.keys(MINIS).filter(k=>MINIS[k].exp);
+const marcaLen=l=>`<em class="len" style="background:${LEN[l]||'#615e57'}">${l}</em>`;
+VISTA.cuaderno=()=>`<div class="cua"><p class="tot"><b>${APR.length}</b> de ${conLen.length} cosas aprendidas</p>${APR.length?[...APR].reverse().map(k=>`<article>${marcaLen(MINIS[k].len)}<b>${MINIS[k].ti||k}</b><p>${hx(MINIS[k].exp)}</p></article>`).join(''):'<p class="na">Aquí se apunta lo que vas aprendiendo. De momento, ilusión.</p>'}</div>`;
+ICO.cuaderno=P=>{P.r(1,1,17,17,'#4f7a52');P.r(5,3,10,13,'#fff').r(5,3,2,13,'#cfc7ab').r(8,6,5,1,'#4f7a52').r(8,8,4,1,'#aaa493').r(8,10,5,1,'#aaa493').r(8,12,3,1,'#aaa493')};
+
+/* correos del día: los fijos y dos retos que no hayas hecho */
+let hoyC=[];
+function sacaCorreos(){const n=pl('correos'),F=s.sem<2?(s.sem?CORREOS[s.d].slice(PLAN.correos[0][s.d]):CORREOS[s.d].slice(0,n)):[],l=retosDe([...DC.map(c=>c.pide),...F.map(c=>c[2])]),H=baraja([620,680,735,790,825,880,930,975]);hoyC=[...F.slice(0,n)];while(hoyC.length<n&&l.length){const r=l.shift();hoyC.push([H.pop(),r.q,r.t,20,r.as])}hoyC.sort((a,b)=>a[0]-b[0])}
+
+/* ───── tipos nuevos de reto ───── */
+const opsR=(d,E,bien)=>{E.insertAdjacentHTML('beforeend',`<div class="chips">${baraja(d.op.map((o,i)=>[o,i])).map(([o,i])=>`<button data-f="${i}"><code>${hx(o)}</code></button>`).join('')}</div>`);E.onclick=e=>{const b=e.target.closest('[data-f]');if(!b||mi.ok||b.disabled)return;if(b.dataset.f!='0'){b.disabled=true;return falla('No es esa.')}E.querySelector('.chips').remove();bien();gana(d.fin)}};
+TIPOS.hueco=(d,E)=>{E.innerHTML=`<pre class="hue">${d.cod.map(l=>hx(l).replace('___','<b class="hu">&nbsp;?&nbsp;</b>')).join('\n')}</pre>`;opsR(d,E,()=>{const h=E.querySelector('.hu');h.textContent=d.op[0];h.className='hu ok'})};
+TIPOS.sale=(d,E)=>{E.innerHTML=`<pre>${d.cod.map(hx).join('\n')}</pre><pre class="sal"><em>&gt;</em> <b class="hu">?</b></pre>`;opsR(d,E,()=>{const h=E.querySelector('.hu');h.textContent=d.op[0];h.className='hu ok'})};
+
+/* ───── practicar sin reloj, desde la portada ───── */
+let prac=null;
+function practica(){fase='practica';modo('mini');prac=null;$('mini').hidden=false;$('mini').scrollTop=0;$('mic').className='t-prac';$('mic').onclick=null;
+ $('mih').innerHTML='<canvas data-i="cuaderno"></canvas><div><h2>Practicar código</h2><p>Sin reloj y sin Ramiro. Elige por dónde empiezas.</p></div>';dibIcos();dime(`Llevas ${APR.length} de ${conLen.length}.`);
+ const g={};for(const k of conLen)(g[MINIS[k].len]||=[]).push(k);
+ $('mic').innerHTML=`<div class="lens"><button data-len="*"><b>Mezcla</b><small>de todo</small></button>${Object.keys(LEN).filter(l=>g[l]).map(l=>`<button data-len="${l}" style="border-color:${LEN[l]}"><b>${l}</b><small>${g[l].filter(k=>APR.includes(k)).length} de ${g[l].length}</small></button>`).join('')}</div>`;
+ $('mic').onclick=e=>{const b=e.target.closest('[data-len]');if(!b||fase!='practica')return;despierta();son.toca();const l=b.dataset.len,t=l=='*'?conLen:g[l];prac=[...baraja(t.filter(k=>!APR.includes(k))),...baraja(t.filter(k=>APR.includes(k)))];otro()};
+ $('mif').innerHTML='<button class="boton b" id="mivu">Volver</button>'}
+function otro(){const k=prac.shift();if(!k)return practica();abreMini({t:k,q:MINIS[k].q,m:0,pr:1},()=>0)}
+
+/* ═════════ EL MES: cuatro semanas que van de menos a más ═════════ */
+/* cada fila es una semana; cada número, un día. Si algo se hace cuesta arriba, se cambia aquí */
+const PLAN={
+ visitas:[[3,3,4,4,5],[5,6,6,6,7],[6,6,6,7,7],[7,7,7,7,7]], // cuánta gente te pide algo
+ aLaVez:[[1,1,2,2,2],[2,2,2,2,2],[2,3,3,3,3],[3,3,3,3,3]],  // cuántos te llaman a la vez
+ respiro:[[10,8,7,6,5],[5,5,4,4,4],[3,3,2,2,2],[0,0,0,0,0]], // segundos hasta el siguiente
+ correos:[[0,1,1,2,2],[2,2,2,2,2],[2,3,3,3,3],[3,3,3,3,4]],
+ sucesos:[[0,0,0,1,1],[1,1,1,1,1],[1,2,2,2,2],[2,2,2,3,3]],  // máximo de líos al azar
+ favores:[[0,0,1,0,1],[0,1,0,1,0],[1,0,1,0,1],[1,1,1,1,1]],
+ minutos:[[190,230,260,280,290],[300,300,300,310,310],[315,315,315,320,320],[330,330,330,330,330]]
+};
+/* las facturas suben cada semana */
+const SUBE={alquiler:[0,0,5,5],comida:[0,0,3,5],calefaccion:[0,2,2,5]};
+const pl=k=>PLAN[k][s.sem][s.d],conC=()=>s.sem>0||s.d>0,nDia=()=>s.sem*5+s.d;
+const NIV={HTML:1,CSS:1,JavaScript:1,'Email HTML':1,Git:2,SQL:2,PHP:2,Python:2,JSON:2,'Adobe Campaign':2,PrestaShop:2,Bash:2,React:3,Vue:3,TypeScript:3,Java:3,Kotlin:3,Swift:3,'Three.js':3,'Node.js':3,'After Effects':3,Regex:4,Shaders:4};
+const nivel=()=>Math.min(4,s.sem+1+(s.sem==0&&s.d>2?1:0));
+/* primera semana: pocos y elegidos. Los que faltan llegan en la segunda. Número: caso de ese día · letra v: visita nueva */
+const SEM1=[[0,1,3],[1,2,4],[0,1,3,'v0'],[1,2,3,4],[0,1,2,'v1',4]],SEM2=[[2,4,5,'v0'],[0,3,'v0','v1'],[2,4,'v1'],[0,'v0','v1'],[3,'v0']];
+const NOVEDAD=[
+ [['charla','Merche','Semana tranquila, dicen. Habla con quien te llame. Si dudas, en el móvil tienes tu contrato.'],['charla','Merche','Novedad: desde hoy medimos los cafés y las visitas al baño. Con cariño.'],['charla','Merche','Novedad: Ramiro ha estrenado persiana. Cuidado cuando mires el móvil.'],['correo','Outluk','Novedad: desde hoy me actualizo solo. Suerte.'],['charla','Toni','Es viernes. ¿Los viernes no pasa nada, no?']],
+ [['charla','Merche','Segunda semana. La primera era de prueba. No de ellos: tuya.'],['charla','Nuria','Desde hoy se imprime por las dos caras. Las dos las pago yo.'],['charla','Salva','Hoy entra más gente de la que sale. Yo lo dejo dicho.'],['charla','Lola','Esta noche cenamos todos. A las 19:00. Mi madre ya está aquí. Desde el martes.'],['charla','Merche','Hoy es Navidad. Es festivo para todos menos para quien esté leyendo esto.']],
+ [['charla','Toni','¡Os suben el sueldo! Inocente. Lo que sube es el alquiler. Eso es verdad.'],['charla','Merche','Ojo con los tickets: alguien enseña el número de otro. Lee lo que pone.'],['charla','Borja','Fase 3 de mi plan: que todo pase a la vez.'],['charla','Vega','papá hoi ai ubas. no yeges tarde'],['charla','Don Ramiro','Feliz año. Propósito: trabajar menos. Tú no.']],
+ [['charla','Merche','Última semana del mes. Dicen que quien la pasa entera ya no siente nada.'],['charla','Vega','e pedido un papá k yege pronto. i un poni'],['charla','Merche','Hoy son los Reyes. Ramiro ha pedido la web nueva.'],['charla','Nuria','Cierre de mes. Si me oís contar en alto, no me habléis.'],['charla','Salva','Último viernes. La planta y yo estamos contigo.']]
+];
+const GASTOS=[0,[0,['Turrón del blando',8],['Regalos de Navidad',20],['Cena de Nochebuena',18],0],[0,['Recibo del agua',15],0,['Uvas y cotillón',10],0],[0,['Regalos de Reyes',25],['Roscón',8],['Material escolar',15],0]];
+const EN_CASA={
+ Lola:{bien:['Has llegado con luz. Me he asustado, pensaba que era un comercial.','Croquetas. Las tuyas, las que no salen en las facturas.','Siéntate. Hoy no hablamos del logo.','¿Ves? El mundo no se ha acabado a las seis.'],mal:['Te he guardado la cena. Y la conversación.','Vega ha preguntado si vives en el ordenador.','He visto el final de la serie sin ti. Mueren todos.','La luz de la escalera te conoce mejor que yo.']},
+ Vega:{bien:['¡Papá! He perdido un diente y lo he encontrado yo sola.','Te he hecho un dibujo. Eres el que no tiene cara de cansado.','¿Jugamos a las oficinas? Tú eres Ramiro y te duermes.','¡Has venido! ¿Te han echado?'],mal:['Te he esperado despierta hasta las nueve y siete.','En el cole he dicho que trabajas de noche. Como los búhos.','Te he leído yo el cuento. A tu silla.','Mañana tengo una cosa. Bueno, ya fue hoy.']},
+ Croqueta:{bien:['Guau. (Traducción: cuarenta vueltas al sofá y una al vecino.)','Guau, guau. (Traducción: llevo aquí desde las nueve mirando la puerta.)','Guau. (Traducción: te he traído tu zapato. El otro, mañana.)'],mal:['Guau. (Traducción: he hablado con el cojín. Ya no está.)','… (Traducción: …)','Guau. (Traducción: me ha sacado el vecino. Huele a pez.)']}};
+const EXTRAS=['¿Te quedas un ratito? Es poner unas cosas en fila. Y luego quitarlas.','Necesito a alguien de confianza hasta las 20:30. Y solo quedas tú.','¿Tienes prisa? Es que yo no, y me siento solo.','Esta noche cerramos el presupuesto. Bueno, lo abrimos.','Quédate y te cuento mi idea. Es larga, pero la explico despacio.','¿Te vas? ¿Ya? Si aún se ve el sol por un lado.'];
+/* lo que dice cada uno cuando aceptas o cuando dices que no */
+const SINO={Toni:[['¡Gracias! Voy a apuntar cómo se hace. ¿Me dejas un boli?','Eres mi héroe. Después de mi madre.'],['Vale. Me quedo aquí un rato, por si cambias de idea.','Se lo diré al cliente con voz de buena noticia.']],Iker:[['Gracias. Hoy podré mirar por la ventana.','Lo has entendido. Casi nadie lo entiende.'],['Da igual. Cerraré los ojos al pasar.','Vale. Que conste que sufro en Helvética.']],Begoña:[['¡Eres un sol! Se lo digo al cliente, que ya lo sabía.','Sabía que podía prometerlo.'],['Pues ya está vendido. Tú verás.','Le diré que es una función.']],Merche:[['Consta. En verde.','Estupendo. Le pongo una carita en la ficha.'],['Consta. En rojo.','Lo apunto como «carácter».']],'Don Ramiro':[['Así me gusta. ¿Qué era lo que te había pedido?','¡Muy bien! Te mereces una palmada. Toma.'],['En mis tiempos se decía que sí y luego no se hacía.','Bueno. Se lo digo a otro. ¿Quién más hay?']],'Sr. Puchades':[['¡Ole! Le guardo a usted un puf.','Se lo digo a mi nuera, que no se lo va a creer.'],['Mi nuera ya me lo había dicho.','Pues me siento aquí hasta que sea que sí.']],Nuria:[['Gracias, hijo. Uno menos. Quedan 412.','Cuadra. Qué bonito es cuando cuadra.'],['Lo pongo en «pendiente de cobro».','Ni que te lo pidiera con intereses.']],Fermín:[['Bien.','El servidor te ha mirado bonito.'],['Ya.','Se lo digo yo. Con tacto.']],Olga:[['¡Icónico! Te menciono.','¡Sííí! Le pongo tres corazones y un fuego.'],['Vale, pero esto lo cuento en un directo.','Pues lo subo roto. Queda cercano.']],Borja:[['¡Brutal! Eso es actitud. Te paso la factura.','Me llevo el aprendizaje.'],['Respeto tu «no». Lo convierto en un gráfico.','Interesante resistencia. La anoto.']],Salva:[['¡Grande! Te abro yo la puerta toda la semana.','Olé. Hoy nadie te pide el carné.'],['Vale. Pero hoy el torno va a ir lento.','Sin rencor. Con memoria.']],Amparo:[['Gracias. Da gusto hablar con alguien que termina las frases.','Perfecto. Se lo explico yo a mi suegro, con dibujos.'],['Lo entiendo. Yo tampoco querría.','Vale. Voy a decirle que sí, pero con otra cara.']],Dani:[['¡Crack! Te dejo el paquete bueno.','Eres el mejor de la ruta. Y llevo 80 portales.'],['Nada, me voy, que me multan.','Te dejo un papelito de «ausente».']]};
+/* lo que dice el que te intentaba colar algo, según la trampa */
+const PILLADO={hecho:['¿Ya está hecho? Pues qué rápido sois.','Ah. Igual lo hiciste tú. Ayer. Gracias.','Es que me gustó tanto que lo quería otra vez.'],denegado:['«Denegado» es una palabra muy fría.','Pensé que era una sugerencia.','Alguien lo denegó. ¿Yo? ¿Cuándo?'],sin:['El ticket… lo tengo en la cabeza.','¿Aún seguimos con lo de los tickets?','Te lo hago ahora mismo. Luego. Algún día.'],otro:['¿Ese ticket no es el mío? Se parecen todos.','He cogido el primero que he visto.','Bueno, es un ticket. Tiene número.'],comida:['¿La comida? ¿Otra vez? Si ya comiste ayer.','Puedes comer mientras. Con la otra mano.'],horario:['¿A las 18:00 os vais? ¿Todos? ¿Adónde?','Pensaba que era orientativo.']};
+const EXCUSA=['Lo hablamos en el pasillo','Es un momentito de nada','Me lo dijo Ramiro. Creo','Confía en mí','Lo soñé, pero muy claro','Siempre se ha hecho así'],SENUELO=['Cambiar la bombilla del pasillo','Una silla que no chirríe','Quitar la foto de la cena','Un perchero para Iker','Ventana que no abre','Ventana que no cierra','Más croquetas (2)','Saber quién es Marta'];
+/* marrones con nombre y apellidos */
+const N1P=['segun-n1','pide-n1'],YO=['pide-puesto','pide-hace'];
+const MARRONES=[
+ {q:'Don Ramiro',hola:'Mi portátil hace ruido. Como de mar.',pide:'Arreglar el portátil de Ramiro',plazo:'Hoy',segun:'Eres «el informático»',m:60,pr:[...YO,...N1P,'segun-puesto','segun-hace','pide-nohace'],pilla:'No era mar. Es que lo tenía en el baño.',si:'Y si puedes, que suene más a playa.',no:'Con lo relajante que era.'},
+ {q:'Merche',hola:'El wifi va lento en mi mesa. Solo en la mía. Lo noto personal.',pide:'Arreglar el wifi',plazo:'Esta mañana',segun:'El contrato, o casi',m:75,pr:['pide-nohace','segun-nohace','pide-puesto',...N1P],pilla:'Uy, lo pone. Lo escribí yo. Qué bien escribo.',si:'Sube a la mesa. Dicen que arriba hay más.',no:'Pues seguiré cargando. Como persona.'},
+ {q:'Begoña',hola:'Puchades quiere una app que huela a madera. He dicho que es fácil.',pide:'Una app que huela',plazo:'El lunes',segun:'Se lo prometí',m:120,pr:['pide-noapp','pide-incluye','segun-noapp',...N1P],pilla:'¿No pagó app? Entonces le mando un ambientador.',si:'Pino o roble, lo que te venga mejor.',no:'Ya he encargado las virutas.'},
+ {q:'Salva',hola:'Mi cuñado ha bloqueado el móvil. Está abajo. Llorando.',pide:'Desbloquear un móvil',plazo:'Antes de que suba',segun:'Es familia',m:45,pr:['pide-nohace','segun-nohace',...YO,...N1P],pilla:'Lo pone tal cual. «El móvil de un cuñado». Qué previsores.',si:'La clave es su cumple. No se acuerda de cuándo es.',no:'Le digo que respire y que pruebe con 1234.'},
+ {q:'Olga',hola:'Necesito que bailes en un vídeo. Son solo seis horas.',pide:'Bailar para las redes',plazo:'Hoy, con luz',segun:'Es tendencia',m:120,pr:[...YO,...N1P,'segun-puesto'],pilla:'«Programador web.» ¿Y no puedes programar un baile?',si:'¡Sííí! Vas de reno.',no:'Pues bailo yo y te etiqueto.'},
+ {q:'Borja',hola:'Rellena este cuestionario sobre por qué no tienes tiempo. Dura dos horas.',pide:'Cuestionario de eficiencia',plazo:'Hoy',segun:'Está en mi metodología',m:120,pr:[...YO,...N1P],pilla:'Te acabas de ahorrar dos horas. Esto lo pongo como éxito mío.',si:'¡Genial! La pregunta 1 es si te gustan las preguntas.',no:'Lo relleno yo por ti. Te ha salido que eres lento.'},
+ {q:'Nuria',hola:'Ordéname estos recibos. Por fecha no: por olor.',pide:'Ordenar recibos',plazo:'Cierre de mes',segun:'Tú tienes buena nariz',m:60,pr:[...YO,...N1P],pilla:'Sin ticket no hay ticket. Tiene gracia. A su manera.',si:'Los de pescado, al fondo.',no:'Pues los huelo yo. Como siempre.'},
+ {q:'Sr. Puchades',hola:'El logo, un pelín más. Cuando lo vea desde Castellón, lo dejamos.',pide:'Ronda de cambios número 9',plazo:'Hoy',segun:'Es el último, de verdad',m:90,pr:['pide-rondas','segun-rondas',...N1P],pilla:'Dos rondas. ¿Y si las juntamos y contamos desde cero?',si:'¡Ole! Ya casi se ve desde Nules.',no:'Pues acercaré Castellón.'},
+ {q:'Dani',hola:'¿Me vigilas la furgoneta cinco minutos? Está en marcha. Y cuesta abajo.',pide:'Vigilar la furgoneta',plazo:'¡YA!',segun:'Eres majo',m:45,pr:[...YO,...N1P],pilla:'Vale, vale. Voy corriendo. Literalmente.',si:'¡Crack! Si se mueve, tú también.',no:'Ya baja sola. Es muy lista.'},
+ {q:'Toni',hola:'Me han dicho que tú firmas mis vacaciones. Son mañana.',pide:'Firmar las vacaciones de Toni',plazo:'Hoy',segun:'Me lo ha dicho Iker',m:30,pr:[...YO,...N1P],pilla:'Ah. Entonces ¿quién me las firmó el año pasado?',si:'¡Gracias, jefe! Digo, tú.',no:'Pues ya tengo el bañador puesto.'},
+ {q:'Merche',g:'f',hola:'Foto de equipo. A las 14:15, que hay una luz preciosa.',pide:'Foto de equipo',plazo:'Hoy, a las 14:15',segun:'Sonreír es voluntario',m:45,pr:['plazo-comida','pide-comida'],pilla:'Pues la hacemos masticando. Más natural.',si:'Detrás de Ramiro, que tapa la mancha.',no:'Te recorto de la del año pasado.'},
+ {q:'Don Ramiro',g:'f',hola:'Cena de empresa a las 19:30. Es voluntaria. Paso lista.',pide:'Cena de empresa voluntaria',plazo:'Hoy, a las 19:30',segun:'Invito yo. Cada uno lo suyo',m:120,pr:['plazo-horario','pide-horario'],pilla:'«Ni 18:01.» Pues te guardo una aceituna.',si:'¡Fenomenal! Trae silla.',no:'Más croquetas para mí.'},
+ {q:'Amparo',hola:'Mi suegro me manda a pedirte algo que no toca. Dime que no, por favor.',pide:'Una tienda solo de cojines',plazo:'Para ayer',segun:'Mi suegro insiste',m:120,pr:['pide-noapp','pide-incluye',...N1P],pilla:'Gracias. ¿Me lo puedes dar por escrito? Es para la nevera.',si:'No. ¿En serio? Con lo fácil que te lo he puesto.',no:'Así me gusta. Te debo un café.'},
+ {q:'Fermín',hola:'El servidor no duerme. Léele algo.',pide:'Leerle un cuento al servidor',plazo:'Esta tarde',segun:'A ti te escucha',m:45,pr:[...YO,...N1P],pilla:'Ya. Le leeré yo el manual. Otra vez.',si:'Le gustan los de dragones.',no:'Se ha enterado.'}];
+const DEL_DIA={2:{q:'Merche',hola:'Reunión de seguimiento de la reunión sobre reuniones. Traed sillas.',pide:'Reunión de seguimiento',plazo:'Hoy, a las 10:00',segun:'Está convocada',m:60,pr:['pide-n2','plazo-n2','segun-n2'],pilla:'Es miércoles. Me he hecho una norma a mí misma y funciona.',si:'¡Bien! El primer punto es cuándo acabamos.',no:'La haré sola. Suelen ir mejor.'},3:{q:'Begoña',hola:'Publícalo a las cinco, que a esa hora la gente compra sofás.',pide:'Publicar la oferta de sofás',plazo:'Hoy, a las 17:00',segun:'Lo dice la radio',m:75,pr:['plazo-n3','pide-n3'],pilla:'¿A las tres se cierra? Esto es un pueblo.',si:'¡Publicado! Ya hay un señor en la puerta.',no:'Pues que se sienten en el suelo.'},4:{q:'Don Ramiro',g:'f',hola:'Publica esto y nos vamos. Un viernes a las cinco. ¿Qué puede pasar?',pide:'Publicar nuestra web nueva',plazo:'Hoy',segun:'Es pequeñito',m:120,pr:['pide-n4','plazo-n4'],pilla:'Norma 4. Sí. Todavía huele a humo del otro día.',si:'¿Ves? Nada. ¿Por qué suena esa alarma?',no:'Se ha perdido la emoción.'}};
+/* Linkedón: además de Vera */
+const LINKE=[
+ {n:'Kevin, cazador de talento',m:[['Kevin','¡Hola, NOMBRE! He visto tu perfil y me ha impresionado tu experiencia en CAMPO'],['Kevin','¿Hablamos?']],op:[['Claro, KEVIN',[['Kevin','¡Genial, NOMBRE!'],['Kevin','Este mensaje es automático. Kevin también']]],['Me llamo de otra forma',[['Kevin','Entendido, OTRA FORMA']]]]},
+ {n:'Oferta para ti',m:[['Talento Ya','Buscamos programador júnior con 12 años de experiencia'],['Talento Ya','Salario: muy buen ambiente']],op:[['¿Y en euros?',[['Talento Ya','Hay futbolín']]],['No, gracias',[['Talento Ya','¿Y si te decimos que la fruta es gratis los martes?']]]]},
+ {n:'Toni te ha validado',m:[['Linkedón','Toni ha confirmado que sabes «JavaScript», «Excel» y «Abrazos»']],op:[['Validar a Toni',[['Linkedón','Has validado a Toni en «Ganas»'],['Toni','¡¡LO HE VISTO!!']],{am:{Toni:1}}],['Dejarlo estar',[['Toni','¿Te ha llegado lo de los abrazos?']]]]},
+ {n:'Borja ha publicado',m:[['Borja','Hoy un programador me ha dicho que no. He llorado. He crecido. Os leo'],['Linkedón','412 personas aplauden']],op:[['Aplaudir',[['Borja','Gracias por sumar. Te cito en el siguiente']]],['Comentar «era yo»',[['Borja','Eso lo hace aún más potente'],['Begoña','JAJAJA']],{am:{Begoña:1}}]]},
+ {n:'Ramiro quiere conectar',m:[['Don Ramiro','Hola. Soy Ramiro, tu jefe. No sé si te acuerdas'],['Don Ramiro','¿Aquí se puede vender una moto?']],op:[['Aceptar',[['Don Ramiro','Ya somos contactos. Veo que estás «abierto a ofertas». Igual que yo con la moto']]],['Ignorar',[['Don Ramiro','Veo que lo has visto']],{din:-2}]]},
+ {n:'Encuesta: empleo soñado',m:[['Linkedón','Completa tu perfil: describe tu empleo soñado en tres palabras']],op:[['Salir a las seis',[['Linkedón','Eso son cuatro palabras'],['Linkedón','Pero te entendemos']]],['El que tengo',[['Linkedón','¿Está Ramiro detrás? Parpadea dos veces']]]]}
+];
+/* charlas de pasillo para las semanas siguientes */
+const PASILLO=[
+ {q:'Toni',t:'He puesto una contraseña tan segura que ya no entro.',op:[['¿La apuntaste?','Sí. En un archivo. Dentro.'],['Te la cambio','¡Ponme «contraseña»! Con ñ, que despista.',{am:{Toni:1}}]]},
+ {q:'Toni',t:'¿Qué diferencia hay entre «junior» y «becario»?',op:[['El sueldo','¿Hay sueldo?'],['Ninguna','Entonces llevo toda la vida siendo junior.',{am:{Toni:1}}]]},
+ {q:'Iker',t:'He soñado con una web sin márgenes. Me he despertado gritando.',op:[['Ya pasó','Gracias. ¿Me dejas 16 píxeles de espacio?',{am:{Iker:1}}],['Era Merche con su hoja de cálculo','No digas eso ni en broma.']]},
+ {q:'Iker',t:'¿Comic Sans es delito o falta?',op:[['Delito','Lo sabía. Voy a llamar.',{am:{Iker:1}}],['Es simpática','No puedo seguir hablando contigo hoy.',{am:{Iker:-1}}]]},
+ {q:'Begoña',t:'He dicho a un cliente que somos cuarenta. Si viene, muévete mucho.',op:[['Cuenta conmigo','Tú haz de seis. Los del fondo.',{am:{Begoña:1}}],['¿Y si cuenta?','Que cuente a Salva. Parece tres.']]},
+ {q:'Begoña',t:'¿Qué le digo a uno que quiere la web gratis?',op:[['Que no','No tengo esa palabra en el teclado.'],['Que la pague en sofás','¡Ya hay dos en recepción!',{din:3,am:{Begoña:1}}]]},
+ {q:'Merche',t:'Está usted saliendo a su hora. ¿Le pasa algo en casa?',op:[['Que tengo casa','Curioso. Lo miraré.'],['Cumplo el horario','Eso es justo lo que me preocupa.',{am:{Merche:1}}]]},
+ {q:'Merche',t:'Voy a poner un buzón de sugerencias. Sin ranura.',op:[['Muy seguro','Gracias. Es usted el primero que lo entiende.',{am:{Merche:1}}],['¿Y cómo se mete?','Con buena voluntad.']]},
+ {q:'Nuria',t:'Si divides tu sueldo entre los minutos, cada café te cuesta 1,40.',op:[['No me lo digas','Y cada suspiro, 12 céntimos. Llevas tres.'],['Compensa','Uy, uno que sabe de inversiones.',{am:{Nuria:1}}]]},
+ {q:'Fermín',t:'Hoy ha venido alguien a verme. Era la planta. Me la han cambiado de sitio.',op:[['Yo también he venido','Sí. Tú hablas más. No pasa nada.',{am:{Fermín:1}}],['¿Qué te ha dicho?','Que necesita luz. Como todos.']]},
+ {q:'Olga',t:'¿«Link en bio» lo entiende la gente mayor? Ramiro ha ido a la biología.',op:[['Déjale ahí','Lleva dos horas. Está feliz.',{am:{Olga:1}}],['Dile que es un enlace','Me ha preguntado con quién.']]},
+ {q:'Salva',t:'He apuntado todas tus salidas. La del martes, preciosa.',op:[['Gracias, Salva','Con la mochila puesta desde las 17:40. Un clásico.',{am:{Salva:1}}],['¿Por qué lo apuntas?','Aquí no pasa nada más, hombre.']]},
+ {q:'Remedios',t:'En la papelera de Ramiro hay tres borradores de tu ascenso. Los tres, con café.',op:[['¿De verdad?','El cuarto lo he puesto a secar.',{am:{Remedios:1}}],['Mejor no saberlo','Sabio. Levanta los pies.']]},
+ {q:'Remedios',t:'Come algo, hijo, que se te transparenta el jersey.',op:[['Ahora voy','Toma. Una mandarina. No se lo digas a Nuria, que la factura.',{f:()=>ene(15),am:{Remedios:1}}],['Es el estilo','Sí. Estilo radiografía.']]},
+ {q:'Borja',t:'He puesto nombre a lo que haces cuando miras al infinito: «pausa activa».',op:[['Pues la hago mucho','¡Eres un referente! Te meto en el informe.'],['Estaba pensando','Eso es más caro.']]}
+];
+/* lo que se oye en el móvil a partir de la segunda semana */
+const RUIDO={correo:[['Premios','Su jamón ha encontrado otra familia','#d99334'],['Merche','Norma 12: las normas se numeran','#7d55c7'],['Don Ramiro','RE: RV: ¿quién ha movido mi silla?','#34406e'],['Todos','Se vende gato. No, se regala. No, se busca','#5f5a4c'],['Nuria','Falta un recibo de 0,40 €. Sé quién eres','#8a6a2c'],['Olga','¡Ya somos 7 seguidores!','#a8406a'],['Pádel','Su pista le espera desde ayer','#4f7a52'],['Outluk','Este es un correo para probar el correo','#3f74c9']],
+ charla:[['Mamá','¿Abrigo llevas?','#d8409a'],['Lola','Compra pan. Y no, el de la oficina no cuenta','#b5651d'],['Toni','¿Alguien sabe cómo se apaga un altavoz?','#c8641c'],['Iker','He visto una coma en la calle','#4a4458'],['Mamá','Te he visto en la web. Sales delgado','#d8409a'],['Lola','Croqueta ha aprendido a abrir la nevera','#b5651d'],['Begoña','El que se haya llevado mi boli de la suerte, que venda él','#b02a78'],['Lola','¿Hoy llegas a cenar?','#b5651d'],['Salva','Hay un señor en la puerta que pregunta por Marta','#2b3a6c']]};
+
+/* ───── el día de hoy ───── */
+let HOY={k:-1},TKS=[],DC=[],espT=0;
+const uno=l=>l[Math.random()*l.length|0];
+function montaHoy(){const k=nDia(),f=new Date(2026,11,14+7*s.sem+s.d),n=['Lunes','Martes','Miércoles','Jueves','Viernes'][s.d],M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],de=['Vega','Lola','Croqueta'][k%3],C=EN_CASA[de];
+ const fe=`${f.getDate()} de ${M[f.getMonth()]}. Semana ${s.sem+1}`;if(!s.sem)return{...DIAS[s.d],k,f:fe,buenos:[NOVEDAD[0][s.d],DIAS[s.d].buenos[0]]};
+ return{k,n,f:fe,de,gasto:GASTOS[s.sem][s.d]||null,buenos:[NOVEDAD[s.sem][s.d]],extra:uno(EXTRAS),casa:{bien:[de,uno(C.bien),'f'],mal:[de=='Croqueta'?'Croqueta':de,uno(C.mal),de=='Lola'?'e':'s']},correo:baraja(RUIDO.correo).slice(0,3).map(([q,t,c],i)=>['rc'+k+i,q,8+i+':'+(12+i*17),t,c]),charla:baraja(RUIDO.charla).slice(0,4).map(([q,t,c],i)=>['rh'+k+i,q,8+i*2+':'+(14+i*9),t,c])}}
+const dia=()=>HOY.k==nDia()?HOY:(HOY=montaHoy());
+/* una petición inventada a partir de un reto: con su ticket, bueno o con trampa */
+let nTk=400;
+function fabrica(r,mala){const n=++nTk+(Math.random()*3|0),k='g'+n,S=SINO[r.q]||SINO.Toni;nTk=n;const c={q:r.q,hola:r.as+(/[.?!…]$/.test(r.as)?'':'.'),pide:r.t,plazo:uno(['Hoy','Cuanto antes','Esta tarde','Cuando puedas']),segun:'Ticket '+n,m:25+(Math.random()*4|0)*5,si:uno(S[0]),no:uno(S[1])};
+ if(!mala){TKS.push([k,''+n,r.t,'Abierto']);return{...c,ok:1}}
+ const t=uno(s.sem<2?['hecho','denegado','sin']:['hecho','denegado','sin','otro','otro','comida','horario']);c.pilla=uno(PILLADO[t]);c.m+=20;
+ if(t=='hecho'||t=='denegado'){TKS.push([k,''+n,r.t,t=='hecho'?'Hecho':'Denegado']);c.pr=['segun-'+k,'pide-'+k]}
+ if(t=='sin'){c.segun=uno(EXCUSA);c.pr=[...N1P]}
+ if(t=='otro'){TKS.push([k,''+n,uno(SENUELO),'Abierto']);c.pr=['segun-'+k,'pide-'+k]}
+ if(t=='comida'){TKS.push([k,''+n,r.t,'Abierto']);c.plazo=uno(['Hoy, a las 14:15','Hoy, a las 14:30']);c.pr=['plazo-comida','pide-comida']}
+ if(t=='horario'){TKS.push([k,''+n,r.t,'Abierto']);c.plazo=uno(['Hoy, a las 18:30','Hoy, a las 19:00']);c.pr=['plazo-horario','pide-horario']}
+ return c}
+const retosDe=(x=[])=>{const v=new Set([...x,...s.lis.map(t=>t.t),...s.guar.map(t=>t.t)]),a=RETOS.filter(r=>NIV[r.len]<=nivel()&&!v.has(r.t)),n=baraja(a.filter(r=>!APR.includes(r.t)));return[...n,...baraja(a.filter(r=>APR.includes(r.t)))]};
+function casosHoy(){TKS=[];nTk=400+nDia()*30;const W=s.sem<2?(s.sem?SEM2:SEM1)[s.d].map(x=>typeof x=='string'?VISITAS[s.d][+x[1]]:{...DIAS[s.d].casos[x],i:s.sem?null:x}):[],l=W.map(c=>({...c,pista:s.sem?'':c.pista,av:s.sem?null:c.av}));
+ if(!s.sem&&s.d==3)l[0].fijo='outluk';let f=pl('visitas')-l.length;if(f>0){const g=[];if(s.sem>1&&DEL_DIA[s.d])g.push(DEL_DIA[s.d]);
+  const usa=s.mar||(s.mar=[]),M=baraja(MARRONES.map((m,i)=>i).filter(i=>!usa.includes(i))).slice(0,f>3?2:1);for(const i of M){usa.push(i);g.push(MARRONES[i])}if(usa.length>=MARRONES.length)s.mar=[];
+  const R=retosDe(),malas=Math.max(0,Math.round(pl('visitas')*(.45+s.sem*.03))-l.filter(c=>!c.ok).length-g.length);let k=0;while(g.length<f&&R.length)g.push(fabrica(R.shift(),k++<malas));l.push(...g)}
+ if(s.sem)for(const t of baraja(SENUELO).slice(0,2))TKS.push(['z'+(++nTk),''+nTk,t,'Abierto']);
+ const r=s.sem?baraja(l):l;if(pl('favores')){const v=uno(Object.values(FAVORES));r.splice(1+(Math.random()*(r.length-1)|0),0,{...v,fav:1})}return r.map(c=>({...c,tras:[]}))}
+/* a quién encuentras con ganas de hablar */
+let RH={k:-1};
+function ratos(){if(!s.sem)return RATOS[s.d];if(RH.k==nDia())return RH.r;const r={},L=baraja([...PASILLO,...Object.entries(CAFES).filter(([q])=>q!='Don Ramiro').flatMap(([q,l])=>l.map(x=>({q,...x})))].filter(x=>!(s.rv||[]).includes(x.t)));for(const x of L){if(Object.keys(r).length>2)break;if(!r[x.q]){r[x.q]=x;(s.rv||=[]).push(x.t)}}RH={k:nDia(),r};return r}
+
+/* ───── mensajes según lo que vas haciendo ───── */
+const HITOS=[[2,'regalo'],[4,'vera'],[6,'critica'],[8,'taza'],[10,'vera'],[12,'cumple'],[14,'linke'],[16,'azar'],[18,'vera'],[20,'rumor'],[22,'linke'],[25,'azar'],[28,'vera'],[31,'linke'],[34,'azar'],[37,'linke'],[40,'vera']];
+function hito(){s.hechos=(s.hechos||0)+1;const h=HITOS[s.hi||0];if(h&&s.hechos>=h[0]){s.hi=(s.hi||0)+1;return llegaMsg(h[1])}if(!h&&s.hechos%4==0)llegaMsg(s.hechos%8?'azar':'linke')}
+const veraHoy=()=>{while((s.vp||0)<5){const v=VERA[s.vp||0]();if(v)return v;s.vp=(s.vp||0)+1}return null};
+const otroLinke=()=>LINKE[(s.lk||0)%LINKE.length];
+
+/* ───── fin de semana ───── */
+function finde(){fase='finde';modo('grande');nota('');esc.casa(1);esc.luz(720,1);hud();pared('Fin de semana',`Semana ${s.sem}: superada`);carta(['La primera ha caído','Vas cogiendo el ritmo','Queda una'][s.sem-1],`Llevas ${s.hechos||0} trabajos hechos, ${s.pilla} marrones esquivados y ${s.cola} colados. ¿Qué haces el sábado?`);
+ const fin=(t,f)=>()=>{f();hud();opc=[];document.body.classList.remove('opta');carta('Sábado',t);accion(['lunes',['','A por la semana 2','A por la semana 3','A por la última'][s.sem]])};
+ elige([['Parque con todos',fin('Croqueta ha hecho amigos. Vega, un hoyo. Lola ha cerrado los ojos al sol diez minutos enteros.',()=>{for(const q in s.fam)muda(q,1)})],['Una chapuza (+30 €)',fin('Has arreglado la web de un primo de Salva. Te ha pagado en billetes doblados muy pequeños.',()=>{dinero(30);muda('Lola',-1);muda('Vega',-1)})],['Dormir',fin('Doce horas. El lunes empiezas con toda la energía. Lola también ha dormido, del gusto.',()=>{s.des2=1;muda('Lola',1)})]])}
+
+addEventListener('keydown',e=>esc.tecla(e.key,1));addEventListener('keyup',e=>esc.tecla(e.key,0));
+/* tamaño de letra del sistema (Android agranda el texto): los rótulos se compensan, el texto de leer crece un poco */
+function letra(){const e=document.createElement('span');e.style.cssText='position:absolute;visibility:hidden;white-space:pre;font:100px monospace';e.textContent='MMMMMMMMMM';document.body.append(e);const g=document.createElement('canvas').getContext('2d');g.font='100px monospace';const z=Math.max(1,Math.min(2,e.getBoundingClientRect().width/g.measureText(e.textContent).width||1));e.remove();document.documentElement.style.setProperty('--z',z.toFixed(3));document.documentElement.style.setProperty('--zb',Math.max(1,z/1.1).toFixed(3))}
+letra();
+inicio();
+/* para probar desde la consola: añade ?pruebas a la dirección */
+if(PRUEBAS)window.__juego={get caso(){return caso},get vig(){return vig},get activos(){return activos},get tareas(){return tareas},get mi(){return mi},get caida(){return caida},RETOS,LEN,practica,get APR(){return APR},get hoyC(){return hoyC},get TKS(){return TKS},get DC(){return DC},PLAN,HITOS,dia,amanece,get cu(){return cu},enBar,alWc,laCafetera,set caida(v){caida=v},MINIS,CORREOS,LUEGO,abreMini,objetivo,pinPlan,get hechasL(){return hechasL},get msgs(){return msgs},get pend(){return pend},llega,leeMsg,esc,RATOS,TRAS,CHATS,AZAR,chat,get s(){return s},get fase(){return fase},DIAS,APPS,retrato,suceso,SUCESOS,limpia};
+}
