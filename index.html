@@ -31,7 +31,7 @@
   <div class="hud"><span class="placa"><span id="sale"><b>9:00</b></span><span id="euros"><b>25 €</b></span></span><button class="ga" id="ge"><canvas width="12" height="12" aria-hidden="true"></canvas><i><b></b></i></button><button class="ga" id="gw"><canvas width="12" height="12" aria-hidden="true"></canvas><i><b></b></i></button><button class="placa" id="son" aria-pressed="true" aria-label="Sonido"></button></div>
   <div id="taq" aria-hidden="true"><canvas id="tf"></canvas><canvas id="cara" width="80" height="84"></canvas><b></b><canvas id="taza" width="22" height="16"></canvas></div>
   <div id="dial" hidden><div><strong id="quien"></strong><p id="dice" aria-live="polite"></p><p id="otro" hidden></p></div></div>
-  <div id="pared" hidden></div>
+  <div id="pared" hidden></div><div id="cerca" hidden><kbd>E</kbd><span></span></div>
   <button id="izq" hidden aria-label="Te llaman a la izquierda">‹ !</button><button id="der" hidden aria-label="Te llaman a la derecha">! ›</button>
 </section>
 
@@ -43,12 +43,12 @@
   <section id="cuentas" aria-label="Cuentas de casa"></section>
   <section id="movil" aria-label="Tu móvil"><div class="marco"><div class="pant">
     <div class="estado"><span id="reloj">8:59</span><i class="isla"></i><span class="cob" id="bat" hidden></span><canvas id="pila" width="11" height="6"></canvas></div>
-    <div id="app" style="display:contents"></div>
+    <div id="app" style="display:contents"></div><button id="leer" hidden></button>
   </div></div></section>
   <button class="boton" id="dormir">Dormir</button>
   <div class="sellos"><button id="bno"><i><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M1 1h2v1h1v1h1v1h2v-1h1v-1h1v-1h2v2h-1v1h-1v1h-1v2h1v1h1v1h1v2h-2v-1h-1v-1h-1v-1h-2v1h-1v1h-1v1h-2v-2h1v-1h1v-1h1v-2h-1v-1h-1v-1h-1z"/></svg></i><span>No me toca</span><small id="prueba" hidden>con pruebas</small></button><button id="asoma"><i><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h6v1h1v10h-1v1h-6v-1h-1v-10h1zM4 2v7h4v-7zM5 10v1h2v-1z"/></svg><b id="punto" hidden></b></i><span>Mi móvil</span></button><button id="bsi"><i><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M10 2h2v2h-1v1h-1v1h-1v1h-1v1h-1v1h-1v1h-2v-1h-1v-1h-1v-1h-1v-2h2v1h1v1h1v1h1v-1h1v-1h1v-1h1v-1h1v-1h1z"/></svg></i><span>Me pongo</span><small id="subsi" hidden></small></button></div>
   <div id="accion"></div>
-  <div id="barra"><button id="obj"></button><button id="bpl" aria-label="Planner de hoy"><canvas width="34" height="28" aria-hidden="true"></canvas><b id="npl" hidden></b></button><button id="tel" aria-label="Mi móvil"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h6v1h1v10h-1v1h-6v-1h-1v-10h1zM4 2v7h4v-7zM5 10v1h2v-1z"/></svg><i id="pto" hidden></i></button></div>
+  <div id="barra"><button id="obj"></button><p id="teclas"><kbd>WASD</kbd> o clic para andar<br><kbd>E</kbd> para hablar o usar</p><div id="pal" role="group" aria-label="Palanca para andar"><canvas></canvas><canvas id="pomo"></canvas></div><button id="usa"><canvas aria-hidden="true"></canvas><span>Usar</span></button><button id="bpl" aria-label="Planner de hoy"><canvas width="34" height="28" aria-hidden="true"></canvas><b id="npl" hidden></b></button><button id="tel" aria-label="Mi móvil"><svg viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 0h6v1h1v10h-1v1h-6v-1h-1v-10h1zM4 2v7h4v-7zM5 10v1h2v-1z"/></svg><i id="pto" hidden></i></button></div>
   <section id="plan" aria-label="Planner de hoy"></section>
   <div id="curro"><b id="curn"></b><div class="prog"><i id="curi"></i></div><p><span id="curm"></span><span>Toca para teclear más rápido</span></p></div>
 </main>
