@@ -367,7 +367,7 @@ body.libre.planea:not(.opta):not(.mira) #plan{display:block}body.planea #barra{d
 /* ───── energía, baño y bar ───── */
 .ga{display:none;pointer-events:auto;height:38px;background:#12100fdd;padding:6px 8px;align-items:center;gap:6px;position:relative}body.libre .ga,body.curra .ga{display:flex}#escena.cara .ga{display:none}.ga::after{content:"";position:absolute;inset:-5px -3px}
 .ga canvas{width:24px;height:24px}.ga i{width:8px;height:26px;background:#45423f;display:flex;align-items:flex-end}.ga b{display:block;width:100%;background:#9ccf8a}#gw b{background:#86b4c8}.ga.mal b{background:#f0704a}.ga.mal{animation:lista2 .8s steps(2) infinite}
-.hud{gap:8px}.hud .placa:first-child{flex:0 1 auto}#son{margin-left:auto}
+#volu{position:absolute;right:14px;top:58px;z-index:30;background:#12100f;color:#fff3df;padding:7px 12px 9px;font-weight:400;font-size:16px;pointer-events:none}#volu[hidden]{display:none}.hud{gap:8px}.hud .placa:first-child{flex:0 1 auto}#son{margin-left:auto}
 #taza{display:none;position:absolute;width:calc(var(--k)*22);height:calc(var(--k)*16);bottom:calc(var(--m) - var(--k)*3);left:calc(50% + var(--k)*20)}#escena.bar #taza{display:block}
 #escena.bar #taq b{background:linear-gradient(#e6dfc4 0 var(--k),#b9b299 0 calc(var(--k)*4),#4a4640 0 calc(var(--k)*5),#2f4a3c 0)}#escena.bar.noche #taq{filter:none}
 @media(max-width:380px){.hud{gap:6px;inset:12px 10px auto}.ga{padding:6px}}
