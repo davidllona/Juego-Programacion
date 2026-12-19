@@ -11,6 +11,7 @@ Eres programador y todo el mundo necesita «solo un minuto». Te piden cosas, t�
 ## Qué tiene
 
 - **Seis semanas de trabajo:** la primera es para aprender y cada una añade una complicación: normas que cambian cada día, gente que se cansa de esperar, webs que se caen, una auditoría y el lanzamiento. Las que superas se pueden volver a elegir.
+- **Encargos con fecha:** proyectos de varias partes que puedes adelantar cuando quieras, pero que vencen un día concreto.
 - **Cosas que pasan porque sí:** Croqueta se cuela en la oficina, tu madre trae lentejas, Outluk te pregunta cosas mientras programas.
 - **123 retos de 23 tecnologías:** HTML, CSS, JavaScript, React, Vue, Three.js, SQL, PHP, PrestaShop, Adobe Campaign, Java, Kotlin, Swift, Python, Git y más. Cada uno explica lo que enseña, y hay un modo para practicar sin reloj.
 - **Sonido sin un solo archivo de audio:** murmullo, teclados, impresora, pasos, voces sin palabras y el perro. Todo se genera en el navegador.
@@ -44,6 +45,8 @@ Dentro de `js/juego.js`, busca estos nombres para cambiar cosas:
 | `normasDe` | Las normas del día |
 | `son` | Los efectos de sonido, uno por línea |
 | `ambiente`, `SUELTOS` | Lo que se oye de fondo en la oficina, el bar y casa |
+| `PROY` | Los encargos con fecha |
+| `COSAS` | Lo que puedes encontrar en el suelo |
 | `LIOS`, `INTER`, `SUCESOS` | Lo que pasa al azar |
 | `DINERO` y `SUBE` | Sueldo y facturas |
 | `DIAS`, `VISITAS`, `MARRONES` | Lo que te piden |
