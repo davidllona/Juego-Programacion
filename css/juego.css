@@ -580,3 +580,52 @@ body.grande #accion.inis{display:grid;grid-template-columns:1fr 1fr;gap:8px}#acc
  #mesa .trasto.t2{left:auto!important;right:calc(50% - 400px)!important;top:auto!important;bottom:18px!important;width:96px!important;height:80px!important;rotate:-4deg}
  #mesa .trasto.t3{left:calc(50% + 250px)!important;top:auto!important;bottom:26px!important;rotate:-8deg}
 }
+/* ───── mesa 2 tal cual (ordenador con altura): madera clara en tablones, hoja de normas, pantalla con el ticket, pósit, teclado con ESC e INTRO ───── */
+#normas,#posit{display:none}
+@media(min-width:960px) and (min-height:640px){
+ body.libre:not(.opta) #mesa,body:not([class]) #mesa,body[class=""] #mesa{background:repeating-linear-gradient(90deg,#a8744a 0 116px,#7d5233 116px 118px,#b98454 118px 120px) 0 0/auto,#a8744a;border-top:6px solid #5d3a24;box-shadow:inset 0 7px 0 #c99560,inset 0 12px 0 #8a5c3a}
+ body.libre:not(.opta) #teclado{display:none}
+ /* el teclado está siempre; las teclas grandes son ESC (no me toca) e INTRO (me pongo, o ir al recado) */
+ body.libre:not(.opta) #mesa .sellos,body:not([class]) #mesa .sellos,body[class=""] #mesa .sellos{grid-area:tec;justify-self:center;display:flex!important;flex-direction:row;align-items:stretch;gap:10px;width:min(100%,540px);height:auto;padding:12px 14px 16px;background:#d8d2bf;box-shadow:inset 0 -7px 0 #aaa493,0 0 0 3px #858074,7px 9px 0 #12100f55;position:relative}
+ body #mesa .sellos::before{display:none}
+ body #mesa .sellos::after{content:"";order:1;flex:1;min-width:200px;background:repeating-linear-gradient(90deg,#f1ebd3 0 calc(12.5% - 5px),transparent 0 12.5%) 0 0/100% 26px no-repeat,repeating-linear-gradient(90deg,#f1ebd3 0 calc(12.5% - 5px),transparent 0 12.5%) 0 32px/100% 26px no-repeat,repeating-linear-gradient(90deg,#f1ebd3 0 calc(12.5% - 5px),transparent 0 12.5%) 0 64px/100% 26px no-repeat;box-shadow:none}
+ body #mesa #asoma{display:none!important}
+ body #mesa .sellos button,body #mesa #bno,body #mesa #bsi{order:0;width:96px;min-height:90px;gap:2px;justify-content:center;padding:6px 4px 10px;background:#a23732;box-shadow:inset 0 -8px 0 #6d2328,inset 0 4px 0 #c96248;color:#fff3df;text-transform:none;font-size:calc(15px/var(--z))}
+ body #mesa #bsi{order:2;background:#4f7a52;box-shadow:inset 0 -8px 0 #2f4d32,inset 0 4px 0 #6e9a6e}
+ body #mesa .sellos i,body #mesa #bno i,body #mesa #bsi i{width:auto;height:auto;background:none;box-shadow:none;display:block}
+ body #mesa .sellos i svg,body #mesa .sellos i canvas{display:none}
+ body #mesa .sellos i::before{content:"ESC";font:400 calc(30px/var(--z))/1 var(--ti);color:#fff3df;margin:0}
+ body #mesa #bsi i::before{content:"INTRO"}
+ body #mesa .sellos button span{color:#fff3df}
+ body #mesa .sellos button:active{transform:translateY(4px);box-shadow:inset 0 -4px 0 #6d2328}
+ body #mesa #bsi:active{box-shadow:inset 0 -4px 0 #2f4d32}
+ body #mesa .sellos button:active i{transform:none}
+ body #mesa #bno.lista{outline:4px solid #ffd873;outline-offset:3px}
+ body.libre #mesa .sellos button:disabled{opacity:1;filter:none;pointer-events:none}
+ body.libre #mesa #bno:disabled{filter:saturate(.4) brightness(.85)}
+ body.libre #mesa #bsi span{font-size:0}body.libre #mesa #bsi span::after{content:"Ir al recado";font-size:calc(15px/var(--z))}
+ body.libre #mesa #bno span{font-size:0}body.libre #mesa #bno span::after{content:"—";font-size:calc(15px/var(--z))}
+ body.libre #mesa .sellos{cursor:default}
+ /* la pantalla del ticket: código arriba y el ticket como una ventana */
+ body:not([class]) #mesa #pet,body[class=""] #mesa #pet{background:linear-gradient(#4f7a52 0 0) 18px 16px/44% 5px no-repeat,linear-gradient(#c09a3e 0 0) 40px 32px/50% 5px no-repeat,linear-gradient(#86a0a5 0 0) 40px 48px/62% 5px no-repeat,linear-gradient(#4f7a52 0 0) 62px 64px/32% 5px no-repeat,#17231d;padding:84px 16px 18px}
+ body:not([class]) #mesa #pet>*,body[class=""] #mesa #pet>*{background:#ece4c6}
+ body:not([class]) #mesa #pet>h2,body[class=""] #mesa #pet>h2{box-shadow:inset 0 -3px 0 #d8d0b5}
+ /* pósit pegado al monitor y hoja de normas con celo */
+ body:not([class]) #posit,body[class=""] #posit{display:block;grid-area:pan;align-self:start;justify-self:end;margin:-16px -46px 0 0;width:min(210px,46%);z-index:5;rotate:4deg;background:#eabf4e;color:#1f1c1d;padding:14px 14px 16px;box-shadow:inset 0 9px 0 #dcb648,6px 7px 0 #12100f55;font:400 calc(19px/var(--z))/1.2 var(--tx);pointer-events:none}
+ #posit b{display:block;font-family:var(--ti);font-weight:400;font-size:calc(22px/var(--z))}#posit em{display:block;font-style:normal;color:#a23732;margin-top:4px}#posit small{display:block;margin-top:6px}
+ body:not([class]) #normas,body[class=""] #normas{display:block;grid-area:izq;align-self:center;rotate:-3deg;background:#f1ebd3;color:#1f1c1d;padding:24px 20px 22px;min-height:min(300px,calc(var(--hm) - 70px));box-shadow:6px 8px 0 #12100f55;position:relative;font:400 calc(18px/var(--z))/1.25 var(--tx)}
+ #normas::before{content:"";position:absolute;left:50%;top:-12px;width:84px;height:22px;translate:-50% 0;rotate:3deg;background:#e6dfc4cc;box-shadow:0 1px 0 #aaa49388}
+ #normas h3{margin:0 0 10px;font:400 calc(23px/var(--z))/1 var(--ti);color:#a23732;text-transform:uppercase}
+ #normas p{margin:0 0 8px}#normas p.hoy{font-weight:700}
+ /* el móvil, un poco girado como en la mesa 2 */
+ body:not([class]) #movil,body[class=""] #movil,body.libre:not(.opta) #movil{rotate:-2deg}
+}
+@media(min-width:960px) and (min-height:640px){
+ :root{--hm:clamp(300px,50vh,480px);--ho:calc(var(--hm) - 40px)}
+ body:not([class]) #mesa #pet,body[class=""] #mesa #pet{padding:46px 14px 12px;margin-bottom:20px;background-size:auto}
+ body:not([class]) #mesa #pet h2,body[class=""] #mesa #pet h2{padding:6px 12px 5px}
+ body:not([class]) #mesa #pet .l,body[class=""] #mesa #pet .l{min-height:32px}
+ body #mesa .sellos::after{background-size:100% 22px;background-position:0 0,0 28px,0 56px}
+ body #mesa .sellos button,body #mesa #bno,body #mesa #bsi{min-height:78px}
+ body.libre:not(.opta) #barra{background:linear-gradient(#4f7a52 0 0) 22px 18px/42% 5px no-repeat,linear-gradient(#c09a3e 0 0) 44px 34px/52% 5px no-repeat,linear-gradient(#86a0a5 0 0) 44px 50px/36% 5px no-repeat,#17231d;margin-bottom:20px}
+}
