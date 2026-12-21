@@ -1041,8 +1041,8 @@ const sellos=(a,b,c='')=>{$('bsi').querySelector('span').textContent=a;$('bno').
  const P=new Px(34,28),cv=document.createElement('canvas');cv.width=34;cv.height=28;P.r(9,0,16,28,N0).r(9,0,16,1,'#615e57').r(9,0,1,28,'#615e57').r(11,3,12,20,'#86a0a5').r(11,3,12,6,'#547085').r(12,11,8,3,w).r(14,16,8,3,'#8fb284').r(12,21,5,1,w).r(15,25,4,1,'#615e57');P.pinta(cv);const i=$('asoma').querySelector('i');i.querySelector('svg').replaceWith(cv);const d=document.createElement('canvas');d.width=34;d.height=28;P.pinta(d);$('tel').querySelector('svg').replaceWith(d);const Q=new Px(34,28);Q.r(8,2,19,25,'#12100f').r(9,3,17,23,'#e6dfc4').r(9,3,17,5,'#a23732');for(const x of[12,17,22])Q.r(x,0,2,5,'#aaa493');for(const y of[11,16,21])Q.r(11,y,3,3,'#615e57').r(12,y+1,1,1,'#e6dfc4').r(16,y+1,8,1,'#858074');Q.pinta($('bpl').querySelector('canvas'))})();
 function marca(){document.querySelectorAll('button.ev').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p?b.dataset.p==sel.p:b.dataset.d==sel.d));$('prueba').hidden=!prueba;$('bno').classList.toggle('lista',prueba&&fase=='caso');$('bsi').disabled=$('bno').disabled=fase!='caso'}
 
-function amanece(){limpia();creaFechas();HC.k=-1;casosDe();subeNivel();$('accion').className='';fase='manana';s.mom='dia';s.i=0;s.hora=540;s.sale=1080;s.antes=s.din;s.suel=s.suel=s.pri=s.des=s.ext=s.otros=0;caida=0;hoySuc=new Set;app='contrato';nuevoCuerpo();vale();guarda();son.dia();ini=JSON.stringify(s);nota('');esc.casa(0);esc.luz(540,1);hud();modo('grande');
- pared(dia().n,dia().f);const l=[...s.ayer.slice(0,3),...(s.mil?[['correo','Outluk',`Buenos días. Tienes ${(1000*s.mil).toLocaleString('es-ES',{useGrouping:true})} correos sin leer. Dejaste Outluk cerrado.`]]:[]),...dia().buenos,...cartasArco(),...avisoNorma(),...cartasF()];let k=0;sigue=()=>{const a=l[k++];carta(a[1],a[2]);if(a[3]){$('otro').textContent=a[3];$('otro').hidden=false}accion(k<l.length?['sig','Siguiente']:['fichar','Fichar'])};sigue()}
+function amanece(){limpia();creaFechas();HC.k=-1;casosDe();subeNivel();$('accion').className='';fase='manana';s.mom='dia';s.i=0;s.hora=540;s.sale=1080;s.antes=s.din;s.suel=s.suel=s.pri=s.des=s.ext=s.otros=0;caida=0;hoySuc=new Set;app='contrato';nuevoCuerpo();vale();guarda();son.dia();ini=JSON.stringify(s);hoyNoticia();nota('');esc.casa(0);esc.luz(540,1);hud();modo('grande');
+ pared(dia().n,dia().f);const l=[...s.ayer.slice(0,3),...(s.mil?[['correo','Outluk',`Buenos días. Tienes ${(1000*s.mil).toLocaleString('es-ES',{useGrouping:true})} correos sin leer. Dejaste Outluk cerrado.`]]:[]),...dia().buenos,...cartasArco(),...avisoNorma(),...cartasF()];let k=0;sigue=()=>{const a=l[k++];carta(a[1],a[2]);if(a[3]){$('otro').textContent=a[3];$('otro').hidden=false}accion(k<l.length?['sig','Siguiente']:['fichar','Fichar'])};diario(sigue)}
 let sigue=null;
 const pared=(a,b='')=>{$('pared').hidden=!a;$('pared').innerHTML=a?`<h1>${a}</h1><p>${b}</p>`:''};
 const accion=(...l)=>{$('accion').className='';$('accion').innerHTML=l.map(([id,t,c],i)=>`<button class="boton ${c||''}" id="${id}">${t}</button>`).join('')};
@@ -1085,7 +1085,7 @@ let fact=[];
 const muda=(q,n)=>s.fam[q]=Math.max(0,Math.min(4,s.fam[q]+n));
 function aCasa(){fijo=0;perroT=0;esc.perro(null);$('urg').hidden=true;esc.libre(0);if(s.mom!='casa'){s.col=[...msgs];cierraDia();s.hora+=cu.nieve||0;s.sale=Math.round(s.hora);s.mom='casa';son.casa();dinero(DINERO.sueldo,'suel');const tarde=s.sale>=1140;s.tarde=tarde;muda(dia().de,tarde?-1:1);if(s.sale>=1260&&dia().de!='Lola')muda('Lola',-1)}
  fase='casa';caso=null;limpia();$('dial').hidden=true;ventanilla('');nota('');modo('casa');pared('');document.querySelectorAll('.tinta').forEach(x=>x.remove());$('otro').hidden=true;esc.luz(1200,1);esc.casa(1);s.hora=s.sale;hud();
- fact=[['alquiler','Alquiler',DINERO.alquiler+SUBE.alquiler[s.sem]],['comida',s.tuper?'Comida (táper de Iker)':'Comida',s.tuper?0:DINERO.comida+SUBE.comida[s.sem]],['calefaccion','Calefacción',DINERO.calefaccion+SUBE.calefaccion[s.sem]]];if(s.res)fact.push(['jarabe','Jarabe para Vega',DINERO.jarabe]);if(dia().gasto)fact.push(['gasto',...dia().gasto]);fact.push(...arcoCasa());
+ fact=[['alquiler','Alquiler',DINERO.alquiler+SUBE.alquiler[s.sem]],['comida',s.tuper?'Comida (táper de Iker)':'Comida',s.tuper?0:DINERO.comida+SUBE.comida[s.sem]+(s.nw&&s.nw.comida||0)],['calefaccion','Calefacción',DINERO.calefaccion+SUBE.calefaccion[s.sem]+(s.nw&&s.nw.calef||0)]];if(s.res)fact.push(['jarabe','Jarabe para Vega',DINERO.jarabe]);if(dia().gasto)fact.push(['gasto',...dia().gasto]);fact.push(...arcoCasa());
  let r=s.din;fact=fact.map(f=>{const p=r>=f[2];if(p)r-=f[2];return[...f,p]});pinCasa();
  setTimeout(()=>{if(fase=='casa'){const l=dia().casa[s.tarde?'mal':'bien'];habla(...l)}},quieto?50:1000)}
 const queda=()=>s.din-fact.reduce((a,f)=>a+(f[3]?f[2]:0),0);
@@ -1125,7 +1125,7 @@ function objetivo(){correoEntra();avisaCuerpo();const M={};let o;const v=tareas.
  const n=tareas.length+activos.length-1;$('obj').innerHTML=`<b>${o[1]}</b><small>${o[2]}${n>0?` · y ${n} más`:''}</small>`;$('obj').dataset.k=o[0];esc.marcas(M);$('pto').hidden=!msgs.length;$('tel').classList.toggle('llama',!!msgs.length);$('leer').hidden=!msgs.length;$('leer').textContent=msgs.length>1?`${msgs.length} mensajes. Leer`:'Un mensaje. Leer';refMovil();pinPlan();pinUsa()}
 $('obj').onclick=()=>{son.toca();vale();esc.ir($('obj').dataset.k)};
 $('tel').onclick=()=>{if(fase!='libre')return;son.toca();vale();if(msgs.length){const m=msgs.shift();objetivo();return leeMsg(m)}if(enMesa())return;caso=null;pinPet();pinMovil();mira(1)};
-function llegaMsg(k){msgs.push(k);const c=k=='vera'?{n:'Vera, por Linkedón'}:k=='linke'?{n:'Alguien, por Linkedón,'}:k=='azar'?{n:'El grupo'}:typeof CHATS[k]=='function'?{n:'El grupo'}:CHATS[k];tiembla();objetivo();setTimeout(()=>{if(fase=='libre')avisa(`${c.n} te ha escrito. Léelo donde no te vean`)},quieto?0:1200)}
+function llegaMsg(k){if(s.nw&&s.nw.linke===0&&(k=='vera'||k=='linke'))return;msgs.push(k);const c=k=='vera'?{n:'Vera, por Linkedón'}:k=='linke'?{n:'Alguien, por Linkedón,'}:k=='azar'?{n:'El grupo'}:typeof CHATS[k]=='function'?{n:'El grupo'}:CHATS[k];tiembla();objetivo();setTimeout(()=>{if(fase=='libre')avisa(`${c.n} te ha escrito. Léelo donde no te vean`)},quieto?0:1200)}
 function leeMsg(k){const f=()=>{fase='libre';modo('libre');objetivo();esc.mide()};
  if(k=='vera'){const v=veraHoy();return v?chat({n:'Linkedón · Vera',c:'#2a5f8f',...v},()=>{s.vp=(s.vp||0)+1;f()}):f()}if(k=='linke'){const v=otroLinke();s.lk=(s.lk||0)+1;return chat({c:'#2a5f8f',...v,n:'Linkedón · '+v.n},f)}
  if(k=='azar'){const l=AZAR.map((x,i)=>i).filter(i=>!s.azar.includes(i));const i=l.length?l[Math.random()*l.length|0]:0;s.azar.push(i);return chat(AZAR[i],f)}
@@ -1167,7 +1167,7 @@ function pideExtra(){if(s.hora>=1200||!conC())return aCasa();s.i=99;esc.sale('Do
 /* ───── Ramiro se asoma: un haz de luz barre la oficina ───── */
 let vt=0,vi=0,vig='',cazado=0,tapado=false;
 function vigila(f,t){vig=f;const v=$('vigia');v.hidden=!f;v.className='v-'+f;v.textContent=t||(f=='aviso'?'Ramiro abre la persiana…':'¡Que no te toque la luz!');esc.persiana(f);$('disi').classList.toggle('ya',!!f&&!tapado)}
-function ronda(ms){clearTimeout(vt);if(esc.fuera('Don Ramiro'))return;vt=setTimeout(()=>{if(fase!='chat')return;vigila('aviso');son.persiana();
+function ronda(ms){clearTimeout(vt);if(esc.fuera('Don Ramiro')||s.nw&&s.nw.ramiro=='fuera')return;if(s.nw&&s.nw.ramiro=='ojo')ms*=.55;vt=setTimeout(()=>{if(fase!='chat')return;vigila('aviso');son.persiana();
   vt=setTimeout(()=>{vigila('mira');cazado=0;son.acecho();esc.barre(4200);clearInterval(vi);vi=setInterval(()=>{if(vig!='mira'||cazado||tapado||fase!='chat'||!esc.enHaz())return;cazado=1;caza()},60);
    vt=setTimeout(()=>{clearInterval(vi);vigila('');if(fase=='chat')ronda(5000+Math.random()*4000)},4300)},Math.max(1250,2300-s.sem*250))},ms*Math.max(.5,1-s.sem*.12))}
 function caza(){const a=Object.keys(s.am).find(k=>s.am[k]>1);if(a&&s.cub!=nDia()){s.cub=nDia();son.pilla();return vigila('mira',`${a} te cubre: «Está conmigo»`)}son.mal();dinero(-5,'des');hud();$('vigia').className='v-mal';$('vigia').textContent='Te ha visto con el móvil: −5 €';esc.emo('!')}
@@ -1243,7 +1243,7 @@ $('hoja').innerHTML='<b>Informe_T4_definitivo</b><div>'+Array.from({length:56},(
 /* vej: ganas de baño 0-100 · ene: energía 0-100 · caf: cafés de hoy · com: 1 si has comido */
 let cu={vej:10,ene:80,ult:540,caf:0,com:0,wc:0,pap:0,baja:0,di:{}},aSalvo=0,bar=0;
 const nuevoCuerpo=()=>{cu={vej:10,ene:s.des2?100:s.tarde||s.frio?55:80,ult:540,caf:0,com:0,wc:0,pap:0,baja:0,di:{}};bar=0;aSalvo=0;s.des2=0};
-const ene=n=>cu.ene=Math.max(0,Math.min(100,cu.ene+n)),vej=n=>cu.vej=Math.max(0,Math.min(100,cu.vej+n));
+const ene=n=>cu.ene=Math.max(0,Math.min(100,cu.ene+n)),vej=n=>cu.vej=Math.max(0,Math.min(100,cu.vej+n*(n>0&&s.nw&&s.nw.vej||1)));
 const fac=()=>cu.ene<25?1.5:cu.ene>80?.75:1,real=t=>t.fija?t.m:Math.round(t.m*fac());
 const temblor=()=>cu.caf>2&&Math.random()<.3?2:1;
 const comeYa=()=>conC()&&!cu.com&&s.hora>=840&&s.hora<960;
@@ -1273,7 +1273,7 @@ function conMovil(m){vale();if(m)gasta(m);if(msgs.length){aSalvo=1;const k=msgs.
 /* ───── la cafetera y la comida ───── */
 function laCafetera(){carta('La cafetera',cu.rota&&!comeYa()?'Tiene un cartel: «No. Firmado: la cafetera».':comeYa()?'Es la hora de comer. Huele a lentejas y a cable.':cu.caf>2?'Otro más y hablas en código.':'El café espabila. Luego pasa factura.');const l=[];
  if(comeYa())l.push(['Comer el táper (30 min)',()=>{vale();son.micro();gasta(30);cu.com=1;ene(45);vej(5);hud();carta('La cocina',s.tuper?'Las lentejas de la madre de Iker. Con hueso. Casi lloras.':'Macarrones de ayer, fríos por el centro. Como deben ser.');objetivo()}]);
- if(!cu.rota)l.push(['Café de máquina (1 €)',()=>{vale();cu.caf++;dinero(-1);son.cafetera();gasta(5);ene(35);vej(9);hud();carta('La cafetera',cu.caf>2?'Te tiemblan las manos. Ojo con los botones.':['Sabe a lápiz. Pero qué velocidad.','Ha salido sopa. Te la has bebido igual.'][cu.caf%2]);objetivo()}]);l.push(['Bajar al bar',()=>{vale();cu.baja=1;carta('La cafetera','La cafetera lo entiende. Ve al ascensor.');objetivo();esc.ir('salida')}]);
+ if(!cu.rota)l.push([`Café de máquina (${s.nw&&s.nw.cafe||1} €)`,()=>{vale();cu.caf++;dinero(-(s.nw&&s.nw.cafe||1));son.cafetera();gasta(5);ene(35);vej(9);hud();carta('La cafetera',cu.caf>2?'Te tiemblan las manos. Ojo con los botones.':['Sabe a lápiz. Pero qué velocidad.','Ha salido sopa. Te la has bebido igual.'][cu.caf%2]);objetivo()}]);l.push(['Bajar al bar',()=>{vale();cu.baja=1;carta('La cafetera','La cafetera lo entiende. Ve al ascensor.');objetivo();esc.ir('salida')}]);
  elige(l)}
 
 /* ───── el bar de Paqui ───── */
@@ -1400,7 +1400,7 @@ function trabaja(t){const pa=real(t);abreMini(t,(ok,m)=>{if(!ok){objetivo();retu
   else if(!t.pid)avisa('Hecho: '+t.t.toLowerCase()+(m.mal?'':'. A la primera'),'');objetivo();hud()})}
 const tacha=t=>{if(t.pid)avanza(t);if(t.arco)arcoHecho(t);tareas=tareas.filter(x=>x!=t);hechasL.push(t);if(t.urg){urgente();if(!averP){dinero(10,'pri');setTimeout(()=>avisa('Web arriba sin perder un euro: +10 €',''),60)}else setTimeout(()=>avisa(`Web arriba. Se han perdido ${averP} €`,'ko'),60);efecto({am:{Fermín:1}})}if(!t.fija)setTimeout(()=>{if(s.mom=='dia')hito()},quieto?0:1600)};
 const mete=c=>tareas.push({t:c.t,m:c.m,k:LUGAR[c.t]||'sitio',q:c.q});
-function correoEntra(){if(fase!='libre'||s.hora>=1080)return;hoyC.forEach(([h,q,t,m,a],i)=>{if(cor.has(i)||s.hora<h)return;cor.add(i);const c={q,t,m,a};if(caida)s.hoyg.push(c);else{mete(c);son.correo();setTimeout(()=>{if(fase=='libre')avisa(`Correo de ${q}: «${a}»`)},quieto?0:60)}})}
+function correoEntra(){if(fase!='libre'||s.hora>=1080)return;hoyC.forEach(([h,q,t,m,a],i)=>{if(cor.has(i)||s.hora<h||s.nw&&s.nw.correo&&s.hora<s.nw.correo)return;cor.add(i);const c={q,t,m,a};if(caida)s.hoyg.push(c);else{mete(c);son.correo();setTimeout(()=>{if(fase=='libre')avisa(`Correo de ${q}: «${a}»`)},quieto?0:60)}})}
 /* al fichar la salida: lo que no entró en el correo se queda para mañana */
 function cierraDia(){for(const t of tareas.filter(t=>t.vence))fallaP(t);if(caida)hoyC.forEach(([h,q,t,m,a],i)=>{if(!cor.has(i)){cor.add(i);s.hoyg.push({q,t,m,a})}});const f=tareas.some(t=>t.fija);s.mil=(f?s.mil:0)+(caida?1:0);s.guar=[...(f?s.guar:[]),...s.hoyg];s.hoyg=[];tareas=tareas.filter(t=>!t.fija)}
 const aplaza=(t,x={})=>{tareas=tareas.filter(y=>y!=t);s.lis.push({t:t.t,m:t.m,k:t.k,q:t.q,r:t.r,apl:(t.apl||0)+1,...x})};
@@ -1738,6 +1738,43 @@ function arcoDuerme(no){const a=AR(),si=k=>fact.some(f=>f[0]==k&&f[3]);
  if(no('ruben'))s.ayer.push(['charla','Mamá','Rubén dice que no le has regalado nada. Que eres el hermano tacaño. Que lo ha dicho él, no yo.']);
  if(si('ruben'))s.ayer.push(['charla','Rubén','¡Gracias por el regalo! Lo he invertido. Es broma. O no.']);
  if(si('pizza'))muda('Lola',1)}
+/* ═════════ EL MINUTO: el periódico de cada mañana. La noticia gorda cambia tu día ═════════ */
+const NOTI=[ // clave, titular, entradilla, lo que te toca hoy, efecto
+ ['outluk','Una IA hackea Outluk y contesta los correos sola','Ha respondido «Visto» a 3.000 clientes. La empresa dice que es una función nueva.','Los correos de hoy llegan todos juntos a las 12:00.',{correo:720}],
+ ['frio','Ola de frío: el termómetro de la oficina marca «sí»','Los pingüinos del zoo piden mantas. Los de la planta 3, también.','La calefacción de esta noche cuesta 8 € más.',{calef:8}],
+ ['aceite','El aceite sube un 40 %. Los churros ya cotizan en bolsa','Un hombre paga una hipoteca con una garrafa de cinco litros.','La comida de esta noche cuesta 6 € más.',{comida:6}],
+ ['huelga','La cafetera de la oficina, en huelga indefinida','Exige convenio, descafeinado y que dejen de darle golpes.','Hoy no hay café de máquina.',{rota:1}],
+ ['capsulas','Escasez mundial de cápsulas: el café se paga en cuotas','Los expertos recomiendan despertarse por la fuerza de voluntad.','El café de máquina cuesta hoy 2 €.',{cafe:2}],
+ ['atasco','Un patinete eléctrico colapsa la M-30 por ir a 20','El conductor pidió perdón a cada coche. Uno por uno.','Llegas a las 9:20. Esos 20 minutos no vuelven.',{tarde:20}],
+ ['congreso','Don Ramiro, ponente en un congreso de liderazgo en Benidorm','Su charla: «Delegar: cómo hacer que otro lo haga».','Hoy Ramiro no vigila. Mira el móvil tranquilo.',{ramiro:'fuera'}],
+ ['estudio','Estudio: el 87 % de los jefes vigila más cuando hay estudios','El 13 % restante no ha contestado. Estaba vigilando.','Hoy Ramiro baja la persiana más a menudo.',{ramiro:'ojo'}],
+ ['agua','El Canal cambia las tuberías: el agua «sabe a más»','Los vecinos van al baño el doble. Las comunidades de vecinos, el triple.','Hoy te entran ganas de baño el doble de rápido.',{vej:2}],
+ ['hacienda','Hacienda devuelve 5 € a todo el país por error','Pide que no se comente. Ya se ha comentado.','Te han ingresado 5 €.',{din:5}],
+ ['zbe','Nueva zona de bajas emisiones: multan hasta a los que suspiran','La primera multa, a un señor que bostezaba en un semáforo.','Te ha llegado una multa: −5 €.',{din:-5}],
+ ['oms','La OMS recomienda dormir 8 horas. Nadie sabe de dónde sacarlas','Un estudio propone dormir en las reuniones. Ya se hacía.','Empiezas con poca energía.',{ene:-20}],
+ ['luna','Luna llena: el país duerme como un bebé','Los bebés, en cambio, no han pegado ojo.','Empiezas con energía de sobra.',{ene:20}],
+ ['linkedon','Linkedón se cae seis horas y 40 millones de personas descubren su trabajo','Un usuario ha terminado una tarea. Está bien.','Hoy no te escribe nadie por Linkedón.',{linke:0}]];
+const BREVES=['Toni, de la planta 3, descubre el Ctrl+Z. Ya lo ha probado en el microondas','Detenido un hombre por usar Comic Sans en un contrato','Un estudio confirma que «¿Tienes un minuto?» dura de media 47 minutos','Cierra el último fax del país. Lo ha comunicado por fax','Una startup levanta 3 millones para vender aire de oficina embotellado','Récord: una reunión que podía haber sido un correo dura seis horas','Se busca grapadora. Responde a «la buena». Pregunten por Iker','Merche, de RR. HH., nominada a «Persona que más lee historiales»','Ciencia: el ordenador va más rápido si lo miras mal','Bolsa: suben los pósits; las reuniones, también','Hallan una contraseña segura en una oficina de Albacete. Era «Contraseña2»','Linkedón premia a un hombre que lleva 400 posts sobre su divorcio','La UE prohíbe empezar un correo con «según el correo anterior»','Un programador acaba una tarea a la primera. Los expertos piden calma','Una IA pide teletrabajar. Se lo han denegado','Récord mundial de pestañas abiertas: 4.812. El dueño no recuerda la primera','Una impresora imprime a la primera. La han llevado a un museo','El 100 % de los «cinco minutos» del jefe dura una hora, según el INE','Un becario pide un aumento. Le dan una planta','Los informáticos de España exigen que se diga «no» sin dar explicaciones'];
+const ANUNCIOS=['SE VENDE silla ergonómica, poco usada. El dueño trabaja de pie desde 2019.','SE BUSCA compañero para compartir táper. Lentejas los martes. Sin preguntas.','CLASES de cómo decir «no me toca» sin que se note. 10 € la hora.','PERDIDO cargador de portátil. Era de Toni. Sigue siendo de Toni.','OFERTA: curso de Excel avanzado. Incluye fórmula para no ir a reuniones.'];
+const TIEMPO=['Nublado fuera, fluorescente dentro','Sol en la calle. En la oficina, persiana','Lluvia. Traed paraguas y paciencia','Frío seco. La calefacción, de adorno'];
+let NW={};
+function rnd2(n){let t=(s.sal||1)+n*2654435761;t=Math.imul(t^t>>>15,1|t);t^=t+Math.imul(t^t>>>7,61|t);return((t^t>>>14)>>>0)/4294967296}
+function hoyNoticia(){if(!s.sal)s.sal=1+(Math.random()*1e9|0);const n=s.sem*5+s.d;let tema;
+ if(n==0)tema=['lunes','Empieza la semana laboral. Los expertos recomiendan resignación','Un 40 % de los españoles ha dicho «buf» antes de las 8:00.','Hoy no pasa nada raro. Disfrútalo, que dura poco.',{}];
+ else{const orden=NOTI.map((x,i)=>[rnd2(i+1),i]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);tema=NOTI[orden[(n-1)%NOTI.length]]}
+ const b=BREVES.map((x,i)=>[rnd2(n*31+i),x]).sort((a,c)=>a[0]-c[0]).slice(0,2).map(x=>x[1]);
+ if(s.sem==0&&s.d==4)b[0]='PetaCoin se desploma. Un perro con gafas, investigado por la CNMV';
+ if(s.sem==1&&s.d==1)b[0]='Estudio: el 60 % de los entrevistadores por videollamada no existe';
+ NW={k:tema[0],t:tema[1],e:tema[2],hoy:tema[3],f:tema[4],b,an:ANUNCIOS[(n+(s.sal%5))%ANUNCIOS.length],ti:TIEMPO[(n*7+s.sal)%TIEMPO.length]};s.nw=NW.f;
+ const f=NW.f;if(f.din)dinero(f.din,'otros');if(f.ene)ene(f.ene);if(f.tarde)s.hora+=f.tarde;if(f.rota)cu.rota=1}
+function diario(cb){const D=document.createElement('div');D.id='diario';D.setAttribute('role','dialog');D.setAttribute('aria-label','El periódico de hoy');
+ D.innerHTML=`<article class="papel"><header><span>Nº ${s.sem*5+s.d+1}</span><h1>EL MINUTO</h1><span>${dia().n}, ${dia().f} · 1 €</span></header><p class="lema">El diario que se lee en el baño</p>
+ <h2>${NW.t}</h2><div class="cuerpo"><div class="foto" data-k="${NW.k}" aria-hidden="true"><i></i></div><p>${NW.e}</p></div>
+ <aside class="tuyo"><b>En tu oficina, hoy</b>${NW.hoy}</aside>
+ <div class="breves">${NW.b.map(x=>`<p>${x}</p>`).join('')}</div><footer><p class="tiempo"><b>El tiempo:</b> ${NW.ti}</p><p class="anuncio">${NW.an}</p></footer></article><button class="boton" id="sig">Al trabajo</button>`;
+ document.body.append(D);son.papel&&son.papel(1.4);const b=D.querySelector('#sig');b.focus();b.onclick=()=>{D.classList.add('fuera');setTimeout(()=>D.remove(),quieto?0:260);cb()}}
+/* la pantalla de carga se va cuando todo está listo (y como mínimo se ve un momento) */
+{const C=$('carga');if(C){const fin=()=>setTimeout(()=>{const i=C.querySelector('i');i.style.animation='none';i.style.width='100%';C.querySelector('.frases').innerHTML='<span style="opacity:1;animation:none">¡Dentro!</span>';setTimeout(()=>{C.classList.add('va');setTimeout(()=>C.remove(),500)},matchMedia('(prefers-reduced-motion: reduce)').matches?0:420)},Math.max(0,1600-performance.now()));document.readyState=='complete'?fin():addEventListener('load',fin)}}
 function hito(){s.hechos=(s.hechos||0)+1;const h=HITOS[s.hi||0];if(h&&s.hechos>=h[0]){s.hi=(s.hi||0)+1;return llegaMsg(h[1])}if(!h&&s.hechos%4==0)llegaMsg(s.hechos%8?'azar':'linke')}
 const veraHoy=()=>{while((s.vp||0)<5){const v=VERA[s.vp||0]();if(v)return v;s.vp=(s.vp||0)+1}return null};
 const otroLinke=()=>LINKE[(s.lk||0)%LINKE.length];
