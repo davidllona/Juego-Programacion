@@ -757,7 +757,7 @@ const esc=(()=>{
   planta(X0+5.2,1.2,1)}
  const can=[0,1].map(f=>tx(perro(f))),per=cartel(perro(0),X0-2.9,.05,1.85);G.Lola.m.position.set(X0-1,0,.25);G.Vega.m.position.set(X0+.95,0,.3);
  
- let jx=0,jy=0,ladoK='',lugar=0,corte=0,camX=0,libre=0,alLlegar=null,cerca='',marc={},bar=null;const tec={};
+ let ft=0,ultT=0,prisaR=0,jx=0,jy=0,ladoK='',lugar=0,corte=0,camX=0,libre=0,alLlegar=null,cerca='',marc={},bar=null;const tec={};
  // sitio: [dónde te pones x,z, y el bulto que se toca x,y,z]
  const SITIOS={Manolo:[10.1,1.5,10.1,1,.4],Lucas:[-3.5,3.1,-3.5,.8,2],Gertru:[-11.9,3.4,-10.6,1,1.9],'Agente Robles':[-17.2,3.3,-17.2,1,2.2],'Don Eusebio':[-8.6,2.6,-8.6,1,1.5],Valeria:[3.5,3.1,3.5,1,2],Abril:[5,1.2,5,1,.1],Rafa:[8.9,2.7,8.9,1,1.6],cosa:[0,3,0,.4,3],Kiko:[-5.9,2.85,-5.9,1,1.2],Pilar:[13.2,2.85,13.2,1,1.2],Ramirito:[20.3,2.85,20.3,1,1.2],Marta:[27.5,2.85,27.5,1,1.2],'Doña Encarna':[-12.2,3.3,-12.2,1,2.2],Kevin:[-14,3.3,-14,1,2.2],'Sra. Quiroga':[-15.8,3.3,-15.8,1,2.2],perro:[0,3,0,.4,3],Nuria:[18.4,.75,18.4,1,-.9],Olga:[22.2,.05,22.2,1,-1.75],Borja:[25.7,.05,25.7,1,-1.75],Fermín:[29.3,.05,29.3,1,-1.75],Salva:[-16.4,1.2,-16.4,1,-.9],Remedios:[6.2,3.2,6.2,1,2.2],Amparo:[-12.9,1.2,-12.9,1,.1],Dani:[-14.6,1.2,-14.6,1,.1],Iker:[-3.15,.05,-3.15,1,-1.75],Begoña:[3.15,.05,3.15,1,-1.75],Toni:[-8.6,.75,-8.6,1,-.9],Merche:[8.4,.75,8.4,1,-.9],'Don Ramiro':[5.35,-.45,5.35,1,-1.5],'Sr. Puchades':[-11.6,1.2,-11.6,1,.1],cafe:[-5.9,-1.2,-5.9,1.2,-2.1],impresora:[11.1,-1.1,11.1,.9,-2],servidor:[13.1,-1.2,13.1,1.2,-2.2],wc:[14.95,-1.5,14.95,1.2,-2.5],salida:[-13.2,-1.5,-13.2,1.2,-2.5],sitio:[.35,3.02,.35,.7,2.9]},SILLA=[.35,3.02];
  const MT={m:(()=>{const P=new Px(15,19);P.r(1,0,13,15,'#d8374a').r(0,1,15,13,'#d8374a').r(6,15,4,1,'#d8374a').r(7,16,2,1,'#d8374a').r(6,3,3,6,'#fff').r(6,10,3,2,'#fff');return P})(),c:(()=>{const P=new Px(13,10);for(let i=0;i<6;i++)P.r(1+i,1+i,11-2*i,1,'#ffcf70');return P})(),t:(()=>{const P=new Px(15,19);P.r(1,0,13,15,'#2f5fb8').r(0,1,15,13,'#2f5fb8').r(6,15,4,1,'#2f5fb8').r(7,16,2,1,'#2f5fb8').r(6,3,3,5,'#fff').r(3,7,9,1,'#fff').r(4,8,7,1,'#fff').r(5,9,5,1,'#fff').r(6,10,3,1,'#fff').r(7,11,1,1,'#fff');return P})()};
@@ -806,14 +806,15 @@ const esc=(()=>{
  let nF=0,uX=0,uB=0;function frame(ms){for(const n of['Kiko','Pilar','Ramirito','Marta'])G[n].m.visible=!!esta(n);const dt=Math.min(.05,(ms-antes)/1000||0);antes=ms;t+=dt;
   for(const n in G){const g=G[n],m=g.m;let f=8,e=n=='Yo'&&!lugar&&(!libre||g.mira||Math.hypot(m.position.x-.35,m.position.z-3.02)<.2)?1:0;
    if(g.ruta.length){m.position.y=0;let lar=0,u=m.position.x,v=m.position.z;for(const[x,z]of g.ruta){lar+=Math.hypot(x-u,z-v);u=x;v=z}
-    const tope=Math.min(6.6,3.6+lar*.4);g.vel+=(tope-g.vel)*Math.min(1,dt*9);let q=g.vel*dt;g.and+=q;
+    const tope=n=='Yo'?(prisaR||tec.S?Math.min(6.6,3.6+lar*.4):3.2):Math.min(4.6,3+lar*.15);g.vel+=(tope-g.vel)*Math.min(1,dt*9);let q=g.vel*dt;g.and+=q;
     while(q>0&&g.ruta.length){const[x,z]=g.ruta[0],dx=x-m.position.x,dz=z-m.position.z,d=Math.hypot(dx,dz);if(d>.02)gira(g,dx,dz);
-     if(d<=q){m.position.x=x;m.position.z=z;q-=d;g.ruta.shift();if(!g.ruta.length){g.vel=0;if(g.enCasa&&Math.abs(x)<13&&n!='Yo')m.position.y=.14;const c=g.fin;g.fin=null;c&&c();break}}
+     if(d<=q){m.position.x=x;m.position.z=z;q-=d;g.ruta.shift();if(!g.ruta.length){g.vel=0;if(n=='Yo')prisaR=0;if(g.enCasa&&Math.abs(x)<13&&n!='Yo')m.position.y=.14;const c=g.fin;g.fin=null;c&&c();break}}
      else{m.position.x+=dx/d*q;m.position.z+=dz/d*q;q=0}}
     if(g.ruta.length){e=g.vista;f=zanca(g)}}
    else if(n=='Yo'&&g.anda){e=g.vista;f=zanca(g)}
    else if(g.tec>0){g.tec-=dt;f=9}else if(!quieto&&n!=act)f=((t*1.1+g.fase)|0)%2?8:9;
    if(n==act&&salto>0){salto-=dt;m.position.y=Math.abs(Math.sin(salto*14))*.45}else if(n==act&&!g.ruta.length)m.position.y=0;
+   if(n=='Yo'&&!(salto>0)&&(g.ruta.length||g.anda))m.position.y=f%4>=2?K/D:0;
    if(f!=g.pf){if(f%4==0&&f<8&&m.visible&&g.pf<8)son.paso(n,m.position.x,lugar);g.pf=f}const q=g.t[e][f];if(m.material.map!==q)m.material.map=q}
   if(!quieto){for(const m of vap){const f=(t*.45+m.userData.f)%1;m.position.y=1.15+f*.9;m.position.x=.08+Math.sin(f*7)*.05;m.material.opacity=.6*(1-f)}const a=mot.geometry.attributes.position;for(let i=0;i<a.count;i++)a.setY(i,.3+((a.getY(i)-.3+dt*.06)%2.2));a.needsUpdate=true}
   if(emoA){emoT-=dt;emoA.position.y=1.5+(quieto?0:Math.abs(Math.sin(t*6))*.12);if(emoT<=0){emoA.visible=false;emoA=null}}
@@ -822,7 +823,7 @@ const esc=(()=>{
   for(const k in flecha)for(const y in flecha[k]){const f=flecha[k][y];f.visible=!!libre&&marc[k]==y&&act!=k;f.position.y=f.userData.y+(quieto?0:Math.round(Math.sin(t*5)*2)/24)}
   foco+=((perF?(perF=='mira'?.75:.4):0)-foco)*Math.min(1,dt*5);
   if(bar){bar.t+=dt*1000;const f=bar.t/bar.d;if(f>=1){bar=null;haz.visible=false}else{bar.a=(f*2.7-1.35)*bar.s;const q=haz.geometry.attributes.position,c=a=>[Math.sin(a)*LA,Math.cos(a)*LA+OZ];const[x1,z1]=c(bar.a-AN),[x2,z2]=c(bar.a+AN);q.setXYZ(0,0,.035,OZ);q.setXYZ(1,x1,.035,z1);q.setXYZ(2,x2,.035,z2);q.needsUpdate=true;haz.visible=true;haz.material.opacity=.5}}
-  if(libre){const y=G.Yo,p=y.m.position,u=(tec.R||0)-(tec.L||0)||jx,v=(tec.D||0)-(tec.U||0)||jy,fu=Math.min(1,Math.hypot(u,v));if((u||v)&&libre==2&&fase=='libre'&&!fijo){if(!y.anda){y.anda=1;alLlegar&&alLlegar('nada')}y.mira=0;y.ruta=[];y.fin=null;y.vel+=(5.4*Math.max(.45,fu)-y.vel)*Math.min(1,dt*9);const q=y.vel*dt/Math.hypot(u,v);y.and+=y.vel*dt;gira(y,u,v);if(libreEn(p.x+u*q,p.z))p.x+=u*q;if(libreEn(p.x,p.z+v*q))p.z+=v*q;if(cerca&&Math.hypot(p.x-SITIOS[cerca][0],p.z-SITIOS[cerca][1])>.95)cerca=''}
+  if(libre){const y=G.Yo,p=y.m.position,u=(tec.R||0)-(tec.L||0)||jx,v=(tec.D||0)-(tec.U||0)||jy,fu=Math.min(1,Math.hypot(u,v));if((u||v)&&libre==2&&fase=='libre'&&!fijo){if(!y.anda){y.anda=1;alLlegar&&alLlegar('nada')}y.mira=0;y.ruta=[];y.fin=null;ft=(jx||jy)&&fu>.95?ft+dt:0;y.vel+=((tec.S||ft>.7?5.4:3.2*Math.max(.45,fu))-y.vel)*Math.min(1,dt*(tec.S||ft>.7?6:9));const q=y.vel*dt/Math.hypot(u,v);y.and+=y.vel*dt;gira(y,u,v);if(libreEn(p.x+u*q,p.z))p.x+=u*q;if(libreEn(p.x,p.z+v*q))p.z+=v*q;if(cerca&&Math.hypot(p.x-SITIOS[cerca][0],p.z-SITIOS[cerca][1])>.95)cerca=''}
    else if(y.anda){y.anda=0;y.vel=0;cerca=''}
    const bw=$('escena').clientWidth/2/cpu+.2;let i=0,d=0;for(const k in marc)if(marc[k]!='c'){const q=SITIOS[k][2]-camX;if(q<-bw)i=1;if(q>bw)d=1}if(i!=lad[0]){lad[0]=i;$('izq').hidden=!i}if(d!=lad[1]){lad[1]=d;$('der').hidden=!d}}
   {const hw=$('escena').clientWidth/2/cpu,o=libre?Math.max(Math.max(-15,hw-23.6),Math.min(Math.min(27.8,37.6-hw),G.Yo.m.position.x-.2)):0;if(Math.abs(o-camX)>.01){camX=quieto?o:camX+(o-camX)*Math.min(1,dt*5);pos()}}
@@ -848,9 +849,9 @@ const esc=(()=>{
   apagon(v){corte=v?1:0;$('escena').classList.toggle('corte',!!v)},
   persiana(f){perF=f},
   emo(k){if(emoA)emoA.visible=false;emoA=emo[k];emoA.visible=true;emoA.position.x=G.Yo.m.position.x-.95;emoA.position.z=G.Yo.m.position.z;emoT=2},
-  toca(px,py,arr){if(libre!=2)return;const b=$('escena'),x=camX+(px-b.clientWidth/2)/cpu,v=base+(b.clientHeight-py)/cpu,z=-v*K;let k=null,d=1;if(!arr)for(const q in SITIOS){if(nadie(q))continue;const[a,c,bx,by,bz]=SITIOS[q],w=Math.min(Math.hypot(x-bx,(v-(by-bz)/K)*.8),Math.hypot(x-a,v+c/K)*1.5);if(w<d){d=w;k=q}}
+  toca(px,py,arr){if(libre!=2)return;{const a=performance.now();prisaR=tec.S||a-ultT<380?1:0;ultT=a}const b=$('escena'),x=camX+(px-b.clientWidth/2)/cpu,v=base+(b.clientHeight-py)/cpu,z=-v*K;let k=null,d=1;if(!arr)for(const q in SITIOS){if(nadie(q))continue;const[a,c,bx,by,bz]=SITIOS[q],w=Math.min(Math.hypot(x-bx,(v-(by-bz)/K)*.8),Math.hypot(x-a,v+c/K)*1.5);if(w<d){d=w;k=q}}
    if(k)return this.ir(k);const y=G.Yo,p=y.m.position,c=camino(p.x,p.z,x,Math.max(-2,Math.min(3.4,z)));y.mira=0;act=null;cerca='';if(!arr)alLlegar&&alLlegar('nada');if(c.length>1)c.shift();if(c.length)pon('Yo',alisa([p.x,p.z],c))},
-  tecla(k,on){const d={ArrowLeft:'L',a:'L',ArrowRight:'R',d:'R',ArrowUp:'U',w:'U',ArrowDown:'D',s:'D'}[k.length==1?k.toLowerCase():k];if(d)tec[d]=on},palanca(x,y,todo){jx=x;jy=y;if(todo)for(const k in tec)tec[k]=0},
+  tecla(k,on){const d={Shift:'S',ArrowLeft:'L',a:'L',ArrowRight:'R',d:'R',ArrowUp:'U',w:'U',ArrowDown:'D',s:'D'}[k.length==1?k.toLowerCase():k];if(d)tec[d]=on},palanca(x,y,todo){jx=x;jy=y;if(todo)for(const k in tec)tec[k]=0},
   casa(v){lugar=v?X0:0;const y=G.Yo;y.ruta=[];libre=0;camX=0;y.mira=0;y.enCasa=!!v;if(v){y.m.position.set(X0+6,0,1.5);pon('Yo',[[X0+2.25,1.5]])}else y.m.position.set(.35,0,3.02);mide()},
   luz(m,ya){ponReloj(m%720);meta=Math.max(0,Math.min(1,(m-990)/150));if(quieto||ya)noche=meta}};
 })();
@@ -1018,7 +1019,7 @@ const vale=()=>{calla();clearInterval(habT);$('dial').hidden=true;ventanilla('')
 function elige(l){opc=l;setTimeout(pinUsa);if(fase=='libre')nota('');accion(...l.map((o,i)=>['op'+i,o[0],i?'b':'']));document.body.classList.add('opta');esc.mide()}
 function jornada(){limpia();finRonda();pared('');$('dial').classList.remove('fin');$('otro').hidden=true;vale();caso=null;hechas=0;hecho={};cafe=0;activos=[];tareas=[...vencen(),...s.lis.map(t=>({...t}))];s.lis=[];DC=[];if(s.mil)tareas.unshift({t:'Vaciar el correo',m:30,k:'sitio',fija:1});hechasL=[];cor=new Set;hoyC=[];planA=-1;avi18=0;msgs=[];tic=0;s.i=0;
  DC=casosDe();ritmo=Math.max(15,Math.min(40,Math.round((pl('minutos')-DC.reduce((a,c)=>a+(c.ok?c.m:0),0))/DC.length)));pend=[...DC];sacaCorreos();espT=0;msgs=[...(s.col||[])];s.col=[];
- fase='libre';modo('libre');esc.libre(1,llega);app='contrato';nota('');preparaLios();hud();suelta();pinMovil();objetivo();if(!conC())avisa(enMesa()?'Anda con las flechas o con un clic. Busca a quien tenga un «!»':'Mueve la palanca, acércate a quien tenga un «!» y pulsa el botón','pista',9000);esc.mide()}
+ fase='libre';modo('libre');esc.libre(1,llega);app='contrato';nota('');preparaLios();hud();suelta();pinMovil();objetivo();if(!conC())avisa(enMesa()?'Anda con las flechas o con un clic (doble clic para correr). Busca a quien tenga un «!»':'Mueve la palanca (a tope, corres), acércate a quien tenga un «!» y pulsa el botón','pista',9000);esc.mide()}
 function suelta(){const tope=pl('aLaVez');for(let k=0;k<pend.length&&activos.length<tope;k++){const c=pend[k];if(activos.some(a=>a.q==c.q))continue;pend.splice(k,1);k=-1;activos.push(c);if(c.i!=null)s.i=Math.max(s.i,c.i);esc.sale(c.q,1);if(hechas)avisa(`${c.q} te llama`)}pinMovil()}
 function objetivo(){correoEntra();avisaCuerpo();const M={};let o;const v=tareas.find(t=>!libreT(t)),h1=tareas.find(libreT);for(const a of activos)M[a.q]='m';for(const q in ratos())if(!hecho[q]&&!M[q])M[q]='c';for(const t of tareas)M[libreT(t)?t.k:t.dec?t.q:t.ped]=libreT(t)?'t':'m';
  if(perroT)M.perro='m';if(cu.vej>=70)M.wc=cu.vej>=100?'m':'c';if(cu.ene<30||comeYa())M.cafe=M.cafe||'c';
