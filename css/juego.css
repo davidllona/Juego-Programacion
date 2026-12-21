@@ -14,6 +14,15 @@ button:focus-visible{outline:3px solid #c9a648;outline-offset:-3px}
 canvas{image-rendering:pixelated;display:block}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+#mezcla{position:absolute;right:12px;top:58px;z-index:40;background:#12100f;color:#fff3df;padding:12px 16px 14px;width:min(300px,calc(100% - 24px));box-shadow:5px 5px 0 #000a;font-family:var(--tx),monospace;font-size:17px;display:grid;gap:8px}
+#mezcla[hidden]{display:none}
+#mezcla b{font-family:var(--ti),monospace;font-weight:400;font-size:24px;color:#eabf4e}
+#mezcla .mz{display:grid;grid-template-columns:1fr 92px 32px;align-items:center;gap:8px}
+#mezcla input[type=range]{accent-color:#eabf4e;width:100%;margin:0}
+#mezcla output{text-align:right;color:#cfc7ab}
+#mezcla .mzc{display:flex;gap:8px;align-items:center;margin-top:2px;color:#cfc7ab}
+#mezcla .mzc input{accent-color:#a23732;width:18px;height:18px;margin:0}
+#mezcla :focus-visible{outline:2px solid #eabf4e;outline-offset:2px}
 
 #escena{flex:1 1 0;min-height:170px;position:relative;overflow:hidden;background:#c9a878}
 #lienzo{position:absolute;left:0;top:0}
@@ -523,3 +532,25 @@ body.grande #accion.inis{display:grid;grid-template-columns:1fr 1fr;gap:8px}#acc
 #plan .fe u{display:flex;gap:3px;text-decoration:none}#plan .fe u b{width:10px;height:14px;background:#cfc7ab;box-shadow:inset 0 0 0 2px #858074}#plan .fe u b.on{background:#4f7a52;box-shadow:none}
 #plan .cuad{display:block;margin:8px 12px 10px;font:400 calc(19px/var(--z))/1.1 var(--ti);color:#5f5a4c;text-decoration:underline;padding:8px 0}
 @media(max-width:385px){#pie canvas{display:none}}
+/* ───── mesa 2 (ordenador): tablero de madera, el ticket en una pantalla y los sellos hechos teclas ───── */
+@media(min-width:760px) and (min-height:480px){
+ #mesa,body.libre #mesa,body.curra #mesa,body.grande #mesa{background:radial-gradient(ellipse 60% 90% at 50% 0,#ffe2a812,transparent 70%),var(--tabla) 0 0/720px auto #70492f}
+ /* la pantalla */
+ #teclas{color:#f1ebd3!important}#teclas kbd{background:#2e2a2c!important;color:#ffd873}
+ body #mesa #pet{background:#ece4c6;border:14px solid #2e2a2c;border-bottom-width:24px;box-shadow:0 0 0 4px #1f1c1d,8px 10px 0 #12100f55;margin-bottom:34px;max-height:calc(var(--ho) - 46px);overflow:visible}
+ body #mesa #pet::after{display:block;content:"";position:absolute;left:50%;right:auto;top:calc(100% + 24px);bottom:auto;width:96px;height:34px;translate:-50% 0;border:0;border-radius:0;clip-path:none;background:linear-gradient(#1f1c1d 0 0) 50% 0/30px 22px no-repeat,linear-gradient(#2e2a2c 0 0) 50% 100%/96px 12px no-repeat}
+ body #mesa #pet::before{display:block;content:"";position:absolute;inset:auto 2px -16px auto;width:8px;height:8px;background:#7bd36b;box-shadow:0 0 6px #7bd36b88}
+ /* el teclado: Esc para «no me toca» e Intro para «me pongo» */
+ body #mesa .sellos{flex-direction:row;align-items:flex-end;gap:12px;padding:46px 16px 14px;background:#d8d2bf;box-shadow:inset 0 -7px 0 #aaa493,0 0 0 3px #858074,7px 9px 0 #12100f55;position:relative;align-self:center}
+ body #mesa .sellos::before{content:"";position:absolute;inset:12px 16px auto;height:24px;background:repeating-linear-gradient(90deg,#f1ebd3 0 20px,transparent 20px 25px);box-shadow:0 3px 0 #aaa493}
+ body #mesa .sellos button,body #mesa #bno,body #mesa #bsi{width:118px;gap:5px;color:#2e2a2c;font-size:calc(17px/var(--z))}
+ body #mesa .sellos i,body #mesa #bno i,body #mesa #bsi i{width:112px;height:62px;display:grid;place-items:center;background:#a23732;box-shadow:inset 0 -9px 0 #6d2328,inset 0 4px 0 #c96248;outline:none}
+ body #mesa #bsi i{background:#4f7a52;box-shadow:inset 0 -9px 0 #2f4d32,inset 0 4px 0 #6e9a6e}
+ body #mesa .sellos i canvas{display:none}
+ body #mesa .sellos i::before{content:"ESC";font:400 calc(30px/var(--z))/1 var(--ti);color:#fff3df;margin-top:-6px}
+ body #mesa #bsi i::before{content:"INTRO"}
+ body #mesa .sellos button:active i{transform:translateY(5px);box-shadow:inset 0 -4px 0 #6d2328}
+ body #mesa #bsi:active i{box-shadow:inset 0 -4px 0 #2f4d32}
+ body #mesa #bno.lista i{outline:4px solid #ffd873;outline-offset:3px}
+ body #mesa .sellos button:disabled i{opacity:.5}
+}
