@@ -510,7 +510,7 @@ const az=(a,b)=>a+Math.random()*(b-a);
 function monta(){const g=(v,d)=>{const n=ac.createGain();n.gain.value=v;n.connect(d);return n},c=ac.createDynamicsCompressor();c.threshold.value=-14;c.ratio.value=5;c.attack.value=.004;c.release.value=.18;c.connect(ac.destination);
  const sr=ac.sampleRate,buf=(s,f,ch=1)=>{const b=ac.createBuffer(ch,s*sr|0,sr);for(let k=0;k<ch;k++)f(b.getChannelData(k));return b},out=g(1,c),fx=g(1.5,out),ba=filtro('highpass',110,.6),am=g(0,ba),con=ac.createConvolver(),eco=g(1,con);
  con.buffer=buf(1.1,d=>{let l=0;for(let i=0;i<d.length;i++){l+=((Math.random()*2-1)-l)*.35;d[i]=l*Math.pow(1-i/d.length,3.2)}},2);con.connect(g(.8,out));ba.connect(out);
- BU={out,fx,am,eco,blanco:buf(2,d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}),pardo:buf(7,d=>{const n=d.length,m=sr/2|0,r=new Float32Array(n+m);let l=0;for(let i=0;i<n+m;i++)r[i]=l=l*.985+(Math.random()*2-1)*.09;for(let i=0;i<n;i++)d[i]=i<m?r[i]*i/m+r[n+i]*(1-i/m):r[i]})}}
+ BU={out,fx,am,eco,mu:g(0,out),blanco:buf(2,d=>{for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}),pardo:buf(7,d=>{const n=d.length,m=sr/2|0,r=new Float32Array(n+m);let l=0;for(let i=0;i<n+m;i++)r[i]=l=l*.985+(Math.random()*2-1)*.09;for(let i=0;i<n;i++)d[i]=i<m?r[i]*i/m+r[n+i]*(1-i/m):r[i]})}}
 function despierta(){try{if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();monta();fondos();nivelS()}if(ac.state!='running')ac.resume()}catch(e){}}
 /* por dónde sale cada ruido: volumen, izquierda o derecha, cuánto eco */
 function sal(v=1,pan=0,eco=.12,bus='fx'){const g=ac.createGain();g.gain.value=v;let u=g;if(pan&&ac.createStereoPanner){u=ac.createStereoPanner();u.pan.value=Math.max(-.85,Math.min(.85,pan));g.connect(u)}u.connect(BU[bus]);if(eco){const e=ac.createGain();e.gain.value=eco*(bus=='am'?amV:1);u.connect(e).connect(BU.eco)}return g}
@@ -608,8 +608,8 @@ const pesa1=l=>{let r=Math.random()*l.reduce((a,x)=>a+x[0],0);return l.find(x=>(
 const ENBAR=[[4,0,(v,p)=>son.copas(1.2,az(-.8,.8),'am')],[1.5,0,()=>son.vapor(1,-.4)],[1,0,()=>son.tragaperras(.5,.7)],[1,0,()=>son.risa(.6,az(-.8,.8),'am',az(120,240))]],ENCASA=[[2,0,()=>son.copas(.5,-.5,'am')],[1,0,()=>son.ladra(.22,-.6,'am',1)],[1.4,0,()=>{const o=sal(.6,.4,.25,'am');[[392,0],[440,.28],[523,.56],[440,.84],[392,1.25]].forEach(([f,t])=>nota1(f,.3,{t:'triangle',v:.08,en:t,a:.04,vib:5,o}))}],[1,0,()=>son.puerta(.25,.8,'am')],[.6,0,()=>son.moto()]];
 /* cada cuarto de segundo: dónde estás, qué hora es y qué se tiene que oír */
 function ambiente(){if(!ac||ac.state!='running'||!CA)return;const n=ac.currentTime,casa=/casa|finde|fin$/.test(fase)||s.mom=='casa',bb=!casa&&!!bar,of=!casa&&!bb,corte=$('escena').classList.contains('corte'),tar=s.hora>=1080&&s.mom=='dia',mini=/mini|practica|chat/.test(fase),x=of?esc.donde():0,sv=of?Math.max(1/(1+(x-13.1)**2/9),1/(1+(x-29.3)**2/9)):0,q=s.sem;
- amV=voz<2||corte?0:mini?.5:fase=='caso'?.75:1;const a=(g,v)=>g&&g.setTargetAtTime(v,n,.35);BU.am.gain.setTargetAtTime(amV,n,corte?.03:.4);
- const V={...(of?{aire:tar?.012:.02,silbo:tar?.003:.007,luz:.006,calle:.02,venti:sv*.05,zumba:sv*.035,gente:tar?0:.13+q*.02}:bb?{aire:.015,calle:.02,barra:.11,barra2:.1}:{aire:.01,calle:.025,silbo:.002,nevera:.035,gente:.012})};for(const k in CA)a(CA[k],V[k]||0);
+ amV=voz<2||corte?0:mini?.5:fase=='caso'?.75:1;const a=(g,v)=>g&&g.setTargetAtTime(v,n,.35);BU.am.gain.setTargetAtTime(amV,n,corte?.03:.4);BU.mu.gain.setTargetAtTime(voz<2?0:(corte?.3:mini?.55:fase=='caso'?.6:bb?.35:1)*.5,n,.6);
+ const V={...(of?{aire:tar?.008:.012,silbo:tar?.001:.0025,luz:.0022,calle:.016,venti:sv*.022,zumba:sv*.012,gente:tar?0:.085+q*.014}:bb?{aire:.015,calle:.02,barra:.11,barra2:.1}:{aire:.01,calle:.025,silbo:.002,nevera:.035,gente:.012})};for(const k in CA)a(CA[k],V[k]||0);
  if(casa&&(tacN=(tacN+1)%4)==0&&amV){const o=sal(.5,.5,.1,'am');soplo(.012,{f:(tic2^=1)?2600:2000,q:4,v:.14,o})}
  if(of&&fase!='inicio'&&s.mom=='dia'){if(horaA&&horaA<1080&&s.hora>=1080)son.seis();horaA=s.hora}else if(casa)horaA=0;
  if(of&&typeof averia=='function'&&averia()&&voz&&fase=='libre'&&(avT-=.25)<=0){const[v,p]=lejos(13.1);son.pita(Math.max(.22,v),p);avT=2.4}
@@ -621,9 +621,26 @@ let tacN=0,tic2=0,peT=0;
 /* la mosca zumba hasta que la espantas */
 function zumbaMosca(p){if(p==null){if(moS){const m=moS;moS=null;m.g.gain.setTargetAtTime(0,ac.currentTime,.02);setTimeout(()=>m.w.stop(),200)}return}if(!ac||!voz)return;if(!moS){const w=ac.createOscillator(),l=ac.createOscillator(),lg=ac.createGain(),g=ac.createGain(),b=filtro('bandpass',950,1.1),u=ac.createStereoPanner?ac.createStereoPanner():ac.createGain();w.type='sawtooth';w.frequency.value=205;l.frequency.value=9;lg.gain.value=13;l.connect(lg).connect(w.frequency);g.gain.value=0;w.connect(b).connect(g).connect(u).connect(BU.fx);w.start();l.start();moS={w,g,u}}const n=ac.currentTime;moS.g.gain.setTargetAtTime(.02,n,.05);moS.g.gain.setTargetAtTime(.1,n+.15,.2);moS.w.frequency.setTargetAtTime(az(180,240),n,.1);moS.u.pan?.setTargetAtTime((p-50)/55,n,.2)}
 
+/* ───── la música: «Píxeles tranquilos», chiptune suave con los agudos recortados. Se va variando sola ───── */
+const MU={paso:0,prox:0,frase:null,PU:null,sem:Date.now()&0xffff};
+const muM=n=>440*Math.pow(2,(n-69)/12);
+function muRnd(){MU.sem=MU.sem+0x6D2B79F5|0;let t=Math.imul(MU.sem^MU.sem>>>15,1|MU.sem);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}
+const MU_AC=[[45,[57,60,64]],[41,[57,60,65]],[36,[55,60,64]],[43,[55,59,62]]],MU_ES=[69,71,72,74,76,79,81,84];
+/* una melodía de cuatro compases; cada vuelta puede cambiar */
+function muFrase(){const f=[];let i=muRnd()*MU_ES.length|0;for(let c=0;c<4;c++)for(let s=0;s<16;s+=2)if(muRnd()<.55){i=Math.max(0,Math.min(MU_ES.length-1,i+(muRnd()*5|0)-2));f.push([c*16+s,MU_ES[i],1+(muRnd()*3|0)])}MU.frase=f}
+function muPulso(f,t,d,v,lp){if(!MU.PU){const n=32,re=new Float32Array(n),im=new Float32Array(n);for(let k=1;k<n;k++)im[k]=2/(k*Math.PI)*Math.sin(k*Math.PI*.25);MU.PU=ac.createPeriodicWave(re,im)}
+ const w=ac.createOscillator(),g=ac.createGain(),b=filtro('lowpass',lp,.7);w.setPeriodicWave(MU.PU);w.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.005);g.gain.setValueAtTime(v,t+d*.7);g.gain.linearRampToValueAtTime(0,t+d);w.connect(b).connect(g).connect(BU.mu);w.start(t);w.stop(t+d+.05)}
+function muTri(f,t,d,v){const w=ac.createOscillator(),g=ac.createGain();w.type='triangle';w.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.setValueAtTime(v,t+d*.85);g.gain.linearRampToValueAtTime(0,t+d);w.connect(g).connect(BU.mu);w.start(t);w.stop(t+d+.05)}
+function muHat(t,v){const s=ac.createBufferSource(),b=filtro('highpass',6000,1),g=ac.createGain();s.buffer=BU.blanco;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+.03);s.connect(b).connect(g).connect(BU.mu);s.start(t,Math.random());s.stop(t+.05)}
+function muSuena(s,t,sd){const bar=s/16|0,k=s%16,[raiz,ac0]=MU_AC[bar%4];if(s%64==0&&(!MU.frase||muRnd()<.6))muFrase();
+ if(k%2==0)muTri(muM(raiz-12+(k%8==4?12:0)),t,sd*1.7,.3);muPulso(muM(ac0[k%ac0.length]+12),t,sd*.8,.075,1300);if(k%4==2)muHat(t,.05);
+ for(const[p,n,l]of MU.frase)if(p==s%64)muPulso(muM(n),t,sd*l*1.8,.11,1700)}
+/* el reloj: va colocando notas un poco por delante. Con el sonido sin música no suena nada */
+function muReloj(){if(!ac||!BU||ac.state!='running')return;const n=ac.currentTime;if(voz<2||document.hidden){MU.prox=0;return}const sd=60/88/4;if(MU.prox<n)MU.prox=n+.06;while(MU.prox<n+.2){muSuena(MU.paso,MU.prox,sd);MU.paso++;MU.prox+=sd}}
+setInterval(muReloj,40);
 /* el botón: todo, solo efectos, nada */
-const VOL=['Sin sonido','Solo efectos','Con ambiente'];let voT=0;
-function nivelS(){if(!BU)return;const n=ac.currentTime;BU.out.gain.setTargetAtTime(voz?1:0,n,.03);if(voz<2)BU.am.gain.setTargetAtTime(0,n,.1)}
+const VOL=['Sin sonido','Solo efectos','Con música y ambiente'];let voT=0;
+function nivelS(){if(!BU)return;const n=ac.currentTime;BU.out.gain.setTargetAtTime(voz?1:0,n,.03);if(voz<2){BU.am.gain.setTargetAtTime(0,n,.1);BU.mu.gain.setTargetAtTime(0,n,.1)}}
 function altavoz(){const b=$('son'),P=new Px(11,11),c='#fff3df';P.r(1,4,2,3,c).r(3,3,1,5,c).r(4,2,1,7,c);if(voz){P.r(7,4,1,3,c);if(voz>1)P.r(9,2,1,7,c)}else for(let i=0;i<4;i++)P.p(6+i,4+i,'#ff7d74').p(9-i,4+i,'#ff7d74');b.replaceChildren(P.lienzo());b.setAttribute('aria-pressed',!!voz);b.setAttribute('aria-label','Sonido: '+VOL[voz].toLowerCase())}
 $('son').onclick=e=>{e.stopPropagation();voz=(voz+2)%3;despierta();try{localStorage.setItem(KSO,voz)}catch(e){}if(!voz)zumbaMosca(null);nivelS();altavoz();if(voz)son.ojo();let v=$('volu');if(!v){v=document.createElement('b');v.id='volu';v.setAttribute('role','status');$('escena').append(v)}v.textContent=VOL[voz];v.hidden=false;clearTimeout(voT);voT=setTimeout(()=>v.hidden=true,1600)};altavoz();
 /* los navegadores solo dejan sonar después de tocar; y si cambias de pestaña, silencio */
