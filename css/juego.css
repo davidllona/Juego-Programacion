@@ -554,3 +554,29 @@ body.grande #accion.inis{display:grid;grid-template-columns:1fr 1fr;gap:8px}#acc
  body #mesa #bno.lista i{outline:4px solid #ffd873;outline-offset:3px}
  body #mesa .sellos button:disabled i{opacity:.5}
 }
+/* ───── mesa 2 completa (ordenador con altura): planner a la izquierda, pantalla en el centro con el teclado delante, móvil a la derecha ───── */
+#teclado{display:none}
+@media(min-width:960px) and (min-height:640px){
+ body.libre:not(.opta) #mesa,body:not([class]) #mesa,body[class=""] #mesa{display:grid!important;grid-template-columns:minmax(220px,280px) minmax(380px,560px) minmax(280px,420px);grid-template-rows:minmax(0,1fr) auto;grid-template-areas:"izq pan mov" "izq tec mov";gap:8px 34px;justify-content:center;align-content:stretch;align-items:center;padding:22px 40px 16px}
+ body.libre:not(.opta) #plan{grid-area:izq;align-self:center;max-height:calc(var(--hm) - 52px);rotate:-1.6deg;box-shadow:6px 8px 0 #12100f55;position:relative;overflow:visible}
+ body.libre:not(.opta) #plan::before{content:"";position:absolute;left:50%;top:-12px;width:84px;height:22px;translate:-50% 0;rotate:3deg;background:#e6dfc4cc;box-shadow:0 1px 0 #aaa49388;z-index:2}
+ #movil,body.libre:not(.opta) #movil{grid-area:mov;align-self:center;justify-self:stretch;max-width:420px;height:min(var(--ho),340px)!important}
+ /* la pantalla: en tus ratos libres enseña código y tu recado pegado en un pósit */
+ body.libre:not(.opta) #barra{grid-area:pan;align-self:stretch;justify-self:stretch;position:relative;display:flex!important;flex-direction:column;justify-content:flex-end;gap:0;margin:0 0 30px;padding:16px 20px;background:linear-gradient(#4f7a52 0 0) 22px 22px/42% 5px no-repeat,linear-gradient(#c09a3e 0 0) 44px 38px/52% 5px no-repeat,linear-gradient(#86a0a5 0 0) 44px 54px/36% 5px no-repeat,linear-gradient(#c96248 0 0) 66px 70px/28% 5px no-repeat,linear-gradient(#86a0a5 0 0) 44px 86px/46% 5px no-repeat,linear-gradient(#4f7a52 0 0) 22px 102px/20% 5px no-repeat,#17231d;border:14px solid #2e2a2c;border-bottom-width:24px;box-shadow:0 0 0 4px #1f1c1d,8px 10px 0 #12100f55;flex-basis:auto}
+ body.libre:not(.opta) #barra::after{content:"";position:absolute;left:50%;top:calc(100% + 24px);width:96px;height:30px;translate:-50% 0;background:linear-gradient(#1f1c1d 0 0) 50% 0/30px 18px no-repeat,linear-gradient(#2e2a2c 0 0) 50% 100%/96px 12px no-repeat}
+ body.libre:not(.opta) #barra::before{content:"";position:absolute;right:2px;bottom:-17px;width:8px;height:8px;background:#7bd36b;box-shadow:0 0 6px #7bd36b88}
+ body.libre:not(.opta) #obj{position:absolute;right:-34px;top:-22px;width:min(230px,62%);min-height:0;rotate:3deg;z-index:3;padding:14px 14px 16px;box-shadow:inset 0 9px 0 #dcb648,6px 7px 0 #12100f55}
+ body.libre:not(.opta) #teclas{text-align:left;color:#7bd36b!important;font-size:calc(17px/var(--zb));line-height:1.35;text-wrap:pretty}
+ body.libre:not(.opta) #teclas kbd{background:#2c4a38!important;color:#e6dfc4!important}
+ /* el teclado: en libre es solo un teclado; cuando alguien te pide algo, Esc e Intro */
+ body.libre:not(.opta) #teclado{grid-area:tec;display:block;justify-self:center;width:min(100%,470px);height:86px;background:repeating-linear-gradient(90deg,#f1ebd3 0 30px,transparent 30px 36px) 16px 14px/calc(100% - 32px) 18px no-repeat,repeating-linear-gradient(90deg,#f1ebd3 0 30px,transparent 30px 36px) 34px 38px/calc(100% - 68px) 18px no-repeat,linear-gradient(#f1ebd3 0 0) 50% 62px/44% 16px no-repeat,#d8d2bf;box-shadow:inset 0 -7px 0 #aaa493,0 0 0 3px #858074,7px 9px 0 #12100f55;position:relative}
+ body.libre:not(.opta) #teclado::after{content:"";position:absolute;right:-74px;top:16px;width:44px;height:62px;border-radius:22px 22px 24px 24px;background:#e6dfc4;box-shadow:inset -6px -6px 0 #cfc7ab,5px 6px 0 #12100f55}
+ body:not([class]) #pet,body[class=""] #pet{grid-area:pan;align-self:center;justify-self:stretch;margin:0 0 30px;max-height:none}
+ body:not([class]) .sellos,body[class=""] .sellos{grid-area:tec;justify-self:center}
+ body:not([class]) #mesa::after,body[class=""] #mesa::after{content:"";position:absolute;left:calc(50% + 300px);bottom:30px;width:44px;height:62px;border-radius:22px 22px 24px 24px;background:#e6dfc4;box-shadow:inset -6px -6px 0 #cfc7ab,5px 6px 0 #12100f55}
+ /* la taza, la foto y el lápiz se recolocan para no tapar nada */
+ body.libre:not(.opta) #mesa .trasto.t1,body:not([class]) #mesa .trasto.t1,body[class=""] #mesa .trasto.t1{display:block!important}
+ #mesa .trasto.t1{left:calc(50% - 400px)!important;top:auto!important;bottom:20px!important;width:86px!important;height:80px!important}
+ #mesa .trasto.t2{left:auto!important;right:calc(50% - 400px)!important;top:auto!important;bottom:18px!important;width:96px!important;height:80px!important;rotate:-4deg}
+ #mesa .trasto.t3{left:calc(50% + 250px)!important;top:auto!important;bottom:26px!important;rotate:-8deg}
+}
