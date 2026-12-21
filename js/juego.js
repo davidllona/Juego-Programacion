@@ -1107,7 +1107,7 @@ function final(){fase='fin';s.fin=1;olvida();nota('');modo('grande');esc.casa(1)
  carta(f[1],t,`${f[3][1]}: «${f[3][2]}»`);accion(['copiar','Copiar','b'],['nueva','Otra vez']);$('dial').classList.add('fin');
  texto=`¿Tienes un minuto?\nMi final: «${f[1]}», en la semana ${s.sem+1}.\n${s.pilla} marrones pillados, ${s.cola} colados, ${s.quedadas} noches en la oficina y ${s.din} € en el banco.`;s.alq>1||s.cola>5?son.cola():son.pilla()}
 function copia(b){const ko=()=>b.textContent='No se pudo';try{navigator.clipboard.writeText(texto).then(()=>b.textContent='¡Copiado!',ko)}catch(e){ko()}}
-function inicio(){hud();const g=lee();modo('grande');$('dial').hidden=true;pared('¿Tienes un minuto?','Seis semanas en la oficina');accion(...(g?[['nueva','De cero','b'],['sigue','Seguir: '+DIAS[g.d].n.toLowerCase()+' '+new Date(2026,11,14+7*(g.sem||0)+g.d).getDate()]]:[['nueva','Empezar']]),['prac','Practicar','b'],['niv','Elegir semana','b']);$('accion').className='inis';esc.mide()}
+function inicio(){hud();const g=lee();modo('grande');$('dial').hidden=true;pared('¿Tienes un minuto?','Seis semanas en la oficina');accion(...(g?[['nueva','De cero','b'],['sigue','Seguir: '+DIAS[g.d].n.toLowerCase()+' '+fechaDe(g,7*(g.sem||0)+g.d).getDate()]]:[['nueva','Empezar']]),['prac','Practicar','b'],['niv','Elegir semana','b']);$('accion').className='inis';esc.mide()}
 /* ═════════ LA JORNADA: andas, te llaman, decides y haces el trabajo ═════════ */
 const LUGAR={'Levantar la web':'servidor','Recuperar la base de datos':'servidor','Publicar la web de Puchades':'servidor','Arreglar la impresora':'impresora','Publicar nuestra web nueva':'servidor','Publicar la oferta de sofás':'servidor'};
 const DONDE={sitio:'en tu mesa',servidor:'en el servidor',impresora:'en la impresora'};
@@ -1656,7 +1656,8 @@ const RUIDO={correo:[['Premios','Su jamón ha encontrado otra familia','#d99334'
 /* ───── el día de hoy ───── */
 let HOY={k:-1},TKS=[],DC=[],espT=0;
 const uno=l=>l[Math.random()*l.length|0];
-function montaHoy(){const k=nDia(),f=new Date(2026,11,14+7*s.sem+s.d),n=['Lunes','Martes','Miércoles','Jueves','Viernes'][s.d],M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],de=['Vega','Lola','Croqueta'][k%3],C=EN_CASA[de];
+const lunesDe=(x=new Date())=>{const d=new Date(x.getFullYear(),x.getMonth(),x.getDate());d.setDate(d.getDate()-(d.getDay()+6)%7);return[d.getFullYear(),d.getMonth(),d.getDate()]},fechaDe=(g,n)=>{const l=g.lun||lunesDe();return new Date(l[0],l[1],l[2]+n)};
+function montaHoy(){if(!s.lun)s.lun=lunesDe();const k=nDia(),f=fechaDe(s,7*s.sem+s.d),n=['Lunes','Martes','Miércoles','Jueves','Viernes'][s.d],M=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'],de=['Vega','Lola','Croqueta'][k%3],C=EN_CASA[de];
  const fe=`${f.getDate()} de ${M[f.getMonth()]}. Semana ${s.sem+1}${s.d?'':`: ${NIVEL[s.sem][0].toLowerCase()}`}`;if(!s.sem)return{...DIAS[s.d],k,f:fe,buenos:[NOVEDAD[0][s.d],DIAS[s.d].buenos[0]]};
  return{k,n,f:fe,de,gasto:GASTOS[s.sem][s.d]||null,buenos:[NOVEDAD[s.sem][s.d]],extra:uno(EXTRAS),casa:{bien:[de,uno(C.bien),'f'],mal:[de=='Croqueta'?'Croqueta':de,uno(C.mal),de=='Lola'?'e':'s']},correo:baraja(RUIDO.correo).slice(0,3).map(([q,t,c],i)=>['rc'+k+i,q,8+i+':'+(12+i*17),t,c]),charla:baraja(RUIDO.charla).slice(0,4).map(([q,t,c],i)=>['rh'+k+i,q,8+i*2+':'+(14+i*9),t,c])}}
 const dia=()=>HOY.k==nDia()?HOY:(HOY=montaHoy());
