@@ -1042,7 +1042,7 @@ const sellos=(a,b,c='')=>{$('bsi').querySelector('span').textContent=a;$('bno').
 function marca(){document.querySelectorAll('button.ev').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p?b.dataset.p==sel.p:b.dataset.d==sel.d));$('prueba').hidden=!prueba;$('bno').classList.toggle('lista',prueba&&fase=='caso');$('bsi').disabled=$('bno').disabled=fase!='caso'}
 
 function amanece(){limpia();creaFechas();HC.k=-1;casosDe();subeNivel();$('accion').className='';fase='manana';s.mom='dia';s.i=0;s.hora=540;s.sale=1080;s.antes=s.din;s.suel=s.suel=s.pri=s.des=s.ext=s.otros=0;caida=0;hoySuc=new Set;app='contrato';nuevoCuerpo();vale();guarda();son.dia();ini=JSON.stringify(s);nota('');esc.casa(0);esc.luz(540,1);hud();modo('grande');
- pared(dia().n,dia().f);const l=[...s.ayer.slice(0,3),...(s.mil?[['correo','Outluk',`Buenos días. Tienes ${(1000*s.mil).toLocaleString('es-ES',{useGrouping:true})} correos sin leer. Dejaste Outluk cerrado.`]]:[]),...dia().buenos,...avisoNorma(),...cartasF()];let k=0;sigue=()=>{const a=l[k++];carta(a[1],a[2]);if(a[3]){$('otro').textContent=a[3];$('otro').hidden=false}accion(k<l.length?['sig','Siguiente']:['fichar','Fichar'])};sigue()}
+ pared(dia().n,dia().f);const l=[...s.ayer.slice(0,3),...(s.mil?[['correo','Outluk',`Buenos días. Tienes ${(1000*s.mil).toLocaleString('es-ES',{useGrouping:true})} correos sin leer. Dejaste Outluk cerrado.`]]:[]),...dia().buenos,...cartasArco(),...avisoNorma(),...cartasF()];let k=0;sigue=()=>{const a=l[k++];carta(a[1],a[2]);if(a[3]){$('otro').textContent=a[3];$('otro').hidden=false}accion(k<l.length?['sig','Siguiente']:['fichar','Fichar'])};sigue()}
 let sigue=null;
 const pared=(a,b='')=>{$('pared').hidden=!a;$('pared').innerHTML=a?`<h1>${a}</h1><p>${b}</p>`:''};
 const accion=(...l)=>{$('accion').className='';$('accion').innerHTML=l.map(([id,t,c],i)=>`<button class="boton ${c||''}" id="${id}">${t}</button>`).join('')};
@@ -1077,7 +1077,7 @@ const enEsc=e=>{const b=$('escena').getBoundingClientRect();return[e.clientX-b.l
 $('escena').onpointerdown=e=>{if(e.target.closest('button'))return;if(salta)return salta();if(fase=='curro')return teclea();if(fase=='caso'&&!dejalo())return;if(fase=='libre'&&$('escena').classList.contains('cara'))return vale();if(fase=='libre'||fase=='chat'){dedo=1;dedoT=e.timeStamp;esc.toca(...enEsc(e))}};
 $('escena').onpointermove=e=>{if(dedo&&e.timeStamp-dedoT>160){dedoT=e.timeStamp;esc.toca(...enEsc(e),1)}};
 addEventListener('pointerup',()=>dedo=0);addEventListener('pointercancel',()=>dedo=0);
-setInterval(()=>{if(document.hidden)return;if(['caso','libre','chat','mini','curro'].includes(fase))tictac();if(!['caso','libre','chat'].includes(fase))return;if(++tic%2==0){s.hora++;hud();if(tic%10==0)esc.luz(s.hora);if(fase=='libre'){const n=tareas.length;correoEntra();const p=cu.vej>=70|(cu.vej>=100)*2|(cu.ene<30)*4|comeYa()*8;tareas.length!=n||p!=cu.p?(cu.p=p,objetivo()):refBal()}}if(fase=='libre'&&espT>0&&--espT==0){suelta();objetivo()}if(fase!='caso')return;seg++;
+setInterval(()=>{if(document.hidden)return;if(['caso','libre','chat','mini','curro'].includes(fase))tictac();if(!['caso','libre','chat'].includes(fase))return;if(++tic%2==0){s.hora++;hud();if(tic%10==0)esc.luz(s.hora);if(fase=='libre'){const n=tareas.length;correoEntra();arcos();const p=cu.vej>=70|(cu.vej>=100)*2|(cu.ene<30)*4|comeYa()*8;tareas.length!=n||p!=cu.p?(cu.p=p,objetivo()):refBal()}}if(fase=='libre'&&espT>0&&--espT==0){suelta();objetivo()}if(fase!='caso')return;seg++;
  if(seg>=90&&seg%10==0&&!caso.ex&&!caso.fav){gasta(5);if(seg==90){son.mal();esc.gesto('.');habla(caso.q,'…y total, que el domingo fuimos a ver a mi cuñada, que se ha comprado una freidora…','f');nota('Te cuenta su finde. Cada poco pierdes 5 minutos.','ko')}}},1000);
 
 /* ───── en casa ───── */
@@ -1085,12 +1085,15 @@ let fact=[];
 const muda=(q,n)=>s.fam[q]=Math.max(0,Math.min(4,s.fam[q]+n));
 function aCasa(){fijo=0;perroT=0;esc.perro(null);$('urg').hidden=true;esc.libre(0);if(s.mom!='casa'){s.col=[...msgs];cierraDia();s.hora+=cu.nieve||0;s.sale=Math.round(s.hora);s.mom='casa';son.casa();dinero(DINERO.sueldo,'suel');const tarde=s.sale>=1140;s.tarde=tarde;muda(dia().de,tarde?-1:1);if(s.sale>=1260&&dia().de!='Lola')muda('Lola',-1)}
  fase='casa';caso=null;limpia();$('dial').hidden=true;ventanilla('');nota('');modo('casa');pared('');document.querySelectorAll('.tinta').forEach(x=>x.remove());$('otro').hidden=true;esc.luz(1200,1);esc.casa(1);s.hora=s.sale;hud();
- fact=[['alquiler','Alquiler',DINERO.alquiler+SUBE.alquiler[s.sem]],['comida',s.tuper?'Comida (táper de Iker)':'Comida',s.tuper?0:DINERO.comida+SUBE.comida[s.sem]],['calefaccion','Calefacción',DINERO.calefaccion+SUBE.calefaccion[s.sem]]];if(s.res)fact.push(['jarabe','Jarabe para Vega',DINERO.jarabe]);if(dia().gasto)fact.push(['gasto',...dia().gasto]);
+ fact=[['alquiler','Alquiler',DINERO.alquiler+SUBE.alquiler[s.sem]],['comida',s.tuper?'Comida (táper de Iker)':'Comida',s.tuper?0:DINERO.comida+SUBE.comida[s.sem]],['calefaccion','Calefacción',DINERO.calefaccion+SUBE.calefaccion[s.sem]]];if(s.res)fact.push(['jarabe','Jarabe para Vega',DINERO.jarabe]);if(dia().gasto)fact.push(['gasto',...dia().gasto]);fact.push(...arcoCasa());
  let r=s.din;fact=fact.map(f=>{const p=r>=f[2];if(p)r-=f[2];return[...f,p]});pinCasa();
  setTimeout(()=>{if(fase=='casa'){const l=dia().casa[s.tarde?'mal':'bien'];habla(...l)}},quieto?50:1000)}
 const queda=()=>s.din-fact.reduce((a,f)=>a+(f[3]?f[2]:0),0);
-function pinCasa(){const r=queda();
- $('cuentas').innerHTML=`<h2><span>Tienes ${s.din} €</span></h2><p class="hoy">Hoy has ganado ${s.din-s.antes} €</p><div class="facts">${fact.map(([k,n,v,p])=>`<button data-pago="${k}" aria-pressed="${p}"><i></i><span>${n}</span><b>${v} €</b></button>`).join('')}</div><p class="queda"><span>Te quedan</span><b>${r} €</b></p><div class="fam">${Object.keys(s.fam).map(q=>{const v=s.fam[q];return`<div><canvas data-q="${q}" data-g="${v>2?'f':v>1?'n':v>0?'s':'e'}"></canvas><b>${q}</b><span>${q=='Vega'&&s.res?'Resfriada':ANIMO[q][v]}</span></div>`}).join('')}</div>`;dibIcos();$('mesa').scrollTop=0;esc.mide()}
+function pinCasa(){const r=queda(),de=dia().de,gan=s.din-s.antes;
+ const SI={alquiler:s.alq?'Si no: os echan del piso':'Si no: primer aviso del casero',comida:'Si no: pan con pan. Todos peor',calefaccion:s.frio?'Si no: Vega se pondrá mala':'Si no: esta noche, frío',jarabe:'Si no: Vega sigue tosiendo',gasto:`Si no: ${de} se lleva un disgusto`,...ARCO_SI},
+  QUIEN={alquiler:'el casero',comida:'todos',calefaccion:'todos',jarabe:'Vega',gasto:de,...ARCO_QUIEN},
+  ESTADO=q=>[q=='Vega'&&s.res?'Resfriada':ANIMO[q][s.fam[q]],q=='Vega'&&s.frio?'tiene frío':q=='Lola'&&s.tarde?'llegas tarde':''].filter(Boolean).join(' · ');
+ $('cuentas').innerHTML=`<h2><span>¿En qué gastamos hoy?</span></h2><p class="hoy">Tienes ${s.din} €. Hoy has ganado ${gan} €.<br>Toca una línea para pagarla o no.</p><div class="facts">${fact.map(([k,n,v,p])=>`<button data-pago="${k}" aria-pressed="${p}"><i></i><span>${n}<small class="${p?'ok':'ko'}">${p?'Pagado · para '+(QUIEN[k]||'casa'):SI[k]||'Sin pagar'}</small></span><b>${v} €</b></button>`).join('')}</div><p class="queda"><span>Te quedan</span><b class="${r<10?'poco':''}">${r} €</b></p><div class="fam">${Object.keys(s.fam).map(q=>{const v=s.fam[q];return`<div><canvas data-q="${q}" data-g="${v>2?'f':v>1?'n':v>0?'s':'e'}"></canvas><b>${q}</b><span>${ESTADO(q)}</span></div>`}).join('')}</div>`;dibIcos();$('mesa').scrollTop=0;esc.mide()}
 function paga(k){const f=fact.find(f=>f[0]==k);if(!f[3]&&queda()<f[2]){son.mal();late(document.querySelector('.queda'));return}f[3]=!f[3];f[3]?son.sello():son.toca();const t=$('mesa').scrollTop;pinCasa();$('mesa').scrollTop=t}
 function duerme(){if(fase!='casa')return;const no=k=>fact.some(f=>f[0]==k&&!f[3]);s.din=queda();s.ayer=[...s.lis.filter(t=>t.men).map(t=>['charla',t.q,'Ayer dijiste «casi». Se lo dije a todo el mundo. −5 €.']),...s.quej].slice(0,2);s.din-=5*s.lis.filter(t=>t.men).length;s.lis.forEach(t=>{if(t.men&&t.q in s.am)s.am[t.q]=Math.max(-2,s.am[t.q]-1);delete t.men});s.quej=[];s.tuper=0;mira(0);s.debe=(s.debe||0)+fact.filter(f=>!f[3]).length;
  if(no('alquiler')){s.alq++;s.ayer.push(['correo','El casero','Falta el alquiler de ayer. Este es el primer aviso. Y el último.'])}
@@ -1098,7 +1101,7 @@ function duerme(){if(fase!='casa')return;const no=k=>fact.some(f=>f[0]==k&&!f[3]
  if(s.res){if(no('jarabe')){muda('Vega',-1);s.ayer.push(['charla','Lola','Vega sigue tosiendo. Croqueta tose por imitación.'])}else s.res=0}
  if(no('calefaccion')){s.frio++;if(s.frio>1)muda('Vega',-1);if(s.frio>1&&!s.res){s.res=1;s.ayer.push(['charla','Lola','Vega está resfriada. Hace falta jarabe.'])}else s.ayer.push(['charla','Lola','Vega ha dormido con el abrigo puesto. Y con el mío.'])}else s.frio=0;
  if(no('gasto')){muda(dia().de,-1);s.ayer.push(['charla','Lola',(s.sem?0:{1:'El árbol salió en pijama. Muy moderno.',2:'Croqueta sigue raro. Ha ladrado a un calcetín.',3:'Ni una flor. Ni de plástico.'}[s.d])||'Lo de ayer no se pagó. Vega lo ha dibujado, para que no se nos olvide.'])}
- son.noche();if(s.alq>1||Math.min(...Object.values(s.fam))<=0||s.d==4&&(s.vera.si||s.sem==ULT))return final();if(s.d==4){s.sem++;s.d=0;return finde()}s.d++;amanece()}
+ arcoDuerme(no);son.noche();if(s.alq>1||Math.min(...Object.values(s.fam))<=0||s.d==4&&(s.vera.si||s.sem==ULT))return final();if(s.d==4){s.sem++;s.d=0;return finde()}s.d++;amanece()}
 
 function final(){fase='fin';s.fin=1;olvida();nota('');modo('grande');esc.casa(1);esc.luz(1200,1);pared('');const f=FINES.find(f=>f[0](s)),t=typeof f[2]=='function'?f[2](s):f[2];hud();
  carta(f[1],t,`${f[3][1]}: «${f[3][2]}»`);accion(['copiar','Copiar','b'],['nueva','Otra vez']);$('dial').classList.add('fin');
@@ -1395,7 +1398,7 @@ function trabaja(t){const pa=real(t);abreMini(t,(ok,m)=>{if(!ok){objetivo();retu
   gasta(Math.round(Math.max(5,pa-(m.mal||t.fija?0:10)+m.min)));if(!t.fija)cafe=0;tacha(t);
   if(t.fija){for(const c of m.que)mete(c);for(const c of m.per)efecto(c.q in s.am?{din:-5,am:{[c.q]:-1}}:{din:-5});s.guar=[];s.mil=0;avisa(m.per.length?`Correo a cero. ${m.per.length*5} € menos: borraste trabajo.`:'Correo a cero. Nadie te va a creer.',m.per.length?'ko':'')}
   else if(!t.pid)avisa('Hecho: '+t.t.toLowerCase()+(m.mal?'':'. A la primera'),'');objetivo();hud()})}
-const tacha=t=>{if(t.pid)avanza(t);tareas=tareas.filter(x=>x!=t);hechasL.push(t);if(t.urg){urgente();if(!averP){dinero(10,'pri');setTimeout(()=>avisa('Web arriba sin perder un euro: +10 €',''),60)}else setTimeout(()=>avisa(`Web arriba. Se han perdido ${averP} €`,'ko'),60);efecto({am:{Fermín:1}})}if(!t.fija)setTimeout(()=>{if(s.mom=='dia')hito()},quieto?0:1600)};
+const tacha=t=>{if(t.pid)avanza(t);if(t.arco)arcoHecho(t);tareas=tareas.filter(x=>x!=t);hechasL.push(t);if(t.urg){urgente();if(!averP){dinero(10,'pri');setTimeout(()=>avisa('Web arriba sin perder un euro: +10 €',''),60)}else setTimeout(()=>avisa(`Web arriba. Se han perdido ${averP} €`,'ko'),60);efecto({am:{Fermín:1}})}if(!t.fija)setTimeout(()=>{if(s.mom=='dia')hito()},quieto?0:1600)};
 const mete=c=>tareas.push({t:c.t,m:c.m,k:LUGAR[c.t]||'sitio',q:c.q});
 function correoEntra(){if(fase!='libre'||s.hora>=1080)return;hoyC.forEach(([h,q,t,m,a],i)=>{if(cor.has(i)||s.hora<h)return;cor.add(i);const c={q,t,m,a};if(caida)s.hoyg.push(c);else{mete(c);son.correo();setTimeout(()=>{if(fase=='libre')avisa(`Correo de ${q}: «${a}»`)},quieto?0:60)}})}
 /* al fichar la salida: lo que no entró en el correo se queda para mañana */
@@ -1683,6 +1686,58 @@ function ratos(){if(!s.sem)return RATOS[s.d];if(RH.k==nDia())return RH.r;const r
 
 /* ───── mensajes según lo que vas haciendo ───── */
 const HITOS=[[2,'regalo'],[4,'vera'],[6,'critica'],[8,'taza'],[10,'vera'],[12,'cumple'],[14,'linke'],[16,'azar'],[18,'vera'],[20,'rumor'],[22,'linke'],[25,'azar'],[28,'vera'],[31,'linke'],[34,'azar'],[37,'linke'],[40,'vera']];
+/* ═════════ HISTORIAS DE CASA: tu hermano Rubén y PetaCoin, y la entrevista fantasma ═════════ */
+Object.assign(TRAJE,{'Rubén':['#2b3a4c','#35475a','#547085','#45423f']});Object.assign(PELO3,{'Rubén':['#3a2a24','#553a2d','#77523a']});if(!GENTE['Rubén']&&GENTE.Kiko)GENTE['Rubén']={...GENTE.Kiko};Object.assign(ROL,{'Rubén':'tu hermano'});
+const AR=()=>s.ar||(s.ar={});
+/* lo que te escriben en horas de trabajo: [semana, día, hora, clave] */
+const ARCO_MSG=[[0,1,600,'rub1'],[1,0,660,'ent1'],[1,2,630,'ent2']];
+function arcos(){if(fase!='libre')return;const a=AR();
+ for(const[w,d,h,k]of ARCO_MSG)if(s.sem==w&&s.d==d&&s.hora>=h&&!a['m'+k]){a['m'+k]=1;llegaMsg(k);return}
+ if(s.sem==1&&s.d==1&&a.en=='si'&&s.hora>=705&&!a.ent1t){a.ent1t=1;tareas.push({t:'La entrevista, escondido en la impresora',m:30,k:'impresora',arco:'ent1'});objetivo();avisa('Son casi las 12:00: la entrevista. Escóndete en el cuarto de la impresora','pista',6000)}
+ if(s.sem==1&&s.d==3&&a.en=='ceo'&&s.hora>=690&&!a.ent2t){a.ent2t=1;tareas.push({t:'Entrevista con el CEO, en la impresora',m:20,k:'impresora',arco:'ent2'});objetivo();avisa('Entrevista con el CEO. A la impresora, que ahí no mira nadie','pista',6000)}}
+/* al terminar una tarea de las historias */
+function arcoHecho(t){const a=AR();
+ if(t.arco=='peta'){a.ruv=1;const v=Math.random()<.6;if(v)a.merche=1;setTimeout(()=>{avisa('La web de PetaCoin tiene un contador de «quedan 3 plazas» que vuelve a 3 cada vez que recargas'+(v?'. Merche ha pasado por detrás':''),'ko',7000);llegaMsg('rub2')},quieto?0:900)}
+ if(t.arco=='ent1'){a.en='fantasma';setTimeout(()=>avisa('30 minutos mirando tu propia cara en una sala vacía. No se ha conectado nadie. Manolo te ha visto hablar solo','ko',7500),quieto?0:900)}
+ if(t.arco=='ent2'){a.en='visto';setTimeout(()=>llegaMsg('ent3'),quieto?0:900)}}
+Object.assign(CHATS,{
+ rub1:{n:'Rubén (tu hermano)',c:'#8a5c3a',m:[['Rubén','¿Lo has pensado? PetaCoin. Es un perro con gafas'],['Rubén','Sube un 300 %. Hay que entrar HOY. Quedan 3 plazas'],['Rubén','50 €. El jueves, por mi cumple, te los devuelvo en un yate']],
+  op:[['Déjame mirarlo',[['Rubén','Míralo en el ordenador del curro, que va más rápido']],{f:()=>{AR().ru='mira';tareas.push({t:'Investigar PetaCoin (que no te vean)',m:20,k:'sitio',arco:'peta'});objetivo()}}],
+   ['Vale, te los presto',[['Rubén','¡ERES EL MEJOR HERMANO!'],['Rubén','No se lo digas a Lola']],{f:()=>{AR().ru='presta'}}],
+   ['Ni de broma',[['Rubén','Vale. Cuando sea rico no te invito al yate'],['Rubén','Es un yate pequeño. Tipo colchoneta']],{f:()=>{AR().ru='no'}}]]},
+ rub2:{n:'Rubén (tu hermano)',c:'#8a5c3a',m:[['Rubén','¿Qué? ¿Lo has mirado? ¿A que es una pasada?']],
+  op:[['Es una estafa, Rubén',[['Rubén','Eso dicen los que no entran'],['Rubén','Bueno. Vale. ¿Me lo explicas el domingo?']],{f:()=>{AR().ru='no';AR().avisa=1}}],
+   ['Te los presto igual',[['Rubén','Sabía que eras de los míos'],['Rubén','El perro te manda saludos']],{f:()=>{AR().ru='presta'}}]]},
+ ent1:{n:'Linkedón · Talento Ya',c:'#2a5f8f',m:[['Talento Ya','¡Enhorabuena! Has pasado el primer filtro'],['Talento Ya','Entrevista mañana a las 12:00 por videollamada'],['Talento Ya','Cámara encendida. Sin ruido de fondo. Sin jefe de fondo']],
+  op:[['Allí estaré',[['Talento Ya','Perfecto. Te esperamos. Probablemente']],{f:()=>{AR().en='si'}}],['A las 12:00 trabajo',[['Talento Ya','Eso no es motivo'],['Talento Ya','Te borramos con cariño']],{f:()=>{AR().en='no'}}]]},
+ ent2:{n:'Linkedón · Kevin',c:'#2a5f8f',get m(){return AR().en=='fantasma'?[['Kevin','Hola, NOMBRE. Perdona lo de ayer'],['Kevin','La entrevista era con otro candidato que se llama como tú'],['Kevin','Y era en marzo'],['Kevin','¿Repetimos el jueves? Esta vez con el CEO en persona']]:[['Kevin','Hola, NOMBRE. Nos han hablado muy bien de ti'],['Kevin','¿Una entrevista el jueves con nuestro CEO?']]},
+  op:[['Venga, el jueves',[['Kevin','¡Genial! Se conectará. Esta vez sí. Creo']],{f:()=>{AR().en='ceo'}}],['No, gracias',[['Kevin','Lo apunto en tu ficha: «No, gracias». Queda bien']],{f:()=>{AR().en='fin'}}]]},
+ ent3:{n:'Videollamada · PetaCoin Labs',c:'#c09a3e',get m(){return[['CEO','Buenas. Bienvenido a PetaCoin Labs'],['CEO','…'],['Rubén','¡ANDA! ¡Si eres tú!'],['Rubén','Soy el CEO. Llevo americana. Abajo no, pero arriba sí'],...(AR().pago?[['Rubén','Con tus 50 € ya somos dos en la empresa: yo y el perro']]:[['Rubén','Tranquilo, que ya no pido dinero. Ahora pido currículums']]),['Rubén','El puesto es «Director de todo». Se cobra en PetaCoins']]},
+  op:[['Acepto (es broma)',[['Rubén','Apuntado. Empiezas cuando quieras. Yo, el lunes, en el súper']],{f:()=>{AR().en='broma'}}],['Te cuelgo, Rubén',[['Rubén','Vale. Pero dale «me gusta» a la empresa en Linkedón']],{f:()=>{AR().en='fin'}}]]}
+});
+/* por la mañana: lo que te llega de casa */
+function cartasArco(){const a=AR(),l=[];
+ if(s.sem==0&&s.d==1)l.push(['charla','Rubén','El jueves cumplo 30. No quiero regalo: quiero que me prestes 50 € para PetaCoin. Va a petar. Lo pone en el nombre.']);
+ if(s.sem==0&&s.d==2&&a.merche)l.push(['charla','Merche','He visto tu historial: «PetaCoin cómo hacerse rico». Te he apuntado a un curso de ciberseguridad. Es el viernes a las 18:00.']);
+ if(s.sem==0&&s.d==3)l.push(['charla','Rubén','Hoy cumplo 30. Si me felicitas en el grupo, que sea con un cohete.']);
+ if(s.sem==0&&s.d==4)l.push(a.pago?['charla','Rubén','PetaCoin ha petado. En el mal sentido. Te devuelvo los 50 € en PetaCoins: son 4 millones y valen 3 céntimos.']:['charla','Rubén',a.ruv||a.avisa?'Tenías razón. PetaCoin ha petado. ¿Me invitas a comer el domingo? Llevo pan.':'PetaCoin ha petado. Menos mal que no me hiciste caso. Bueno, que no me diste el dinero.']);
+ if(s.sem==1&&s.d==2&&a.en=='fantasma')l.push(['charla','Lola','¿Qué tal la entrevista de ayer? ¿Que no se conectaron? Ni yo te hago eso.']);
+ if(s.sem==1&&s.d==4&&a.en=='broma')l.push(['charla','Lola','Me ha llamado tu madre: que Rubén dice que trabajas para él. Explícamelo esta noche. Despacio.']);
+ return l}
+/* por la noche: lo que piden en casa además de las facturas */
+function arcoCasa(){const a=AR(),f=[];
+ if(s.sem==0&&s.d==1&&a.ru=='presta')f.push(['peta','Préstamo a Rubén (PetaCoin)',50]);
+ if(s.sem==0&&s.d==3)f.push(['ruben','Regalo de cumple para Rubén',10]);
+ if(s.sem==1&&s.d==1&&a.en=='fantasma')f.push(['pizza','Pizza para olvidar la entrevista',12]);
+ return f}
+const ARCO_SI={peta:'Si no: Rubén no entra en PetaCoin. Lola, contenta',ruben:'Si no: Rubén lo cuenta en la comida familiar',pizza:'Si no: cenas tus penas'};
+const ARCO_QUIEN={peta:'Rubén',ruben:'Rubén',pizza:'Tú'};
+function arcoDuerme(no){const a=AR(),si=k=>fact.some(f=>f[0]==k&&f[3]);
+ if(si('peta')){a.pago=1;muda('Lola',-1);s.ayer.push(['charla','Lola','¿50 € a tu hermano para un perro con gafas? Esta noche duerme Croqueta en tu lado.'])}else if(no('peta'))s.ayer.push(['charla','Rubén','Lo entiendo. Bueno, no. Pero vale.']);
+ if(s.sem==0&&s.d==1&&a.merche)muda('Lola',-1);
+ if(no('ruben'))s.ayer.push(['charla','Mamá','Rubén dice que no le has regalado nada. Que eres el hermano tacaño. Que lo ha dicho él, no yo.']);
+ if(si('ruben'))s.ayer.push(['charla','Rubén','¡Gracias por el regalo! Lo he invertido. Es broma. O no.']);
+ if(si('pizza'))muda('Lola',1)}
 function hito(){s.hechos=(s.hechos||0)+1;const h=HITOS[s.hi||0];if(h&&s.hechos>=h[0]){s.hi=(s.hi||0)+1;return llegaMsg(h[1])}if(!h&&s.hechos%4==0)llegaMsg(s.hechos%8?'azar':'linke')}
 const veraHoy=()=>{while((s.vp||0)<5){const v=VERA[s.vp||0]();if(v)return v;s.vp=(s.vp||0)+1}return null};
 const otroLinke=()=>LINKE[(s.lk||0)%LINKE.length];

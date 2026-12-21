@@ -629,3 +629,6 @@ body.grande #accion.inis{display:grid;grid-template-columns:1fr 1fr;gap:8px}#acc
  body #mesa .sellos button,body #mesa #bno,body #mesa #bsi{min-height:78px}
  body.libre:not(.opta) #barra{background:linear-gradient(#4f7a52 0 0) 22px 18px/42% 5px no-repeat,linear-gradient(#c09a3e 0 0) 44px 34px/52% 5px no-repeat,linear-gradient(#86a0a5 0 0) 44px 50px/36% 5px no-repeat,#17231d;margin-bottom:20px}
 }
+#cuentas .facts small{display:block;font:400 calc(15px/var(--z))/1.15 var(--tx);margin-top:2px}#cuentas .facts small.ko{color:#a23732}#cuentas .facts small.ok{color:#4f7a52}
+#cuentas .facts button[aria-pressed=false] span{color:#615e57}#cuentas .facts button[aria-pressed=false] b{text-decoration:line-through;color:#858074}
+#cuentas .hoy{line-height:1.25}#cuentas .queda b.poco{color:#a23732}#cuentas .fam span{text-align:center;line-height:1.1}
