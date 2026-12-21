@@ -2162,7 +2162,7 @@ const COSAS={
 let cosaT=0,cosaK='',cosaN=0;
 const HUECO=[[-8.1,3.1],[-3.4,3.2],[3.4,3.2],[8.2,3.2],[-11.2,3.2],[16.4,3.2],[23.8,3],[4.2,.5],[-6.4,.4]];
 function tiraCosa(k){cosaK=k||uno(Object.keys(COSAS));const[x,z]=uno(HUECO);esc.cosa(x,z,COSAS[cosaK].p);son.papel(.5)}
-function alCosa(){const k=cosaK;cosaK='';esc.cosa(null);son.pop();vale();COSAS[k].f();hud();objetivo()}
+function alCosa(){const k=cosaK;if(!COSAS[k])return;cosaK='';esc.cosa(null);son.pop();vale();COSAS[k].f();hud();objetivo()}
 
 /* ═════════ ENCARGOS CON FECHA: los haces cuando quieras, pero antes de su día ═════════ */
 const DL=['lunes','martes','miércoles','jueves','viernes'],DC3=['Lun','Mar','Mié','Jue','Vie'],cuando=d=>{const n=d-nDia();return n<=0?'para hoy':n==1?'para mañana':'para el '+DL[d%5]};
